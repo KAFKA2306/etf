@@ -1,5 +1,5 @@
 {
-  "as_of": "11/27/2026",
+  "as_of": "12/02/2026",
   "shared_holdings": [
     {
       "security": "03703U107",
@@ -14,7 +14,30 @@
       "fund_count": 6
     },
     {
+      "security": "X9USDGSFT",
+      "funds": [
+        "ARKF",
+        "ARKG",
+        "ARKK",
+        "ARKQ",
+        "ARKW",
+        "ARKX"
+      ],
+      "fund_count": 6
+    },
+    {
       "security": "007903107",
+      "funds": [
+        "ARKF",
+        "ARKK",
+        "ARKQ",
+        "ARKW",
+        "ARKX"
+      ],
+      "fund_count": 5
+    },
+    {
+      "security": "02079K107",
       "funds": [
         "ARKF",
         "ARKK",
@@ -56,27 +79,6 @@
         "ARKX"
       ],
       "fund_count": 5
-    },
-    {
-      "security": "X9USDGSFT",
-      "funds": [
-        "ARKF",
-        "ARKG",
-        "ARKK",
-        "ARKQ",
-        "ARKX"
-      ],
-      "fund_count": 5
-    },
-    {
-      "security": "02079K107",
-      "funds": [
-        "ARKK",
-        "ARKQ",
-        "ARKW",
-        "ARKX"
-      ],
-      "fund_count": 4
     },
     {
       "security": "25809K105",
@@ -548,49 +550,49 @@
     "ARKK": {
       "ARKK": 44,
       "ARKQ": 15,
-      "ARKW": 23,
+      "ARKW": 24,
       "ARKG": 15,
-      "ARKF": 19,
+      "ARKF": 20,
       "ARKX": 15
     },
     "ARKQ": {
       "ARKK": 15,
       "ARKQ": 38,
-      "ARKW": 11,
+      "ARKW": 12,
       "ARKG": 2,
-      "ARKF": 7,
+      "ARKF": 8,
       "ARKX": 25
     },
     "ARKW": {
-      "ARKK": 23,
-      "ARKQ": 11,
-      "ARKW": 41,
-      "ARKG": 1,
-      "ARKF": 26,
-      "ARKX": 10
+      "ARKK": 24,
+      "ARKQ": 12,
+      "ARKW": 42,
+      "ARKG": 2,
+      "ARKF": 28,
+      "ARKX": 11
     },
     "ARKG": {
       "ARKK": 15,
       "ARKQ": 2,
-      "ARKW": 1,
+      "ARKW": 2,
       "ARKG": 35,
       "ARKF": 2,
       "ARKX": 2
     },
     "ARKF": {
-      "ARKK": 19,
-      "ARKQ": 7,
-      "ARKW": 26,
+      "ARKK": 20,
+      "ARKQ": 8,
+      "ARKW": 28,
       "ARKG": 2,
       "ARKF": 40,
-      "ARKX": 7
+      "ARKX": 8
     },
     "ARKX": {
       "ARKK": 15,
       "ARKQ": 25,
-      "ARKW": 10,
+      "ARKW": 11,
       "ARKG": 2,
-      "ARKF": 7,
+      "ARKF": 8,
       "ARKX": 33
     }
   }
