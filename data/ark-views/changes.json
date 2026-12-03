@@ -1,6 +1,6 @@
 {
-  "as_of": "12/02/2026",
-  "previous_as_of": "11/27/2026",
+  "as_of": "12/03/2026",
+  "previous_as_of": "12/02/2026",
   "funds": {
     "ARKK": {
       "additions": [],
@@ -8,597 +8,549 @@
       "weight_changes": [
         {
           "security": "00214Q724",
-          "previous_weight": 1.23,
-          "weight": 1.12
+          "previous_weight": 1.12,
+          "weight": 1.14
         },
         {
           "security": "007903107",
-          "previous_weight": 2.19,
-          "weight": 2.29
+          "previous_weight": 2.29,
+          "weight": 2.22
+        },
+        {
+          "security": "02079K107",
+          "previous_weight": 1.29,
+          "weight": 1.24
         },
         {
           "security": "023135106",
-          "previous_weight": 2.57,
-          "weight": 2.52
+          "previous_weight": 2.52,
+          "weight": 2.48
         },
         {
           "security": "03703U107",
-          "previous_weight": 2.44,
-          "weight": 3.16
+          "previous_weight": 3.16,
+          "weight": 3.18
         },
         {
           "security": "03945R102",
-          "previous_weight": 1.0,
-          "weight": 1.06
-        },
-        {
-          "security": "05605H100",
-          "previous_weight": 1.09,
-          "weight": 1.08
-        },
-        {
-          "security": "07373V105",
-          "previous_weight": 1.66,
-          "weight": 1.69
-        },
-        {
-          "security": "09175A206",
-          "previous_weight": 1.33,
-          "weight": 1.28
-        },
-        {
-          "security": "15675D103",
-          "previous_weight": 2.25,
-          "weight": 2.68
-        },
-        {
-          "security": "172573107",
-          "previous_weight": 3.71,
-          "weight": 3.48
-        },
-        {
-          "security": "18915M107",
-          "previous_weight": 1.3,
-          "weight": 1.4
-        },
-        {
-          "security": "19260Q107",
-          "previous_weight": 3.37,
-          "weight": 3.25
-        },
-        {
-          "security": "21873S108",
-          "previous_weight": 2.31,
-          "weight": 2.52
-        },
-        {
-          "security": "30303M102",
-          "previous_weight": 2.33,
-          "weight": 2.26
-        },
-        {
-          "security": "452327109",
-          "previous_weight": 0.49,
-          "weight": 0.01
-        },
-        {
-          "security": "45826J105",
-          "previous_weight": 2.6,
-          "weight": 2.44
-        },
-        {
-          "security": "50077B207",
           "previous_weight": 1.06,
           "weight": 1.04
         },
         {
-          "security": "632307104",
-          "previous_weight": 1.21,
-          "weight": 1.18
+          "security": "05605H100",
+          "previous_weight": 1.08,
+          "weight": 1.09
+        },
+        {
+          "security": "07373V105",
+          "previous_weight": 1.69,
+          "weight": 1.77
+        },
+        {
+          "security": "09175A206",
+          "previous_weight": 1.28,
+          "weight": 1.25
+        },
+        {
+          "security": "15675D103",
+          "previous_weight": 2.68,
+          "weight": 2.77
+        },
+        {
+          "security": "172573107",
+          "previous_weight": 3.48,
+          "weight": 3.49
+        },
+        {
+          "security": "18915M107",
+          "previous_weight": 1.4,
+          "weight": 1.36
+        },
+        {
+          "security": "19260Q107",
+          "previous_weight": 3.25,
+          "weight": 3.16
+        },
+        {
+          "security": "21873S108",
+          "previous_weight": 2.52,
+          "weight": 2.54
+        },
+        {
+          "security": "30303M102",
+          "previous_weight": 2.26,
+          "weight": 2.22
+        },
+        {
+          "security": "452327109",
+          "previous_weight": 0.01,
+          "weight": 0.0
+        },
+        {
+          "security": "45826J105",
+          "previous_weight": 2.44,
+          "weight": 2.55
+        },
+        {
+          "security": "50077B207",
+          "previous_weight": 1.04,
+          "weight": 1.03
         },
         {
           "security": "67066G104",
-          "previous_weight": 2.56,
-          "weight": 2.45
+          "previous_weight": 2.45,
+          "weight": 2.34
         },
         {
           "security": "69404D108",
-          "previous_weight": 0.23,
-          "weight": 0.21
+          "previous_weight": 0.21,
+          "weight": 0.22
         },
         {
           "security": "69608A108",
-          "previous_weight": 2.74,
-          "weight": 2.76
+          "previous_weight": 2.76,
+          "weight": 2.77
         },
         {
           "security": "75629V104",
-          "previous_weight": 0.89,
-          "weight": 1.04
-        },
-        {
-          "security": "770700102",
-          "previous_weight": 2.61,
-          "weight": 2.68
-        },
-        {
-          "security": "773121108",
-          "previous_weight": 1.53,
-          "weight": 1.73
-        },
-        {
-          "security": "81663L200",
-          "previous_weight": 0.99,
+          "previous_weight": 1.04,
           "weight": 1.06
         },
         {
-          "security": "82509L107",
-          "previous_weight": 3.42,
-          "weight": 3.2
+          "security": "770700102",
+          "previous_weight": 2.68,
+          "weight": 2.7
+        },
+        {
+          "security": "773121108",
+          "previous_weight": 1.73,
+          "weight": 1.71
+        },
+        {
+          "security": "81663L200",
+          "previous_weight": 1.06,
+          "weight": 1.17
         },
         {
           "security": "83406F102",
-          "previous_weight": 0.64,
-          "weight": 0.62
+          "previous_weight": 0.62,
+          "weight": 0.61
         },
         {
           "security": "84615Q103",
-          "previous_weight": 8.83,
-          "weight": 8.86
+          "previous_weight": 8.86,
+          "weight": 8.88
         },
         {
           "security": "852234103",
-          "previous_weight": 2.92,
-          "weight": 2.79
+          "previous_weight": 2.79,
+          "weight": 2.76
         },
         {
           "security": "874039100",
-          "previous_weight": 1.01,
-          "weight": 1.02
+          "previous_weight": 1.02,
+          "weight": 0.98
         },
         {
           "security": "88023B103",
-          "previous_weight": 5.02,
-          "weight": 5.18
+          "previous_weight": 5.18,
+          "weight": 5.22
         },
         {
           "security": "88025U109",
-          "previous_weight": 2.5,
-          "weight": 2.32
-        },
-        {
-          "security": "88160R101",
-          "previous_weight": 12.85,
-          "weight": 13.11
-        },
-        {
-          "security": "90184D100",
-          "previous_weight": 3.4,
-          "weight": 3.36
-        },
-        {
-          "security": "92337F107",
-          "previous_weight": 0.93,
-          "weight": 0.94
-        },
-        {
-          "security": "98386P102",
-          "previous_weight": 0.76,
-          "weight": 0.8
-        },
-        {
-          "security": "G16910120",
-          "previous_weight": 1.31,
-          "weight": 1.21
-        },
-        {
-          "security": "H17182108",
-          "previous_weight": 2.53,
+          "previous_weight": 2.32,
           "weight": 2.51
         },
         {
+          "security": "88160R101",
+          "previous_weight": 13.11,
+          "weight": 12.92
+        },
+        {
+          "security": "90184D100",
+          "previous_weight": 3.36,
+          "weight": 3.41
+        },
+        {
+          "security": "92337F107",
+          "previous_weight": 0.94,
+          "weight": 1.0
+        },
+        {
+          "security": "98386P102",
+          "previous_weight": 0.8,
+          "weight": 0.79
+        },
+        {
+          "security": "G16910120",
+          "previous_weight": 1.21,
+          "weight": 1.2
+        },
+        {
+          "security": "H17182108",
+          "previous_weight": 2.51,
+          "weight": 2.55
+        },
+        {
           "security": "PPKALSHIC",
-          "previous_weight": 1.75,
-          "weight": 1.65
+          "previous_weight": 1.65,
+          "weight": 1.64
         },
         {
           "security": "PPOPENAIC",
-          "previous_weight": 4.59,
-          "weight": 4.34
+          "previous_weight": 4.34,
+          "weight": 4.32
         },
         {
           "security": "X9USDGSFT",
-          "previous_weight": 0.37,
-          "weight": 0.24
+          "previous_weight": 0.24,
+          "weight": 0.15
         }
       ]
     },
     "ARKQ": {
       "additions": [],
-      "removals": [],
+      "removals": [
+        "05606L100"
+      ],
       "weight_changes": [
         {
           "security": "007903107",
-          "previous_weight": 2.47,
-          "weight": 2.56
-        },
-        {
-          "security": "008073108",
-          "previous_weight": 2.89,
-          "weight": 2.96
-        },
-        {
-          "security": "02079K107",
-          "previous_weight": 4.18,
-          "weight": 4.16
-        },
-        {
-          "security": "02156V109",
-          "previous_weight": 0.82,
-          "weight": 0.89
-        },
-        {
-          "security": "023135106",
-          "previous_weight": 3.97,
-          "weight": 3.88
-        },
-        {
-          "security": "03703U107",
-          "previous_weight": 1.58,
-          "weight": 1.92
-        },
-        {
-          "security": "03945R102",
-          "previous_weight": 2.62,
-          "weight": 2.75
-        },
-        {
-          "security": "051774107",
-          "previous_weight": 1.39,
-          "weight": 1.41
-        },
-        {
-          "security": "05605H100",
-          "previous_weight": 1.52,
-          "weight": 1.5
-        },
-        {
-          "security": "056752108",
-          "previous_weight": 0.83,
-          "weight": 0.78
-        },
-        {
-          "security": "11135F101",
-          "previous_weight": 1.74,
-          "weight": 1.8
-        },
-        {
-          "security": "13321L108",
-          "previous_weight": 1.4,
-          "weight": 1.37
-        },
-        {
-          "security": "149123101",
-          "previous_weight": 1.16,
-          "weight": 1.14
-        },
-        {
-          "security": "244199105",
-          "previous_weight": 2.73,
+          "previous_weight": 2.56,
           "weight": 2.53
         },
         {
-          "security": "25809K105",
-          "previous_weight": 1.64,
-          "weight": 1.52
-        },
-        {
-          "security": "46120E602",
-          "previous_weight": 2.05,
-          "weight": 1.82
-        },
-        {
-          "security": "46125A100",
-          "previous_weight": 1.95,
-          "weight": 2.22
-        },
-        {
-          "security": "500081104",
-          "previous_weight": 0.7,
-          "weight": 0.78
-        },
-        {
-          "security": "500458401",
-          "previous_weight": 1.85,
-          "weight": 1.78
-        },
-        {
-          "security": "50077B207",
-          "previous_weight": 4.83,
-          "weight": 4.72
-        },
-        {
-          "security": "502431109",
-          "previous_weight": 3.76,
-          "weight": 3.49
-        },
-        {
-          "security": "67066G104",
-          "previous_weight": 4.88,
-          "weight": 4.65
-        },
-        {
-          "security": "69608A108",
-          "previous_weight": 3.95,
-          "weight": 3.97
-        },
-        {
-          "security": "732908108",
-          "previous_weight": 0.68,
-          "weight": 0.63
-        },
-        {
-          "security": "773121108",
-          "previous_weight": 4.11,
-          "weight": 4.63
-        },
-        {
-          "security": "84615Q103",
-          "previous_weight": 10.15,
-          "weight": 9.96
-        },
-        {
-          "security": "87151X101",
-          "previous_weight": 2.19,
-          "weight": 2.18
-        },
-        {
-          "security": "871607107",
-          "previous_weight": 0.84,
-          "weight": 0.82
-        },
-        {
-          "security": "874039100",
-          "previous_weight": 2.78,
-          "weight": 2.79
-        },
-        {
-          "security": "880770102",
-          "previous_weight": 3.28,
-          "weight": 3.5
-        },
-        {
-          "security": "88160R101",
-          "previous_weight": 14.21,
-          "weight": 14.43
-        },
-        {
-          "security": "896239100",
-          "previous_weight": 2.45,
-          "weight": 2.24
-        },
-        {
-          "security": "950915108",
-          "previous_weight": 0.78,
-          "weight": 0.8
-        },
-        {
-          "security": "98386P102",
-          "previous_weight": 0.95,
-          "weight": 0.99
-        },
-        {
-          "security": "G65163100",
-          "previous_weight": 1.45,
-          "weight": 1.38
-        },
-        {
-          "security": "M3760D101",
-          "previous_weight": 0.98,
-          "weight": 0.96
-        },
-        {
-          "security": "X9USDGSFT",
-          "previous_weight": 0.25,
-          "weight": 0.1
-        }
-      ]
-    },
-    "ARKW": {
-      "additions": [
-        "X9USDGSFT"
-      ],
-      "removals": [],
-      "weight_changes": [
-        {
-          "security": "007903107",
-          "previous_weight": 2.9,
-          "weight": 3.04
-        },
-        {
-          "security": "009066101",
-          "previous_weight": 1.06,
-          "weight": 1.04
+          "security": "008073108",
+          "previous_weight": 2.96,
+          "weight": 2.99
         },
         {
           "security": "02079K107",
-          "previous_weight": 3.71,
-          "weight": 3.73
+          "previous_weight": 4.16,
+          "weight": 4.05
         },
         {
-          "security": "023135106",
-          "previous_weight": 5.15,
-          "weight": 5.08
+          "security": "02156V109",
+          "previous_weight": 0.89,
+          "weight": 0.87
         },
         {
           "security": "03703U107",
-          "previous_weight": 2.1,
-          "weight": 2.86
-        },
-        {
-          "security": "09175A206",
-          "previous_weight": 1.23,
-          "weight": 1.19
-        },
-        {
-          "security": "11135F101",
-          "previous_weight": 2.1,
-          "weight": 2.19
-        },
-        {
-          "security": "15675D103",
-          "previous_weight": 2.87,
-          "weight": 3.43
-        },
-        {
-          "security": "172573107",
-          "previous_weight": 3.33,
-          "weight": 3.14
-        },
-        {
-          "security": "18915M107",
-          "previous_weight": 2.06,
-          "weight": 1.92
-        },
-        {
-          "security": "19260Q107",
-          "previous_weight": 2.97,
-          "weight": 2.88
-        },
-        {
-          "security": "21873S108",
-          "previous_weight": 3.09,
-          "weight": 3.4
-        },
-        {
-          "security": "22788C105",
-          "previous_weight": 1.85,
-          "weight": 1.63
-        },
-        {
-          "security": "23804L103",
-          "previous_weight": 1.66,
-          "weight": 1.79
-        },
-        {
-          "security": "25809K105",
-          "previous_weight": 1.03,
-          "weight": 0.96
-        },
-        {
-          "security": "30303M102",
-          "previous_weight": 6.18,
-          "weight": 6.03
-        },
-        {
-          "security": "316841105",
-          "previous_weight": 0.9,
-          "weight": 0.84
-        },
-        {
-          "security": "37637K108",
-          "previous_weight": 1.87,
-          "weight": 1.81
-        },
-        {
-          "security": "58733R102",
-          "previous_weight": 1.12,
-          "weight": 1.09
-        },
-        {
-          "security": "64110L106",
-          "previous_weight": 0.96,
-          "weight": 0.91
-        },
-        {
-          "security": "67066G104",
-          "previous_weight": 3.34,
-          "weight": 3.21
-        },
-        {
-          "security": "69608A108",
-          "previous_weight": 2.49,
-          "weight": 2.09
-        },
-        {
-          "security": "74624M102",
-          "previous_weight": 1.07,
-          "weight": 1.16
-        },
-        {
-          "security": "770700102",
-          "previous_weight": 3.25,
-          "weight": 3.35
-        },
-        {
-          "security": "771049103",
-          "previous_weight": 2.08,
-          "weight": 1.99
-        },
-        {
-          "security": "781154109",
-          "previous_weight": 2.27,
-          "weight": 1.95
-        },
-        {
-          "security": "82509L107",
-          "previous_weight": 4.56,
-          "weight": 4.42
-        },
-        {
-          "security": "833445109",
-          "previous_weight": 0.97,
-          "weight": 0.99
-        },
-        {
-          "security": "84615Q103",
-          "previous_weight": 5.27,
-          "weight": 5.45
-        },
-        {
-          "security": "852234103",
-          "previous_weight": 4.23,
-          "weight": 4.06
-        },
-        {
-          "security": "874039100",
           "previous_weight": 1.92,
           "weight": 1.94
         },
         {
+          "security": "051774107",
+          "previous_weight": 1.41,
+          "weight": 1.36
+        },
+        {
+          "security": "05605H100",
+          "previous_weight": 1.5,
+          "weight": 1.54
+        },
+        {
+          "security": "11135F101",
+          "previous_weight": 1.8,
+          "weight": 1.79
+        },
+        {
+          "security": "13321L108",
+          "previous_weight": 1.37,
+          "weight": 1.39
+        },
+        {
+          "security": "244199105",
+          "previous_weight": 2.53,
+          "weight": 2.5
+        },
+        {
+          "security": "25809K105",
+          "previous_weight": 1.52,
+          "weight": 1.58
+        },
+        {
+          "security": "46120E602",
+          "previous_weight": 1.82,
+          "weight": 1.83
+        },
+        {
+          "security": "46125A100",
+          "previous_weight": 2.22,
+          "weight": 2.19
+        },
+        {
+          "security": "500081104",
+          "previous_weight": 0.78,
+          "weight": 0.89
+        },
+        {
+          "security": "500458401",
+          "previous_weight": 1.78,
+          "weight": 1.8
+        },
+        {
+          "security": "50077B207",
+          "previous_weight": 4.72,
+          "weight": 4.76
+        },
+        {
+          "security": "502431109",
+          "previous_weight": 3.49,
+          "weight": 3.48
+        },
+        {
+          "security": "67066G104",
+          "previous_weight": 4.65,
+          "weight": 4.51
+        },
+        {
+          "security": "69608A108",
+          "previous_weight": 3.97,
+          "weight": 4.04
+        },
+        {
+          "security": "732908108",
+          "previous_weight": 0.63,
+          "weight": 0.61
+        },
+        {
+          "security": "773121108",
+          "previous_weight": 4.63,
+          "weight": 4.66
+        },
+        {
+          "security": "84615Q103",
+          "previous_weight": 9.96,
+          "weight": 10.14
+        },
+        {
+          "security": "87151X101",
+          "previous_weight": 2.18,
+          "weight": 2.24
+        },
+        {
+          "security": "871607107",
+          "previous_weight": 0.82,
+          "weight": 0.8
+        },
+        {
+          "security": "874039100",
+          "previous_weight": 2.79,
+          "weight": 2.74
+        },
+        {
+          "security": "880770102",
+          "previous_weight": 3.5,
+          "weight": 3.39
+        },
+        {
           "security": "88160R101",
-          "previous_weight": 9.68,
-          "weight": 9.7
+          "previous_weight": 14.43,
+          "weight": 14.44
         },
         {
-          "security": "G16910120",
-          "previous_weight": 0.68,
-          "weight": 0.63
+          "security": "896239100",
+          "previous_weight": 2.24,
+          "weight": 2.23
         },
         {
-          "security": "G3934V109",
-          "previous_weight": 0.9,
+          "security": "950915108",
+          "previous_weight": 0.8,
+          "weight": 0.78
+        },
+        {
+          "security": "G65163100",
+          "previous_weight": 1.38,
+          "weight": 1.31
+        },
+        {
+          "security": "M3760D101",
+          "previous_weight": 0.96,
+          "weight": 0.97
+        }
+      ]
+    },
+    "ARKW": {
+      "additions": [],
+      "removals": [
+        "X9USDGSFT"
+      ],
+      "weight_changes": [
+        {
+          "security": "007903107",
+          "previous_weight": 3.04,
+          "weight": 2.99
+        },
+        {
+          "security": "009066101",
+          "previous_weight": 1.04,
+          "weight": 1.03
+        },
+        {
+          "security": "02079K107",
+          "previous_weight": 3.73,
+          "weight": 3.61
+        },
+        {
+          "security": "023135106",
+          "previous_weight": 5.08,
+          "weight": 5.05
+        },
+        {
+          "security": "03703U107",
+          "previous_weight": 2.86,
+          "weight": 2.87
+        },
+        {
+          "security": "09175A206",
+          "previous_weight": 1.19,
+          "weight": 1.17
+        },
+        {
+          "security": "11135F101",
+          "previous_weight": 2.19,
+          "weight": 2.17
+        },
+        {
+          "security": "15675D103",
+          "previous_weight": 3.43,
+          "weight": 3.57
+        },
+        {
+          "security": "172573107",
+          "previous_weight": 3.14,
+          "weight": 3.18
+        },
+        {
+          "security": "18915M107",
+          "previous_weight": 1.92,
+          "weight": 1.89
+        },
+        {
+          "security": "19260Q107",
+          "previous_weight": 2.88,
+          "weight": 2.82
+        },
+        {
+          "security": "21873S108",
+          "previous_weight": 3.4,
+          "weight": 3.46
+        },
+        {
+          "security": "22788C105",
+          "previous_weight": 1.63,
+          "weight": 1.67
+        },
+        {
+          "security": "23804L103",
+          "previous_weight": 1.79,
+          "weight": 1.81
+        },
+        {
+          "security": "25809K105",
+          "previous_weight": 0.96,
+          "weight": 0.99
+        },
+        {
+          "security": "30303M102",
+          "previous_weight": 6.03,
+          "weight": 5.99
+        },
+        {
+          "security": "316841105",
+          "previous_weight": 0.84,
           "weight": 0.86
         },
         {
+          "security": "37637K108",
+          "previous_weight": 1.81,
+          "weight": 2.04
+        },
+        {
+          "security": "58733R102",
+          "previous_weight": 1.09,
+          "weight": 1.07
+        },
+        {
+          "security": "64110L106",
+          "previous_weight": 0.91,
+          "weight": 0.89
+        },
+        {
+          "security": "67066G104",
+          "previous_weight": 3.21,
+          "weight": 3.1
+        },
+        {
+          "security": "69608A108",
+          "previous_weight": 2.09,
+          "weight": 2.12
+        },
+        {
+          "security": "770700102",
+          "previous_weight": 3.35,
+          "weight": 3.41
+        },
+        {
+          "security": "771049103",
+          "previous_weight": 1.99,
+          "weight": 1.98
+        },
+        {
+          "security": "781154109",
+          "previous_weight": 1.95,
+          "weight": 1.96
+        },
+        {
+          "security": "82509L107",
+          "previous_weight": 4.42,
+          "weight": 4.45
+        },
+        {
+          "security": "84615Q103",
+          "previous_weight": 5.45,
+          "weight": 5.51
+        },
+        {
+          "security": "852234103",
+          "previous_weight": 4.06,
+          "weight": 4.05
+        },
+        {
+          "security": "874039100",
+          "previous_weight": 1.94,
+          "weight": 1.9
+        },
+        {
+          "security": "88160R101",
+          "previous_weight": 9.7,
+          "weight": 9.66
+        },
+        {
+          "security": "G3934V109",
+          "previous_weight": 0.86,
+          "weight": 0.83
+        },
+        {
           "security": "L8681T102",
-          "previous_weight": 1.03,
-          "weight": 0.96
+          "previous_weight": 0.96,
+          "weight": 0.97
         },
         {
           "security": "MM0051EWE",
-          "previous_weight": 2.32,
-          "weight": 2.36
+          "previous_weight": 2.36,
+          "weight": 2.32
         },
         {
           "security": "PPKALSHIC",
-          "previous_weight": 1.75,
-          "weight": 1.78
+          "previous_weight": 1.78,
+          "weight": 1.77
         },
         {
           "security": "PPOPENAIC",
-          "previous_weight": 4.02,
-          "weight": 4.09
+          "previous_weight": 4.09,
+          "weight": 4.07
         }
       ]
     },
@@ -608,348 +560,334 @@
       "weight_changes": [
         {
           "security": "00091E109",
-          "previous_weight": 5.25,
-          "weight": 5.41
+          "previous_weight": 5.41,
+          "weight": 5.58
         },
         {
           "security": "00650F109",
-          "previous_weight": 2.71,
-          "weight": 2.64
+          "previous_weight": 2.64,
+          "weight": 2.65
         },
         {
           "security": "010911105",
-          "previous_weight": 1.87,
-          "weight": 1.85
+          "previous_weight": 1.85,
+          "weight": 1.93
         },
         {
           "security": "03703U107",
-          "previous_weight": 1.32,
-          "weight": 1.65
+          "previous_weight": 1.65,
+          "weight": 1.59
         },
         {
           "security": "03969T109",
-          "previous_weight": 1.5,
-          "weight": 1.53
+          "previous_weight": 1.53,
+          "weight": 1.54
         },
         {
           "security": "07373V105",
-          "previous_weight": 3.88,
-          "weight": 3.95
+          "previous_weight": 3.95,
+          "weight": 4.01
         },
         {
           "security": "124155102",
-          "previous_weight": 1.58,
-          "weight": 1.67
+          "previous_weight": 1.67,
+          "weight": 1.55
         },
         {
           "security": "14167L103",
-          "previous_weight": 3.4,
-          "weight": 3.28
+          "previous_weight": 3.28,
+          "weight": 3.46
+        },
+        {
+          "security": "157085101",
+          "previous_weight": 0.94,
+          "weight": 0.93
         },
         {
           "security": "20451W101",
-          "previous_weight": 2.86,
-          "weight": 2.87
+          "previous_weight": 2.87,
+          "weight": 2.71
         },
         {
           "security": "35661P100",
-          "previous_weight": 0.97,
-          "weight": 0.91
+          "previous_weight": 0.91,
+          "weight": 0.89
         },
         {
           "security": "370920100",
-          "previous_weight": 1.04,
-          "weight": 1.07
+          "previous_weight": 1.07,
+          "weight": 1.06
         },
         {
           "security": "40131M109",
-          "previous_weight": 5.06,
-          "weight": 4.89
+          "previous_weight": 4.89,
+          "weight": 4.99
         },
         {
           "security": "45076A101",
-          "previous_weight": 1.47,
-          "weight": 1.67
+          "previous_weight": 1.67,
+          "weight": 1.54
         },
         {
           "security": "452327109",
-          "previous_weight": 4.56,
-          "weight": 4.39
+          "previous_weight": 4.39,
+          "weight": 4.35
         },
         {
           "security": "45826J105",
-          "previous_weight": 1.83,
-          "weight": 1.78
+          "previous_weight": 1.78,
+          "weight": 1.8
         },
         {
           "security": "462222100",
-          "previous_weight": 1.53,
-          "weight": 1.4
+          "previous_weight": 1.4,
+          "weight": 1.33
         },
         {
           "security": "501575104",
-          "previous_weight": 1.2,
-          "weight": 1.11
+          "previous_weight": 1.11,
+          "weight": 1.09
         },
         {
           "security": "532457108",
-          "previous_weight": 4.73,
-          "weight": 4.33
+          "previous_weight": 4.33,
+          "weight": 4.25
         },
         {
           "security": "632307104",
-          "previous_weight": 4.64,
-          "weight": 4.56
+          "previous_weight": 4.56,
+          "weight": 4.43
         },
         {
           "security": "65443P102",
-          "previous_weight": 1.06,
-          "weight": 1.08
+          "previous_weight": 1.08,
+          "weight": 1.06
         },
         {
           "security": "67080M103",
-          "previous_weight": 2.24,
-          "weight": 2.08
+          "previous_weight": 2.08,
+          "weight": 2.04
         },
         {
           "security": "69404D108",
-          "previous_weight": 1.12,
-          "weight": 1.05
+          "previous_weight": 1.05,
+          "weight": 1.07
         },
         {
           "security": "74168J101",
-          "previous_weight": 2.22,
-          "weight": 2.34
+          "previous_weight": 2.34,
+          "weight": 2.4
         },
         {
           "security": "74765K105",
-          "previous_weight": 0.35,
-          "weight": 0.39
+          "previous_weight": 0.39,
+          "weight": 0.38
         },
         {
           "security": "75629V104",
-          "previous_weight": 2.22,
-          "weight": 2.6
+          "previous_weight": 2.6,
+          "weight": 2.57
         },
         {
           "security": "80810D103",
-          "previous_weight": 3.21,
-          "weight": 3.34
+          "previous_weight": 3.34,
+          "weight": 3.37
         },
         {
           "security": "811033109",
-          "previous_weight": 1.09,
-          "weight": 1.22
+          "previous_weight": 1.22,
+          "weight": 1.26
         },
         {
           "security": "81663L200",
-          "previous_weight": 1.6,
-          "weight": 1.73
+          "previous_weight": 1.73,
+          "weight": 1.86
         },
         {
           "security": "88023B103",
-          "previous_weight": 8.09,
-          "weight": 8.46
+          "previous_weight": 8.46,
+          "weight": 8.28
         },
         {
           "security": "88025U109",
-          "previous_weight": 7.5,
-          "weight": 7.07
+          "previous_weight": 7.07,
+          "weight": 7.42
         },
         {
           "security": "90184D100",
-          "previous_weight": 8.33,
-          "weight": 8.22
+          "previous_weight": 8.22,
+          "weight": 8.09
         },
         {
           "security": "92337F107",
-          "previous_weight": 2.61,
-          "weight": 2.67
+          "previous_weight": 2.67,
+          "weight": 2.74
         },
         {
           "security": "H17182108",
-          "previous_weight": 5.71,
-          "weight": 5.66
+          "previous_weight": 5.66,
+          "weight": 5.59
         },
         {
           "security": "X9USDGSFT",
-          "previous_weight": 0.31,
-          "weight": 0.18
+          "previous_weight": 0.18,
+          "weight": 0.17
         }
       ]
     },
     "ARKF": {
-      "additions": [
-        "02079K107"
-      ],
-      "removals": [
-        "BJY21K1"
-      ],
+      "additions": [],
+      "removals": [],
       "weight_changes": [
         {
-          "security": "007903107",
-          "previous_weight": 1.59,
-          "weight": 1.7
+          "security": "009066101",
+          "previous_weight": 3.19,
+          "weight": 3.21
         },
         {
-          "security": "009066101",
-          "previous_weight": 3.17,
-          "weight": 3.19
+          "security": "02079K107",
+          "previous_weight": 1.0,
+          "weight": 0.98
         },
         {
           "security": "023135106",
-          "previous_weight": 4.81,
-          "weight": 4.84
+          "previous_weight": 4.84,
+          "weight": 4.88
         },
         {
           "security": "03703U107",
-          "previous_weight": 1.21,
-          "weight": 1.52
-        },
-        {
-          "security": "09175A206",
-          "previous_weight": 1.48,
-          "weight": 1.46
+          "previous_weight": 1.52,
+          "weight": 1.7
         },
         {
           "security": "172573107",
-          "previous_weight": 4.41,
-          "weight": 4.24
-        },
-        {
-          "security": "18915M107",
-          "previous_weight": 1.29,
-          "weight": 1.42
+          "previous_weight": 4.24,
+          "weight": 4.34
         },
         {
           "security": "19260Q107",
-          "previous_weight": 4.09,
-          "weight": 4.05
+          "previous_weight": 4.05,
+          "weight": 4.03
         },
         {
           "security": "22788C105",
-          "previous_weight": 1.99,
-          "weight": 2.04
+          "previous_weight": 2.04,
+          "weight": 1.87
         },
         {
           "security": "25809K105",
-          "previous_weight": 1.67,
-          "weight": 1.59
+          "previous_weight": 1.59,
+          "weight": 1.67
         },
         {
           "security": "30303M102",
-          "previous_weight": 5.43,
-          "weight": 5.41
+          "previous_weight": 5.41,
+          "weight": 5.44
+        },
+        {
+          "security": "432705309",
+          "previous_weight": 0.07,
+          "weight": 0.08
         },
         {
           "security": "58733R102",
-          "previous_weight": 3.23,
-          "weight": 3.19
+          "previous_weight": 3.19,
+          "weight": 3.17
         },
         {
           "security": "67066G104",
-          "previous_weight": 2.64,
-          "weight": 2.55
+          "previous_weight": 2.55,
+          "weight": 2.27
         },
         {
-          "security": "70450C101",
-          "previous_weight": 0.46,
-          "weight": 0.45
+          "security": "69608A108",
+          "previous_weight": 4.35,
+          "weight": 4.07
         },
         {
           "security": "770700102",
-          "previous_weight": 3.82,
-          "weight": 4.77
+          "previous_weight": 4.77,
+          "weight": 4.92
         },
         {
           "security": "771049103",
-          "previous_weight": 2.67,
-          "weight": 2.6
-        },
-        {
-          "security": "81141R100",
-          "previous_weight": 1.52,
-          "weight": 1.49
-        },
-        {
-          "security": "81517B101",
-          "previous_weight": 1.21,
-          "weight": 1.13
-        },
-        {
-          "security": "82509L107",
-          "previous_weight": 8.71,
-          "weight": 8.62
-        },
-        {
-          "security": "83406F102",
-          "previous_weight": 2.31,
-          "weight": 2.3
-        },
-        {
-          "security": "852234103",
-          "previous_weight": 9.68,
-          "weight": 9.47
-        },
-        {
-          "security": "888787108",
-          "previous_weight": 4.96,
-          "weight": 4.85
-        },
-        {
-          "security": "BZ1HM42",
-          "previous_weight": 1.95,
-          "weight": 1.85
-        },
-        {
-          "security": "G16910120",
-          "previous_weight": 1.64,
-          "weight": 1.55
-        },
-        {
-          "security": "G32089107",
-          "previous_weight": 0.83,
-          "weight": 0.77
-        },
-        {
-          "security": "G3934V109",
-          "previous_weight": 1.11,
-          "weight": 1.08
-        },
-        {
-          "security": "G5279N105",
-          "previous_weight": 1.62,
-          "weight": 1.59
-        },
-        {
-          "security": "G6683N103",
-          "previous_weight": 2.15,
-          "weight": 2.1
-        },
-        {
-          "security": "L8681T102",
-          "previous_weight": 2.22,
-          "weight": 2.11
-        },
-        {
-          "security": "MM005473T",
-          "previous_weight": 2.78,
+          "previous_weight": 2.6,
           "weight": 2.62
         },
         {
+          "security": "81141R100",
+          "previous_weight": 1.49,
+          "weight": 1.51
+        },
+        {
+          "security": "81517B101",
+          "previous_weight": 1.13,
+          "weight": 1.18
+        },
+        {
+          "security": "82509L107",
+          "previous_weight": 8.62,
+          "weight": 8.79
+        },
+        {
+          "security": "852234103",
+          "previous_weight": 9.47,
+          "weight": 9.59
+        },
+        {
+          "security": "888787108",
+          "previous_weight": 4.85,
+          "weight": 4.75
+        },
+        {
+          "security": "BZ1HM42",
+          "previous_weight": 1.85,
+          "weight": 1.89
+        },
+        {
+          "security": "G16910120",
+          "previous_weight": 1.55,
+          "weight": 1.57
+        },
+        {
+          "security": "G3934V109",
+          "previous_weight": 1.08,
+          "weight": 1.06
+        },
+        {
+          "security": "G5279N105",
+          "previous_weight": 1.59,
+          "weight": 1.69
+        },
+        {
+          "security": "G6683N103",
+          "previous_weight": 2.1,
+          "weight": 2.05
+        },
+        {
+          "security": "L8681T102",
+          "previous_weight": 2.11,
+          "weight": 2.16
+        },
+        {
+          "security": "MM005473T",
+          "previous_weight": 2.62,
+          "weight": 2.88
+        },
+        {
           "security": "PPKALSHIC",
-          "previous_weight": 1.58,
-          "weight": 1.48
+          "previous_weight": 1.48,
+          "weight": 1.65
         },
         {
           "security": "PPOPENAIC",
-          "previous_weight": 4.19,
-          "weight": 3.93
+          "previous_weight": 3.93,
+          "weight": 4.37
         },
         {
           "security": "X9USDGSFT",
-          "previous_weight": 1.28,
-          "weight": 1.18
+          "previous_weight": 1.18,
+          "weight": 0.08
         }
       ]
     },
@@ -959,163 +897,153 @@
       "weight_changes": [
         {
           "security": "007903107",
-          "previous_weight": 2.42,
-          "weight": 2.54
+          "previous_weight": 2.54,
+          "weight": 2.51
         },
         {
           "security": "008073108",
-          "previous_weight": 5.08,
-          "weight": 5.27
+          "previous_weight": 5.27,
+          "weight": 5.31
         },
         {
           "security": "02079K107",
-          "previous_weight": 3.9,
-          "weight": 3.93
+          "previous_weight": 3.93,
+          "weight": 3.82
         },
         {
           "security": "023135106",
-          "previous_weight": 5.34,
-          "weight": 5.28
+          "previous_weight": 5.28,
+          "weight": 5.27
         },
         {
           "security": "03703U107",
-          "previous_weight": 1.21,
-          "weight": 1.49
+          "previous_weight": 1.49,
+          "weight": 1.5
         },
         {
-          "security": "03945R102",
-          "previous_weight": 3.08,
-          "weight": 3.27
+          "security": "05605H100",
+          "previous_weight": 1.47,
+          "weight": 1.51
         },
         {
           "security": "244199105",
-          "previous_weight": 6.55,
-          "weight": 6.15
+          "previous_weight": 6.15,
+          "weight": 6.07
         },
         {
           "security": "25809K105",
-          "previous_weight": 1.98,
-          "weight": 1.86
+          "previous_weight": 1.86,
+          "weight": 1.93
         },
         {
           "security": "4012250",
-          "previous_weight": 1.02,
-          "weight": 0.93
+          "previous_weight": 0.93,
+          "weight": 0.99
         },
         {
           "security": "4162791",
-          "previous_weight": 1.92,
-          "weight": 1.84
+          "previous_weight": 1.84,
+          "weight": 1.89
         },
         {
           "security": "422806109",
-          "previous_weight": 0.39,
-          "weight": 0.37
+          "previous_weight": 0.37,
+          "weight": 0.38
         },
         {
           "security": "46125A100",
-          "previous_weight": 2.54,
-          "weight": 2.92
+          "previous_weight": 2.92,
+          "weight": 2.88
         },
         {
           "security": "50077B207",
-          "previous_weight": 5.17,
-          "weight": 5.12
+          "previous_weight": 5.12,
+          "weight": 5.15
         },
         {
           "security": "502431109",
-          "previous_weight": 8.38,
-          "weight": 7.89
+          "previous_weight": 7.89,
+          "weight": 7.84
         },
         {
           "security": "539830109",
-          "previous_weight": 1.25,
-          "weight": 1.15
+          "previous_weight": 1.15,
+          "weight": 1.16
         },
         {
           "security": "6496584",
-          "previous_weight": 3.04,
-          "weight": 2.94
+          "previous_weight": 2.94,
+          "weight": 2.97
         },
         {
           "security": "67066G104",
-          "previous_weight": 4.45,
-          "weight": 4.29
+          "previous_weight": 4.29,
+          "weight": 4.16
         },
         {
           "security": "69608A108",
-          "previous_weight": 3.83,
-          "weight": 3.9
+          "previous_weight": 3.9,
+          "weight": 3.97
         },
         {
           "security": "773121108",
-          "previous_weight": 5.48,
-          "weight": 6.25
+          "previous_weight": 6.25,
+          "weight": 6.28
         },
         {
           "security": "84615Q103",
-          "previous_weight": 11.23,
-          "weight": 11.16
+          "previous_weight": 11.16,
+          "weight": 11.34
         },
         {
           "security": "871607107",
-          "previous_weight": 1.18,
-          "weight": 1.17
+          "previous_weight": 1.17,
+          "weight": 1.15
         },
         {
           "security": "874039100",
-          "previous_weight": 1.0,
-          "weight": 1.02
+          "previous_weight": 1.02,
+          "weight": 1.0
         },
         {
           "security": "879360105",
-          "previous_weight": 1.37,
-          "weight": 1.33
+          "previous_weight": 1.33,
+          "weight": 1.34
         },
         {
           "security": "880770102",
-          "previous_weight": 2.05,
-          "weight": 2.21
-        },
-        {
-          "security": "88160R101",
-          "previous_weight": 4.37,
-          "weight": 4.49
+          "previous_weight": 2.21,
+          "weight": 2.14
         },
         {
           "security": "896239100",
-          "previous_weight": 3.84,
-          "weight": 3.55
-        },
-        {
-          "security": "98386P102",
-          "previous_weight": 0.96,
-          "weight": 1.02
+          "previous_weight": 3.55,
+          "weight": 3.54
         },
         {
           "security": "B3Z5T14",
-          "previous_weight": 0.89,
-          "weight": 0.85
+          "previous_weight": 0.85,
+          "weight": 0.84
         },
         {
           "security": "BNMBPD9",
-          "previous_weight": 1.0,
-          "weight": 0.97
+          "previous_weight": 0.97,
+          "weight": 0.95
         },
         {
           "security": "G65163100",
-          "previous_weight": 2.15,
-          "weight": 2.08
+          "previous_weight": 2.08,
+          "weight": 1.97
         },
         {
           "security": "M3760D101",
-          "previous_weight": 1.29,
-          "weight": 1.28
+          "previous_weight": 1.28,
+          "weight": 1.29
         },
         {
           "security": "X9USDGSFT",
-          "previous_weight": 0.18,
-          "weight": 0.04
+          "previous_weight": 0.04,
+          "weight": 0.09
         }
       ]
     }
