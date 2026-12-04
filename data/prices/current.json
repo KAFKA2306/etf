@@ -5,7 +5,7 @@
     "interval": "1d",
     "start": "2024-01-01"
   },
-  "retrieved_at": "2026-12-03T22:08:57.039411+00:00",
+  "retrieved_at": "2026-12-04T11:34:02.314146+00:00",
   "schema_version": "etf.daily-prices.v1",
   "series": [
     {
@@ -17694,7 +17694,7 @@
         },
         {
           "date": "2026-12-03",
-          "raw_close": 34.323699951171875
+          "raw_close": 34.32400131225586
         }
       ],
       "requested_end": "2026-12-04",
@@ -29490,7 +29490,7 @@
         },
         {
           "date": "2026-12-03",
-          "raw_close": 33.570701599121094
+          "raw_close": 33.57099914550781
         }
       ],
       "requested_end": "2026-12-04",
@@ -32439,7 +32439,7 @@
         },
         {
           "date": "2026-12-03",
-          "raw_close": 31.153900146484375
+          "raw_close": 31.15399932861328
         }
       ],
       "requested_end": "2026-12-04",
@@ -41286,7 +41286,7 @@
         },
         {
           "date": "2026-12-03",
-          "raw_close": 55.26959991455078
+          "raw_close": 55.27000045776367
         }
       ],
       "requested_end": "2026-12-04",
@@ -44235,7 +44235,7 @@
         },
         {
           "date": "2026-12-03",
-          "raw_close": 69.79440307617188
+          "raw_close": 69.79399871826172
         }
       ],
       "requested_end": "2026-12-04",
@@ -47193,7 +47193,7 @@
       "symbol": "XNTK"
     }
   ],
-  "snapshot_sha256": "fa20b27462f44b2cd7798b2c280e5eba7e75b41ff219c7d8763702b730508101",
-  "source_commit": "179f564b4aa50ffbd5f8e85cf95f304b227b09ab",
+  "snapshot_sha256": "c84dbcb4fc4601fec48c5975dd4c33c105b88e7a506c7f83a954596a4d1b4d13",
+  "source_commit": "0226245cad2f1eb7716c782d408ef7e28bb8c66e",
   "timezone": "UTC"
 }
