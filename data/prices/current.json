@@ -1,11 +1,11 @@
 {
   "provider": "yfinance",
   "request": {
-    "end": "2026-12-05",
+    "end": "2026-12-06",
     "interval": "1d",
     "start": "2024-01-01"
   },
-  "retrieved_at": "2026-12-05T04:27:38.516139+00:00",
+  "retrieved_at": "2026-12-06T04:00:53.591511+00:00",
   "schema_version": "etf.daily-prices.v1",
   "series": [
     {
@@ -2956,7 +2956,7 @@
           "raw_close": 34.875
         }
       ],
-      "requested_end": "2026-12-05",
+      "requested_end": "2026-12-06",
       "requested_start": "2024-01-01",
       "row_count": 735,
       "symbol": "FEPI"
@@ -5909,7 +5909,7 @@
           "raw_close": 105.91999816894531
         }
       ],
-      "requested_end": "2026-12-05",
+      "requested_end": "2026-12-06",
       "requested_start": "2024-01-01",
       "row_count": 735,
       "symbol": "PSI"
@@ -8862,7 +8862,7 @@
           "raw_close": 80.0999984741211
         }
       ],
-      "requested_end": "2026-12-05",
+      "requested_end": "2026-12-06",
       "requested_start": "2024-01-01",
       "row_count": 735,
       "symbol": "SHOC"
@@ -11815,7 +11815,7 @@
           "raw_close": 188.00999450683594
         }
       ],
-      "requested_end": "2026-12-05",
+      "requested_end": "2026-12-06",
       "requested_start": "2024-01-01",
       "row_count": 735,
       "symbol": "FTXL"
@@ -14768,7 +14768,7 @@
           "raw_close": 66.08999633789062
         }
       ],
-      "requested_end": "2026-12-05",
+      "requested_end": "2026-12-06",
       "requested_start": "2024-01-01",
       "row_count": 735,
       "symbol": "CHPS"
@@ -17721,7 +17721,7 @@
           "raw_close": 33.41999816894531
         }
       ],
-      "requested_end": "2026-12-05",
+      "requested_end": "2026-12-06",
       "requested_start": "2024-01-01",
       "row_count": 735,
       "symbol": "EMSF"
@@ -20674,7 +20674,7 @@
           "raw_close": 73.69999694824219
         }
       ],
-      "requested_end": "2026-12-05",
+      "requested_end": "2026-12-06",
       "requested_start": "2024-01-01",
       "row_count": 735,
       "symbol": "SOXQ"
@@ -23627,7 +23627,7 @@
           "raw_close": 137.60000610351562
         }
       ],
-      "requested_end": "2026-12-05",
+      "requested_end": "2026-12-06",
       "requested_start": "2024-01-01",
       "row_count": 735,
       "symbol": "SOXX"
@@ -26580,7 +26580,7 @@
           "raw_close": 440.7900085449219
         }
       ],
-      "requested_end": "2026-12-05",
+      "requested_end": "2026-12-06",
       "requested_start": "2024-01-01",
       "row_count": 735,
       "symbol": "SMH"
@@ -29533,7 +29533,7 @@
           "raw_close": 32.347999572753906
         }
       ],
-      "requested_end": "2026-12-05",
+      "requested_end": "2026-12-06",
       "requested_start": "2024-01-01",
       "row_count": 735,
       "symbol": "SEMI"
@@ -32486,7 +32486,7 @@
           "raw_close": 30.84000015258789
         }
       ],
-      "requested_end": "2026-12-05",
+      "requested_end": "2026-12-06",
       "requested_start": "2024-01-01",
       "row_count": 735,
       "symbol": "FFND"
@@ -35439,7 +35439,7 @@
           "raw_close": 75.06999969482422
         }
       ],
-      "requested_end": "2026-12-05",
+      "requested_end": "2026-12-06",
       "requested_start": "2024-01-01",
       "row_count": 735,
       "symbol": "IGPT"
@@ -38392,7 +38392,7 @@
           "raw_close": 416.0899963378906
         }
       ],
-      "requested_end": "2026-12-05",
+      "requested_end": "2026-12-06",
       "requested_start": "2024-01-01",
       "row_count": 735,
       "symbol": "XSD"
@@ -41345,7 +41345,7 @@
           "raw_close": 54.284000396728516
         }
       ],
-      "requested_end": "2026-12-05",
+      "requested_end": "2026-12-06",
       "requested_start": "2024-01-01",
       "row_count": 735,
       "symbol": "ARVR"
@@ -44298,7 +44298,7 @@
           "raw_close": 66.91200256347656
         }
       ],
-      "requested_end": "2026-12-05",
+      "requested_end": "2026-12-06",
       "requested_start": "2024-01-01",
       "row_count": 735,
       "symbol": "LOUP"
@@ -47251,13 +47251,13 @@
           "raw_close": 306.80999755859375
         }
       ],
-      "requested_end": "2026-12-05",
+      "requested_end": "2026-12-06",
       "requested_start": "2024-01-01",
       "row_count": 735,
       "symbol": "XNTK"
     }
   ],
-  "snapshot_sha256": "35f6eeb9eff9ec0ba45711b6370a416da38cec6ae14e111816a0d1bd671eede1",
-  "source_commit": "7e97943de5e2398889fbe0aa20a4d997d6dafa91",
+  "snapshot_sha256": "99ca6cb64f25617e64743bce598c3b29c605b9f5d126506e296027ac71ddaa7f",
+  "source_commit": "95fbb4008de4b21b3a299e49c03f0e8c1c1d7f2a",
   "timezone": "UTC"
 }
