@@ -1,5 +1,5 @@
 {
-  "as_of": "12/09/2026",
+  "as_of": "12/10/2026",
   "shared_holdings": [
     {
       "security": "03703U107",
@@ -585,7 +585,7 @@
       "ARKW": 11,
       "ARKG": 2,
       "ARKF": 8,
-      "ARKX": 33
+      "ARKX": 32
     }
   }
 }
