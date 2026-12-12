@@ -1,15 +1,15 @@
 {
   "provider": "yfinance",
   "request": {
-    "end": "2026-12-11",
+    "end": "2026-12-12",
     "interval": "1d",
     "start": "2024-01-01"
   },
-  "retrieved_at": "2026-12-11T12:06:37.175185+00:00",
+  "retrieved_at": "2026-12-12T12:21:07.685957+00:00",
   "schema_version": "etf.daily-prices.v1",
   "series": [
     {
-      "actual_end": "2026-12-10",
+      "actual_end": "2026-12-11",
       "actual_start": "2024-01-02",
       "currency": null,
       "exchange": null,
@@ -2970,15 +2970,19 @@
         {
           "date": "2026-12-10",
           "raw_close": 33.88999938964844
+        },
+        {
+          "date": "2026-12-11",
+          "raw_close": 34.52000045776367
         }
       ],
-      "requested_end": "2026-12-11",
+      "requested_end": "2026-12-12",
       "requested_start": "2024-01-01",
-      "row_count": 739,
+      "row_count": 740,
       "symbol": "FEPI"
     },
     {
-      "actual_end": "2026-12-10",
+      "actual_end": "2026-12-11",
       "actual_start": "2024-01-02",
       "currency": null,
       "exchange": null,
@@ -5939,15 +5943,19 @@
         {
           "date": "2026-12-10",
           "raw_close": 98.08999633789062
+        },
+        {
+          "date": "2026-12-11",
+          "raw_close": 101.75
         }
       ],
-      "requested_end": "2026-12-11",
+      "requested_end": "2026-12-12",
       "requested_start": "2024-01-01",
-      "row_count": 739,
+      "row_count": 740,
       "symbol": "PSI"
     },
     {
-      "actual_end": "2026-12-10",
+      "actual_end": "2026-12-11",
       "actual_start": "2024-01-02",
       "currency": null,
       "exchange": null,
@@ -8908,15 +8916,19 @@
         {
           "date": "2026-12-10",
           "raw_close": 75.55999755859375
+        },
+        {
+          "date": "2026-12-11",
+          "raw_close": 78.1500015258789
         }
       ],
-      "requested_end": "2026-12-11",
+      "requested_end": "2026-12-12",
       "requested_start": "2024-01-01",
-      "row_count": 739,
+      "row_count": 740,
       "symbol": "SHOC"
     },
     {
-      "actual_end": "2026-12-10",
+      "actual_end": "2026-12-11",
       "actual_start": "2024-01-02",
       "currency": null,
       "exchange": null,
@@ -11877,15 +11889,19 @@
         {
           "date": "2026-12-10",
           "raw_close": 175.91900634765625
+        },
+        {
+          "date": "2026-12-11",
+          "raw_close": 182.52999877929688
         }
       ],
-      "requested_end": "2026-12-11",
+      "requested_end": "2026-12-12",
       "requested_start": "2024-01-01",
-      "row_count": 739,
+      "row_count": 740,
       "symbol": "FTXL"
     },
     {
-      "actual_end": "2026-12-10",
+      "actual_end": "2026-12-11",
       "actual_start": "2024-01-02",
       "currency": null,
       "exchange": null,
@@ -14846,15 +14862,19 @@
         {
           "date": "2026-12-10",
           "raw_close": 61.875999450683594
+        },
+        {
+          "date": "2026-12-11",
+          "raw_close": 63.69900131225586
         }
       ],
-      "requested_end": "2026-12-11",
+      "requested_end": "2026-12-12",
       "requested_start": "2024-01-01",
-      "row_count": 739,
+      "row_count": 740,
       "symbol": "CHPS"
     },
     {
-      "actual_end": "2026-12-10",
+      "actual_end": "2026-12-11",
       "actual_start": "2024-01-02",
       "currency": null,
       "exchange": null,
@@ -17815,15 +17835,19 @@
         {
           "date": "2026-12-10",
           "raw_close": 32.02799987792969
+        },
+        {
+          "date": "2026-12-11",
+          "raw_close": 32.25
         }
       ],
-      "requested_end": "2026-12-11",
+      "requested_end": "2026-12-12",
       "requested_start": "2024-01-01",
-      "row_count": 739,
+      "row_count": 740,
       "symbol": "EMSF"
     },
     {
-      "actual_end": "2026-12-10",
+      "actual_end": "2026-12-11",
       "actual_start": "2024-01-02",
       "currency": null,
       "exchange": null,
@@ -20784,15 +20808,19 @@
         {
           "date": "2026-12-10",
           "raw_close": 69.26000213623047
+        },
+        {
+          "date": "2026-12-11",
+          "raw_close": 72.19999694824219
         }
       ],
-      "requested_end": "2026-12-11",
+      "requested_end": "2026-12-12",
       "requested_start": "2024-01-01",
-      "row_count": 739,
+      "row_count": 740,
       "symbol": "SOXQ"
     },
     {
-      "actual_end": "2026-12-10",
+      "actual_end": "2026-12-11",
       "actual_start": "2024-01-02",
       "currency": null,
       "exchange": null,
@@ -23753,15 +23781,19 @@
         {
           "date": "2026-12-10",
           "raw_close": 128.74000549316406
+        },
+        {
+          "date": "2026-12-11",
+          "raw_close": 133.75
         }
       ],
-      "requested_end": "2026-12-11",
+      "requested_end": "2026-12-12",
       "requested_start": "2024-01-01",
-      "row_count": 739,
+      "row_count": 740,
       "symbol": "SOXX"
     },
     {
-      "actual_end": "2026-12-10",
+      "actual_end": "2026-12-11",
       "actual_start": "2024-01-02",
       "currency": null,
       "exchange": null,
@@ -26722,15 +26754,19 @@
         {
           "date": "2026-12-10",
           "raw_close": 413.489990234375
+        },
+        {
+          "date": "2026-12-11",
+          "raw_close": 427.0299987792969
         }
       ],
-      "requested_end": "2026-12-11",
+      "requested_end": "2026-12-12",
       "requested_start": "2024-01-01",
-      "row_count": 739,
+      "row_count": 740,
       "symbol": "SMH"
     },
     {
-      "actual_end": "2026-12-10",
+      "actual_end": "2026-12-11",
       "actual_start": "2024-01-02",
       "currency": null,
       "exchange": null,
@@ -29691,15 +29727,19 @@
         {
           "date": "2026-12-10",
           "raw_close": 31.079999923706055
+        },
+        {
+          "date": "2026-12-11",
+          "raw_close": 31.724000930786133
         }
       ],
-      "requested_end": "2026-12-11",
+      "requested_end": "2026-12-12",
       "requested_start": "2024-01-01",
-      "row_count": 739,
+      "row_count": 740,
       "symbol": "SEMI"
     },
     {
-      "actual_end": "2026-12-10",
+      "actual_end": "2026-12-11",
       "actual_start": "2024-01-02",
       "currency": null,
       "exchange": null,
@@ -32660,15 +32700,19 @@
         {
           "date": "2026-12-10",
           "raw_close": 30.041000366210938
+        },
+        {
+          "date": "2026-12-11",
+          "raw_close": 30.128000259399414
         }
       ],
-      "requested_end": "2026-12-11",
+      "requested_end": "2026-12-12",
       "requested_start": "2024-01-01",
-      "row_count": 739,
+      "row_count": 740,
       "symbol": "FFND"
     },
     {
-      "actual_end": "2026-12-10",
+      "actual_end": "2026-12-11",
       "actual_start": "2024-01-02",
       "currency": null,
       "exchange": null,
@@ -35629,15 +35673,19 @@
         {
           "date": "2026-12-10",
           "raw_close": 71.22000122070312
+        },
+        {
+          "date": "2026-12-11",
+          "raw_close": 72.2699966430664
         }
       ],
-      "requested_end": "2026-12-11",
+      "requested_end": "2026-12-12",
       "requested_start": "2024-01-01",
-      "row_count": 739,
+      "row_count": 740,
       "symbol": "IGPT"
     },
     {
-      "actual_end": "2026-12-10",
+      "actual_end": "2026-12-11",
       "actual_start": "2024-01-02",
       "currency": null,
       "exchange": null,
@@ -38598,15 +38646,19 @@
         {
           "date": "2026-12-10",
           "raw_close": 391.989990234375
+        },
+        {
+          "date": "2026-12-11",
+          "raw_close": 403.1300048828125
         }
       ],
-      "requested_end": "2026-12-11",
+      "requested_end": "2026-12-12",
       "requested_start": "2024-01-01",
-      "row_count": 739,
+      "row_count": 740,
       "symbol": "XSD"
     },
     {
-      "actual_end": "2026-12-10",
+      "actual_end": "2026-12-11",
       "actual_start": "2024-01-02",
       "currency": null,
       "exchange": null,
@@ -41567,15 +41619,19 @@
         {
           "date": "2026-12-10",
           "raw_close": 53.91899871826172
+        },
+        {
+          "date": "2026-12-11",
+          "raw_close": 54.18000030517578
         }
       ],
-      "requested_end": "2026-12-11",
+      "requested_end": "2026-12-12",
       "requested_start": "2024-01-01",
-      "row_count": 739,
+      "row_count": 740,
       "symbol": "ARVR"
     },
     {
-      "actual_end": "2026-12-10",
+      "actual_end": "2026-12-11",
       "actual_start": "2024-01-02",
       "currency": null,
       "exchange": null,
@@ -44536,15 +44592,19 @@
         {
           "date": "2026-12-10",
           "raw_close": 64.60700225830078
+        },
+        {
+          "date": "2026-12-11",
+          "raw_close": 64.75199890136719
         }
       ],
-      "requested_end": "2026-12-11",
+      "requested_end": "2026-12-12",
       "requested_start": "2024-01-01",
-      "row_count": 739,
+      "row_count": 740,
       "symbol": "LOUP"
     },
     {
-      "actual_end": "2026-12-10",
+      "actual_end": "2026-12-11",
       "actual_start": "2024-01-02",
       "currency": null,
       "exchange": null,
@@ -47505,15 +47565,19 @@
         {
           "date": "2026-12-10",
           "raw_close": 294.4200134277344
+        },
+        {
+          "date": "2026-12-11",
+          "raw_close": 300.9100036621094
         }
       ],
-      "requested_end": "2026-12-11",
+      "requested_end": "2026-12-12",
       "requested_start": "2024-01-01",
-      "row_count": 739,
+      "row_count": 740,
       "symbol": "XNTK"
     }
   ],
-  "snapshot_sha256": "0bc3b60749da6db9bbb9446eaf5e505257d8fdb6ac2fb0fc73bbd92003c1abdd",
-  "source_commit": "df5626c7ae6fff60812909784195e9fe69b48dad",
+  "snapshot_sha256": "33a1c823170195d88302ff11b87fed0f0e581809a037b784b80ad75370cb6f5f",
+  "source_commit": "3c5fa8a0c4670114279cbae75fb07bd7a9a0e48b",
   "timezone": "UTC"
 }
