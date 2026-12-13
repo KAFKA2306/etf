@@ -311,14 +311,17 @@
         for (let i = 0; i <= 4; i++) {
           const value = lo + (hi - lo) * i / 4;
           svg('line', {x1: 54, x2: 620, y1: y(value), y2: y(value), stroke: '#D9D6CE'});
-          svg('text', {x: 48, y: y(value) + 4, 'text-anchor': 'end', 'font-size': 13, fill: 'currentColor'}, value.toFixed(0));
+          svg('text', {x: 48, y: y(value) + 4, 'text-anchor': 'end', 'font-size': 13, fill: 'currentColor'}, value.toFixed(hi - lo < 4 ? 1 : 0));
         }
+        svg('line', {x1: 54, x2: 620, y1: y(100), y2: y(100), stroke: 'currentColor', 'stroke-dasharray': '2 4', opacity: 0.65});
         values.forEach((series, i) => svg('polyline', {
           points: series.map((value, j) => [x(j), y(value)].join(',')).join(' '),
           fill: 'none', stroke: ['#2563EB', '#9A3412'][i], 'stroke-width': 2,
           'stroke-dasharray': i ? '5 3' : 'none'
         }));
+        const midpoint = new Date((times[0] + times.at(-1)) / 2).toISOString().slice(0,10);
         svg('text', {x: 54, y: 276, 'font-size': 13, fill: 'currentColor'}, dates[0]);
+        svg('text', {x: 337, y: 276, 'text-anchor': 'middle', 'font-size': 13, fill: 'currentColor'}, midpoint);
         svg('text', {x: 620, y: 276, 'text-anchor': 'end', 'font-size': 13, fill: 'currentColor'}, dates.at(-1));
         const change = series => (series.at(-1) - 100).toFixed(2) + '%';
         priceSeries.replaceChildren(...[first, second].map((item, i) => {
