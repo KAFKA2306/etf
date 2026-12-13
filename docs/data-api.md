@@ -39,7 +39,7 @@ python src/build_ark_views.py
 
 | 派生データ | 定義 |
 | --- | --- |
-| [前回比](../src/dbt/models/marts/mart_ark_holding_changes.sql) | ファンド・銘柄IDの完全外部結合。初回は追加、欠損はゼロにしない。比率変化だけでは売買を特定できない。 |
+| [前回比](../src/dbt/models/marts/ark_holding_changes.sql) | ファンド・銘柄IDの完全外部結合。初回は追加、欠損はゼロにしない。比率変化だけでは売買を特定できない。 |
 | [共有銘柄](../src/dbt/models/marts/ark_shared_holdings.sql) | 複数ファンドに共通する銘柄につき1行。 |
 | [重なり行列](../src/dbt/models/marts/ark_overlap_matrix.sql) | ファンドの組につき1行。共通銘柄数、対角は保有銘柄数。 |
 

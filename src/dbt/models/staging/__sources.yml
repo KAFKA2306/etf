@@ -9,7 +9,3 @@ sources:
         description: 前回の観測日の保有銘柄。初回は空表。
       - name: holdings
         description: One row per fund and normalized security identifier in the selected ARK snapshot.
-
-models:
-  - name: ark_holdings_latest
-    description: Derived, compressed latest holdings view; not a replacement for append-only raw snapshots.

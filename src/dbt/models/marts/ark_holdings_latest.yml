@@ -1,0 +1,5 @@
+version: 2
+
+models:
+  - name: ark_holdings_latest
+    description: Derived, compressed latest holdings view; not a replacement for append-only raw snapshots.

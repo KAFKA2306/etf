@@ -39,7 +39,7 @@ def transform_digest() -> str:
     """Rebuild when the published dbt/normalizer contract changes, even if raw is unchanged."""
     inputs = [Path(__file__), ROOT / "src/collect_ark_holdings.py", ROOT / "src/build_ark_views.py", ROOT / "src/pyproject.toml"] + sorted(
         MODEL_DIR / name for name in (
-            "dbt_project.yml", "profiles.yml", "models/schema.yml",
+            "dbt_project.yml", "profiles.yml", "models/staging/__sources.yml", "models/marts/ark_holdings_latest.yml",
             "models/staging/stg_ark__holdings.sql", "models/marts/ark_holdings_latest.sql",
         )
     )
@@ -174,7 +174,7 @@ def build(source_path: Path, payload: dict, previous_rows: list[tuple], output_d
             with duckdb.connect(str(database), read_only=True) as db:
                 shared = db.execute("select security, funds, fund_count from main.ark_shared_holdings order by fund_count desc, security").fetchall()
                 pairs = db.execute("select left_fund, right_fund, shared_count from main.ark_overlap_matrix").fetchall()
-                changes = db.execute("select fund, additions, removals, weight_changes from main.mart_ark_holding_changes").fetchall()
+                changes = db.execute("select fund, additions, removals, weight_changes from main.ark_holding_changes").fetchall()
                 count, distinct_count, min_date, max_date = db.execute(
                     """select count(*), count(distinct fund || ':' || security),
                         min(as_of), max(as_of) from read_parquet(?)""", [str(pending)]
