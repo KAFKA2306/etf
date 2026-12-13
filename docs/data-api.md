@@ -1,54 +1,65 @@
-# JPX ETF データ API v1
+# データ契約と再生成
 
-日本取引所グループ（JPX）の公式ETF新規上場情報を、保存済みの原本から再生成できるAPIです。全上場ETFの一覧やリアルタイムAPIではありません。現在の収集期間・件数・取得日時は [`manifest.json`](../api/v1/manifest.json) の `first_listing_date`、`last_listing_date`、`record_count`、`retrieved_at` で確認できます。
+## JPX ETF データ API v1
 
-## 配布物
+JPXの公式新規上場スナップショットを配布する。期間・件数・取得日時・出典・配布物のSHA-256は [manifest.json](../api/v1/manifest.json) が正本。
 
-- `api/v1/manifest.json`: 件数、期間、出典、利用条件、各配布物のbyte数とSHA-256
-- `api/v1/listings.json`: 上場日、コード、ファンド名、連動対象指標、管理会社、売買単位、信託報酬、iNAV、アクティブETF区分
-- `api/v1/listings.csv`: 表計算・DB取込用
-- `api/v1/facets.json`: 管理会社、上場月、アクティブETF、iNAVの集計
+| 配布物 | 内容 |
+| --- | --- |
+| [listings.json](../api/v1/listings.json)・[listings.csv](../api/v1/listings.csv) | 上場日、コード、名称、連動対象指標、管理会社、売買単位、信託報酬、iNAV、アクティブ区分 |
+| [facets.json](../api/v1/facets.json) | 管理会社、上場月、アクティブ区分、iNAVの集計 |
 
-## 正準ソース
+- 出典：[JPX公式一覧](https://www.jpx.co.jp/english/equities/products/etfs/issues/index.html)・[利用条件](https://www.jpx.co.jp/english/terms-of-use/index.html)
+- 原本：[公式スナップショット](../data/official/jpx-etf-new-listings-2026.json)。`index_name = null` は公式一覧の「-」を表す。
+- 同期：manifestの `distributions.*.sha256` が変化した配布物だけ取得し、SHA-256を照合する。
+- 互換性：v1の既存フィールドを削除せず、破壊的変更はv2へ分離する。
 
-- JPX Listed Issues - ETFs: https://www.jpx.co.jp/english/equities/products/etfs/issues/index.html
-- JPX Terms of Use: https://www.jpx.co.jp/english/terms-of-use/index.html
-
-正本は [`data/official/jpx-etf-new-listings-2026.json`](../data/official/jpx-etf-new-listings-2026.json) です。取得時点と原本のSHA-256はマニフェストに保存します。過去の観測は保持し、配布物は `python src/build_jpx_api.py` で再生成します。
-
-## 欠損値
-
-`index_name = null`は、公式一覧で連動対象指標が`-`と表示されているアクティブETFを意味します。推定値では補完しません。
-
-## 差分同期
-
-最初に`manifest.json`を取得し、`distributions.*.sha256`が前回値と異なるファイルだけを再取得してください。
-
-```python
-import hashlib, json, urllib.request
-
-base = "https://raw.githubusercontent.com/KAFKA2306/etf/main/api/v1/"
-manifest = json.load(urllib.request.urlopen(base + "manifest.json"))
-payload = urllib.request.urlopen(base + "listings.json").read()
-assert hashlib.sha256(payload).hexdigest() == manifest["distributions"]["listings.json"]["sha256"]
-```
-
-## 互換性
-
-v1では既存フィールドを削除しません。破壊的変更は `api/v2` へ分離します。日次価格やARK保有銘柄は別の観測データであり、このAPIの入力ではありません。
-
-## JPX ETF上場情報の差分
-
-`src/jpx_listing_brief.py` は保存済みのJPX ETF上場スナップショット2件を、銘柄コードと正本の上場項目で比較する。出典URL、取得日時、決定論的なスナップショットのSHA-256を含む `brief.json` と `brief.md` を生成する。
-
-実行:
-
-```text
+```sh
+python src/build_jpx_api.py
 python src/jpx_listing_brief.py BEFORE.json AFTER.json --out build/jpx-brief
 ```
 
-既定の監視条件は `src/pyproject.toml` にある。任意の `--watchlist` で版管理済みJSONを指定できる。レコードの項目に対し `values` は完全一致、`contains` は大文字・小文字を区別しない部分一致とする。空の `rules` は全レコードを対象とする。正本の必須項目が欠損している場合は推定せず失敗する。
+### JPX ETF上場情報の差分
 
-状態は `ADDED`（追加）、`CHANGED`（変更）、`UNCHANGED`（変更なし）、`REMOVED_FROM_CURRENT_SNAPSHOT`（最新スナップショットから消失）。最後の状態は後の保存済みスナップショットにコードがないことだけを示し、上場廃止の証拠として表示してはならない。
+銘柄コードと公式上場項目で比較し、出典・取得日時・スナップショットSHA-256付きの `brief.json`・`brief.md` を生成する。監視条件は [実行設定](../src/pyproject.toml) または `--watchlist` のJSON。`values` は完全一致、`contains` は大文字小文字を区別しない部分一致、空の `rules` は全件。必須項目の欠損は失敗とする。
 
-生成した差分は既存の公開経路を使ってリポジトリ・Pagesに公開する想定とする。UIに操作ボタンがある場合のイベントは `jpx_brief_open` または `jpx_brief_source_open` とし、`schema_version: 1`、`watchlist_id`、`synthetic: false` を必須とする。テスト・フィクスチャでは `synthetic: true` を設定し、実際の利用として集計しない。
+状態は `ADDED`、`CHANGED`、`UNCHANGED`、`REMOVED_FROM_CURRENT_SNAPSHOT`（後のスナップショットに存在しない。上場廃止を意味しない）。UIで差分・出典を開くイベントは `jpx_brief_open`・`jpx_brief_source_open`、必須属性は `schema_version: 1`、`watchlist_id`、`synthetic`。テストは `synthetic: true` とし、実利用から除く。
+
+## ARK保有銘柄・Parquet
+
+- 出典：[ARK公式ETF一覧](https://www.ark-funds.com/our-etfs)・[CSV取得](https://helpcenter.ark-funds.com/where-can-i-download-the-latest-etf-holdings)・[観測日の定義](https://helpcenter.ark-funds.com/can-you-explain-the-date-listed-on-the-ark-etf-holdings-documents)
+- 原本：[観測履歴](../data/ark-holdings/) の日付・fingerprint別JSON。6ファンドの観測日を一致させ、同一内容は重複保存せず訂正は追記する。
+- 変換：[単一dbtプロジェクト](../src/dbt/)・プロファイル `etf`・一時DuckDB。1回の `dbt build` で派生データを生成する。
+- 配布：[最新Parquet](../data/ark-views/holdings-latest.parquet)（ZSTD）・[manifest](../data/ark-views/holdings-latest.manifest.json)。1行は1観測日×1ファンド×1銘柄。最新6ファンドを収録する。
+
+```sh
+uv pip install --group src/pyproject.toml:ark
+python src/build_ark_views.py
+```
+
+| 派生データ | 定義 |
+| --- | --- |
+| [前回比](../src/dbt/models/marts/mart_ark_holding_changes.sql) | ファンド・銘柄IDの完全外部結合。初回は追加、欠損はゼロにしない。比率変化だけでは売買を特定できない。 |
+| [共有銘柄](../src/dbt/models/marts/ark_shared_holdings.sql) | 複数ファンドに共通する銘柄につき1行。 |
+| [重なり行列](../src/dbt/models/marts/ark_overlap_matrix.sql) | ファンドの組につき1行。共通銘柄数、対角は保有銘柄数。 |
+
+### 配布と検証
+
+manifestに観測日・原本SHA-256・変換コードSHA-256・出典・件数・Parquet SHA-256を記録する。原本と変換版が同じなら再生成後の置換を省略する。1MB超の生成ファイルはコミットせず、一時DuckDB・ログ・targetも保存しない。ブラウザはCSV/JSONの表示契約を使う。
+
+[CI](../.github/workflows/ci.yml) は原本・派生物のハッシュ・容量を検証し、取得差分があるとき同じワークフローからPagesへ公開する。公開後は [Parquet](https://kafka2306.github.io/etf/data/holdings-latest.parquet) と manifest のHTTP取得・SHA-256照合で確認する。[GITHUB_TOKENの実行仕様](https://docs.github.com/en/actions/concepts/security/github_token)。
+
+```python
+import hashlib, json, duckdb
+from pathlib import Path
+p = Path("data/ark-views/holdings-latest.parquet")
+m = json.loads(Path("data/ark-views/holdings-latest.manifest.json").read_text())
+assert hashlib.sha256(p.read_bytes()).hexdigest() == m["parquet_sha256"]
+print(duckdb.connect().execute("select fund, count(*), sum(weight_pct) from read_parquet(?) group by fund order by fund", [str(p)]).fetchall())
+```
+
+参照：[dbt-duckdb](https://github.com/duckdb/dbt-duckdb#reading-and-writing-external-files)・[DuckDB Parquet](https://duckdb.org/docs/stable/data/parquet/overview)・[GitHub容量制約](https://docs.github.com/en/repositories/creating-and-managing-repositories/repository-limits)。
+
+## 日次価格
+
+[取得対象](../data/ticker-universe.json) → [取得実装](../src/fetch.py) → [日次価格](../data/prices/current.json)。yfinanceの未調整終値を観測し、全要求銘柄が取得できた場合だけスナップショットを置換する。分配金再投資基準価額とは区別する。
