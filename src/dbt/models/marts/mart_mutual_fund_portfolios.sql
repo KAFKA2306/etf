@@ -7,7 +7,8 @@
 -- 基準価額には運用費用が反映済みのため、信託報酬や為替を二重調整しない。
 -- 月次リバランス、非負・合計100%の配分。税金・売買費用は含めない。
 -- 学習期間の平均リターンと変動率で候補を選び、重みを固定して期間外で評価する。
--- 配分は20%刻み（任意で10%）。連続最適化の厳密解ではない。
+-- フロンティア候補は20%刻み（任意で10%）。連続最適化の厳密解ではない。
+-- 比較基準は刻みとは独立した厳密な1/Nと各単一投信。学習後に選んだ配分と比較基準だけを期間外評価する。
 -- ARK用のdbt依存を導入し、リポジトリのルートから実行する:
 -- ARK_DB=/tmp/etf-portfolio.duckdb dbt run --project-dir src/dbt --profiles-dir src/dbt \
 --   --select mart_mutual_fund_portfolios --vars '{"portfolio_enabled":true,"portfolio_nav_csv":"/absolute/panel.csv","portfolio_start":"2020-12-01","portfolio_train_end":"2024-12-01","portfolio_end":"2025-12-01"}'
@@ -101,24 +102,29 @@ allocations(i, remaining, weights) as (
     where a.i < v.n_funds and (a.i + 1 < v.n_funds or w = a.remaining)
 ),
 candidates as (
-    select weights
+    select 'grid_frontier' as portfolio_role,
+        list_transform(weights, w -> w::double / grid_units) as weights
     from allocations cross join validated
     where i = n_funds and remaining = 0
-),
-monthly as (
-    select c.weights, r.month,
-        sum(r.monthly_return * c.weights[r.fund_index] / v.grid_units order by r.fund_index) as monthly_return
-    from candidates c cross join validated v cross join fund_returns r
-    where r.monthly_return is not null
-    group by c.weights, r.month
+    union all
+    select 'equal_weight', list_transform(range(1, n_funds + 1), i -> 1.0 / n_funds)
+    from validated
+    union all
+    select 'single_fund', list_transform(range(1, n_funds + 1), i -> (i = f.fund_index)::double)
+    from validated cross join funds f
 ),
 training as (
-    select weights,
+    select portfolio_role, weights,
         avg(monthly_return order by month) * 12 as train_annual_mean,
         stddev_samp(monthly_return order by month) * sqrt(12) as train_annual_volatility
-    from monthly cross join validated
-    where month <= train_end
-    group by weights
+    from (
+        select c.portfolio_role, c.weights, r.month,
+            sum(r.monthly_return * c.weights[r.fund_index] order by r.fund_index) as monthly_return
+        from candidates c cross join validated v cross join fund_returns r
+        where r.monthly_return is not null and r.month <= v.train_end
+        group by c.portfolio_role, c.weights, r.month
+    )
+    group by portfolio_role, weights
 ),
 ranked as (
     select *,
@@ -127,33 +133,44 @@ ranked as (
             rows between unbounded preceding and 1 preceding
         ) as prior_best
     from training
+    where portfolio_role = 'grid_frontier'
 ),
-frontier as (
-    select weights, train_annual_mean, train_annual_volatility
+selected as (
+    select portfolio_role, weights, train_annual_mean, train_annual_volatility
     from ranked
     where prior_best is null or train_annual_mean > prior_best
+    union all
+    select portfolio_role, weights, train_annual_mean, train_annual_volatility
+    from training
+    where portfolio_role <> 'grid_frontier'
+),
+holdout_monthly as (
+    select s.portfolio_role, s.weights, r.month,
+        sum(r.monthly_return * s.weights[r.fund_index] order by r.fund_index) as monthly_return
+    from selected s cross join validated v cross join fund_returns r
+    where r.month > v.train_end
+    group by s.portfolio_role, s.weights, r.month
 ),
 holdout_path as (
-    select m.weights, m.month, m.monthly_return,
-        exp(sum(ln(1 + m.monthly_return)) over (
-            partition by m.weights order by m.month rows unbounded preceding
+    select *,
+        exp(sum(ln(1 + monthly_return)) over (
+            partition by portfolio_role, weights order by month rows unbounded preceding
         )) as wealth
-    from monthly m join frontier f using (weights) cross join validated v
-    where m.month > v.train_end
+    from holdout_monthly
 ),
 holdout_drawdown as (
     select *,
         wealth / greatest(1.0, max(wealth) over (
-            partition by weights order by month rows unbounded preceding
+            partition by portfolio_role, weights order by month rows unbounded preceding
         )) - 1 as drawdown
     from holdout_path
 ),
 holdout as (
-    select weights, count(*) as holdout_months,
+    select portfolio_role, weights, count(*) as holdout_months,
         exp(sum(ln(1 + monthly_return) order by month) * 12 / count(*)) - 1 as holdout_cagr,
         stddev_samp(monthly_return order by month) * sqrt(12) as holdout_annual_volatility,
         min(drawdown) as holdout_max_drawdown
-    from holdout_drawdown group by weights
+    from holdout_drawdown group by portfolio_role, weights
 ),
 identities as (
     select list(fund_id order by fund_index) as fund_ids from funds
@@ -162,11 +179,11 @@ provenance as (
     select list(distinct source_sha256 order by source_sha256) as source_sha256s from panel
 )
 select
-    to_json(map(fund_ids, list_transform(f.weights, w -> w::double / v.grid_units))) as allocation,
+    f.portfolio_role, to_json(map(fund_ids, f.weights)) as allocation,
     v.start_month as baseline_month, v.train_end, v.end_month,
     v.grid_units, f.train_annual_mean, f.train_annual_volatility,
     h.holdout_months, h.holdout_cagr, h.holdout_annual_volatility, h.holdout_max_drawdown,
     p.source_sha256s
-from frontier f join holdout h using (weights)
+from selected f join holdout h using (portfolio_role, weights)
 cross join validated v cross join identities cross join provenance p
-order by f.train_annual_volatility, f.train_annual_mean desc, f.weights
+order by f.portfolio_role, f.train_annual_volatility, f.train_annual_mean desc, f.weights
