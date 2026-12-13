@@ -1,12 +1,20 @@
-# etf — ARK ETF holdings
+# ETFデータ
 
 [![ARK ETF holdings](https://github.com/KAFKA2306/etf/actions/workflows/ark-holdings-source.yml/badge.svg)](https://github.com/KAFKA2306/etf/actions/workflows/ark-holdings-source.yml)
 [![ETF daily prices](https://github.com/KAFKA2306/etf/actions/workflows/daily-prices.yml/badge.svg)](https://github.com/KAFKA2306/etf/actions/workflows/daily-prices.yml)
 [![JPX ETF data integrity](https://github.com/KAFKA2306/etf/actions/workflows/jpx-data.yml/badge.svg)](https://github.com/KAFKA2306/etf/actions/workflows/jpx-data.yml)
 
-ARKの公開holdingsを時点付きで保存し、銘柄追加・削除・weight変化とfund間overlapを再生成できるようにするrepositoryです。
+世界のETFを対象に、出典付きの観測データから比較・判断を再現するためのリポジトリです。現時点の収集範囲は部分的で、全ETFの網羅率は未確認です。
 
-正準責務は `ark-etf-holdings` へのrename後も同じです。ARK Big Ideasのtheme mappingはholdings原本へ混ぜず、derived viewとして扱います。
+[公開画面](https://kafka2306.github.io/etf/) と以下の正本から、収集範囲・時点・出典を確認できます。
+
+| データ | 収集範囲と制約 |
+| --- | --- |
+| [ARK保有銘柄](data/ark-views/latest.json) | 6ファンドの公式保有銘柄。構成比変化は売買の証拠ではない。 |
+| [JPX新規上場](api/v1/manifest.json) | 保存済みの新規上場情報のみ。[API仕様](docs/data-api.md)・[上場差分](docs/jpx-listing-brief.md)。 |
+| [日次価格](data/prices/current.json) | [暫定銘柄リスト](data/ticker-universe.json)の未調整終値。通貨・取引所の未確認値を補完しない。 |
+
+全ETFの母集団と比較・配分判断の完成条件は [#24](https://github.com/KAFKA2306/etf/issues/24) と [#5](https://github.com/KAFKA2306/etf/issues/5) に記録しています。管理上のクローズは実装完了を意味しません。ARKの投資テーマは保有銘柄原本と分離します。
 
 ## ARK公式holdings
 
@@ -99,16 +107,6 @@ ARKWの公式CSVは、名称変更後の `ARK_NEXT_GENERATION_TECHNOLOGY_ETF_ARK
 6 fundの公式CSVが異なる日付を返した場合は、異なる時点のholdingsを混ぜずに保存を拒否します。失敗ログにはfund別のas-of日付を表示します。公式CSVの更新遅延やsource変更を確認し、第三者archiveや推測値で穴埋めしません。正常な取得と再実行が確認できるまで新しいsnapshotと公開viewは更新されません。
 
 [データ品質の監査結果](data/ark-views/readiness.json)には、保存済みの日次セットの6 fundの充足、provenance、weight/identity監査、観測日数を記録します。取得・保存・公開の実運用成功は別に確認します。
-
-## 既存ETF比較データ
-
-ARK holdingsとは別系統として、既存のETF価格snapshotとJPX公式listing snapshotも現在のrepositoryに残っています。
-
-- [`data/prices/current.json`](data/prices/current.json)
-- [`api/v1/manifest.json`](api/v1/manifest.json)
-- [`api/v1/listings.json`](api/v1/listings.json)
-
-repository rename / 責務整理は `KAFKA2306/investor2#110` で扱います。ARK holdingsのfact生成ではこれらを参照しません。
 
 ## 注意
 
