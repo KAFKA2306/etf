@@ -10,6 +10,7 @@ sources:
             data_tests:
               - unique
       - name: holdings
+        identifier: overlap_holdings
         description: One row per fund and normalized security identifier in the selected ARK snapshot.
         data_tests:
           - unique:

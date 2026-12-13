@@ -1,8 +1,8 @@
-ark_overlap:
+etf:
   target: local
   outputs:
     local:
       type: duckdb
-      path: "{{ env_var('ARK_OVERLAP_DB') }}"
+      path: "{{ env_var('ETF_DBT_DB') }}"
       schema: main
       threads: 1

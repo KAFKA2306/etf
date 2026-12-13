@@ -12,7 +12,7 @@ tags:
 ## 正本と派生データ
 
 - 正本: `data/ark-holdings/YYYY-MM-DD/<fingerprint>.json`（訂正を含め追記保存）
-- 変換: `analytics/ark_parquet/models/`（dbt-duckdbで列型、重複、欠損、日付を検証）
+- 変換: `analytics/models/`（dbt-duckdbで列型、重複、欠損、日付を検証）
 - 派生: `data/ark-views/holdings-latest.parquet`（ZSTD圧縮、最新時点の1ファイル）
 - 配布記録: `data/ark-views/holdings-latest.manifest.json`（観測日、原本SHA-256、変換コードSHA-256、出典URL、件数、バイナリSHA-256）
 - 公開: `https://kafka2306.github.io/etf/data/holdings-latest.parquet`（Pagesに配布された場合）
@@ -20,6 +20,16 @@ tags:
 Parquetの1行は「1観測日 × 1ファンド × 1保有銘柄」。最新の6ファンドだけを含む。過去の訂正・原本は既存のJSONに残す。
 
 **実測（2026-11-20観測分）**: 6ファンド・232行・9,030バイト。対応する原本スナップショットは78,609バイト。Parquetは保有銘柄の表示用列へ絞っているため、これは圧縮率ではなく配布バイト数の比較。GitHubへの反映は [Parquet派生データ](../data/ark-views/holdings-latest.manifest.json) のSHA-256で確認する。元ファイルが変わらなければ生成・コミットを省略する。
+
+## 共通dbtプロジェクト
+
+`analytics/dbt_project.yml` が唯一のプロジェクト設定です。既存の価格・JPX・ARKデータを対象にし、取得原本は変更しません。価格モデルは配当未調整の終値であり、全世界の銘柄一覧やトータルリターンではありません。JPXのAPIはdbtのlisting/facetモデルから従来形式へ変換します。
+
+価格の確認（リポジトリルートから）:
+
+```sh
+ETF_DBT_DB=/tmp/etf-prices.duckdb dbt build --project-dir analytics --profiles-dir analytics --select stg_etf__daily_prices
+```
 
 ## 実行
 

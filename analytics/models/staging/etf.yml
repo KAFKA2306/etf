@@ -1,0 +1,24 @@
+version: 2
+models:
+  - name: stg_jpx__etf_listings
+    description: Observed JPX new-listing snapshot only; not the full JPX universe.
+    columns:
+      - name: code
+        data_tests: [unique, not_null]
+      - name: listing_date
+        data_tests: [not_null]
+  - name: stg_etf__daily_prices
+    description: Daily unadjusted closes from the existing limited ticker universe, not total returns.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "length(symbol) || ':' || symbol || cast(price_date as varchar)"
+    columns:
+      - name: symbol
+        data_tests: [not_null]
+      - name: price_date
+        data_tests: [not_null]
+      - name: raw_close
+        data_tests: [not_null]
+      - name: snapshot_sha256
+        data_tests: [not_null]

@@ -1,0 +1,12 @@
+name: etf
+version: "1.0.0"
+config-version: 2
+profile: etf
+model-paths: ["models"]
+clean-targets: ["target", "dbt_packages", "logs"]
+models:
+  etf:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

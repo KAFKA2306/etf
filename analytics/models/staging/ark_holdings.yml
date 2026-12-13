@@ -5,6 +5,7 @@ sources:
     schema: raw
     tables:
       - name: holdings
+        identifier: snapshot_holdings
         description: "Rows selected from the latest complete six-fund ARK source snapshot."
 
 models:

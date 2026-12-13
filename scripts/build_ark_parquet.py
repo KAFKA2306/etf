@@ -20,7 +20,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 FUNDS = {"ARKK", "ARKQ", "ARKW", "ARKG", "ARKF", "ARKX"}
 MAX_GIT_BLOB_BYTES = 1_000_000
-MODEL_DIR = ROOT / "analytics/ark_parquet"
+MODEL_DIR = ROOT / "analytics"
 NAME = "holdings-latest.parquet"
 MANIFEST = "holdings-latest.manifest.json"
 
@@ -157,18 +157,18 @@ def build(source_dir: Path, output_dir: Path, *, force: bool = False) -> dict:
             database = scratch / "dbt.duckdb"
             with duckdb.connect(str(database)) as db:
                 db.execute("create schema raw")
-                db.execute("""create table raw.holdings (
+                db.execute("""create table raw.snapshot_holdings (
                     as_of date, fund varchar, security varchar, ticker varchar,
                     company varchar, shares bigint, market_value_usd decimal(20,2),
                     weight_pct decimal(9,4), source_sha256 varchar, source_csv_url varchar
                 )""")
                 db.executemany(
-                    "insert into raw.holdings values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    "insert into raw.snapshot_holdings values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     rows,
                 )
             env = {
                 **os.environ,
-                "ARK_PARQUET_DB": str(database),
+                "ETF_DBT_DB": str(database),
                 "ARK_PARQUET_OUT": str(pending),
                 "DBT_SEND_ANONYMOUS_USAGE_STATS": "false",
             }

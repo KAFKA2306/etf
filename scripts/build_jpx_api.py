@@ -3,7 +3,11 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
-from collections import Counter
+import os
+import subprocess
+from tempfile import TemporaryDirectory
+
+import duckdb
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,6 +34,34 @@ def build() -> dict[str, object]:
     if records != sorted(records, key=lambda row: (row["listing_date"], row["code"])):
         raise ValueError("records must be sorted by listing_date and code")
 
+    project = ROOT / "analytics"
+    with TemporaryDirectory(prefix="jpx-dbt-") as tmp:
+        scratch = Path(tmp)
+        database = scratch / "etf.duckdb"
+        subprocess.run(
+            ["dbt", "--no-use-colors", "--log-path", str(scratch / "logs"), "build",
+             "--project-dir", str(project), "--profiles-dir", str(project),
+             "--target-path", str(scratch / "target"), "--select", "+mart_jpx_etf_facets"],
+            cwd=ROOT, check=True,
+            env={**os.environ, "ETF_DBT_DB": str(database), "DBT_SEND_ANONYMOUS_USAGE_STATS": "false"},
+        )
+        with duckdb.connect(str(database), read_only=True) as db:
+            cursor = db.execute("""
+                select cast(listing_date as varchar) as listing_date, code, fund_name,
+                       index_name, management_company, trading_unit, trust_fee_percent,
+                       indicative_nav, active_etf
+                from main.stg_jpx__etf_listings order by listing_date, code
+            """)
+            fields = [column[0] for column in cursor.description]
+            modeled = [dict(zip(fields, row)) for row in cursor.fetchall()]
+            facets = {}
+            for facet, value, count in db.execute(
+                "select facet, value, record_count from main.mart_jpx_etf_facets"
+            ).fetchall():
+                facets.setdefault(facet, {})[value] = count
+    if modeled != records:
+        raise ValueError("dbt listings differ from canonical source")
+    records = modeled
     OUT.mkdir(parents=True, exist_ok=True)
     listings = {
         "schema_version": "1.0.0",
@@ -50,12 +82,6 @@ def build() -> dict[str, object]:
         writer.writeheader()
         writer.writerows(records)
 
-    facets = {
-        "management_company": dict(sorted(Counter(row["management_company"] for row in records).items())),
-        "listing_month": dict(sorted(Counter(row["listing_date"][:7] for row in records).items())),
-        "active_etf": {"false": sum(not row["active_etf"] for row in records), "true": sum(row["active_etf"] for row in records)},
-        "indicative_nav": {"false": sum(not row["indicative_nav"] for row in records), "true": sum(row["indicative_nav"] for row in records)},
-    }
     (OUT / "facets.json").write_bytes(canonical_bytes(facets))
 
     distributions = {}

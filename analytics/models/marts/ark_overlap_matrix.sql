@@ -1,7 +1,7 @@
 {{ config(materialized='table') }}
 
 with holdings as (
-    select fund, security from {{ ref('ark_fund_securities') }}
+    select fund, security from {{ ref('stg_ark__fund_securities') }}
 ),
 funds as (
     select fund from {{ source('ark_latest', 'funds') }}

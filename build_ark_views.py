@@ -13,7 +13,7 @@ import duckdb
 from collect_ark_holdings import parse_date
 
 FUNDS = ("ARKK", "ARKQ", "ARKW", "ARKG", "ARKF", "ARKX")
-OVERLAP_PROJECT = Path(__file__).resolve().parent / "analytics" / "ark_overlap"
+OVERLAP_PROJECT = Path(__file__).resolve().parent / "analytics"
 
 
 def field(row: dict[str, str], *names: str) -> str:
@@ -120,18 +120,19 @@ def build_overlap(current: dict) -> dict:
             db.execute("create schema raw")
             db.execute("create table raw.funds (fund varchar not null)")
             db.executemany("insert into raw.funds values (?)", [(fund,) for fund in FUNDS])
-            db.execute("create table raw.holdings (fund varchar not null, security varchar not null)")
+            db.execute("create table raw.overlap_holdings (fund varchar not null, security varchar not null)")
             if holdings:
-                db.executemany("insert into raw.holdings values (?, ?)", holdings)
+                db.executemany("insert into raw.overlap_holdings values (?, ?)", holdings)
 
         subprocess.run(
             [
                 "dbt", "--log-path", str(run_dir / "logs"), "--no-use-colors", "build",
                 "--project-dir", str(OVERLAP_PROJECT), "--profiles-dir", str(OVERLAP_PROJECT),
                 "--target-path", str(run_dir / "target"),
+                "--select", "ark_shared_holdings", "ark_overlap_matrix", "source:ark_latest",
             ],
             check=True,
-            env={**os.environ, "ARK_OVERLAP_DB": str(database), "DBT_SEND_ANONYMOUS_USAGE_STATS": "false"},
+            env={**os.environ, "ETF_DBT_DB": str(database), "DBT_SEND_ANONYMOUS_USAGE_STATS": "false"},
         )
 
         with duckdb.connect(str(database), read_only=True) as db:
