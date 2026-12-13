@@ -21,7 +21,7 @@ from collect_ark_holdings import FUNDS as ARK_FUNDS
 ROOT = Path(__file__).resolve().parents[1]
 FUNDS = set(ARK_FUNDS)
 MAX_GIT_BLOB_BYTES = 1_000_000
-MODEL_DIR = ROOT / "analytics"
+MODEL_DIR = ROOT / "src/dbt"
 NAME = "holdings-latest.parquet"
 MANIFEST = "holdings-latest.manifest.json"
 
@@ -36,7 +36,7 @@ def snapshot_date(value: str) -> str:
 
 def transform_digest() -> str:
     """Rebuild when the published dbt/normalizer contract changes, even if raw is unchanged."""
-    inputs = [Path(__file__), ROOT / "scripts/collect_ark_holdings.py", ROOT / "scripts/build_ark_views.py", ROOT / "scripts/pyproject.toml"] + sorted(
+    inputs = [Path(__file__), ROOT / "src/collect_ark_holdings.py", ROOT / "src/build_ark_views.py", ROOT / "src/pyproject.toml"] + sorted(
         MODEL_DIR / name for name in (
             "dbt_project.yml", "profiles.yml", "models/schema.yml",
             "models/staging/stg_ark__holdings.sql", "models/marts/ark_holdings_latest.sql",

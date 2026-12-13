@@ -31,13 +31,13 @@ jobs:
           require-checksums: true
           enable-cache: false
       - name: Install price provider
-        run: uv pip install --system --group scripts/pyproject.toml:prices
+        run: uv pip install --system --group src/pyproject.toml:prices
       - name: Fetch complete daily price snapshot
         shell: bash
         run: |
           set -euo pipefail
           today="$(TZ=Asia/Tokyo date +%F)"
-          python scripts/fetch.py --end "$today"
+          python src/fetch.py --end "$today"
       - name: Commit snapshot
         shell: bash
         run: |
