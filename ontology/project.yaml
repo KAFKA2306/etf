@@ -47,11 +47,11 @@ domain_mapping:
   Action: ["download official CSV","validate date","append snapshot","build overlap view","build JPX distribution","fetch daily prices"]
   Process: ["official holdings ingestion","fingerprint generation","change calculation","JPX distribution generation","daily price acquisition","static publication"]
   Observation: ["official CSV","holding weight","retrieval time","JPX listing record","daily raw close"]
-  Model: ["content-addressed snapshot","deterministic view builder"]
+  Model: ["制約付き資産配分・推定・期間外評価（計画）","content-addressed snapshot","deterministic view builder"]
   Requirement: ["source identity","source hash","immutable ARK snapshots","consistent as-of date","no partial price snapshot"]
   Claim: ["fund held security at as-of date","weight changed across snapshots","listing observed in saved JPX source","daily raw close observed"]
   Evidence: ["ARK official holdings CSV","official ETF source explanation","JPX official listing snapshot","price provider and snapshot checksum"]
-  Decision: ["accept_snapshot","reject_inconsistent_as_of","publish_derived_view","publish_listing_distribution","accept_price_snapshot"]
+  Decision: ["compare_portfolio_allocations","accept_snapshot","reject_inconsistent_as_of","publish_derived_view","publish_listing_distribution","accept_price_snapshot"]
 
 claims_and_evidence:
   assertion_types: ["ObservedFact","ReportedFact","CalculatedValue","ModelEstimate","RequirementAssertion","DecisionAssertion"]
@@ -61,6 +61,9 @@ claims_and_evidence:
   unknown_policy: "Missing, stale or scope-mismatched evidence blocks promotion to verified state."
 
 decision_rules:
+  - id: "compare_portfolio_allocations"
+    when: "公式投信総収益・時点整合・制約・同一条件の期間外比較・入力版の再現性が検証済み（現時点では未達）"
+    result: "compare_portfolio_allocations"
   - id: "publish_reproducible_holdings_views"
     when: "Official CSV source fingerprint, coherent fund as-of dates and deterministic rebuild pass"
     result: "accept_snapshot"
