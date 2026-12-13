@@ -1,6 +1,6 @@
 project:
   id: "kafka:etf"
-  name: "ETF Evidence"
+  name: "Portfolio Evidence"
   repository: "https://github.com/KAFKA2306/etf"
   version: "0.2.0"
   updated: "2026-12-13"
@@ -8,21 +8,24 @@ project:
   schema: "https://raw.githubusercontent.com/KAFKA2306/know/main/ontology/project.schema.json"
 
 purpose:
-  problem: "Preserve ETF listing, daily price and official holding observations for reproducible comparison; distinguish observed coverage from the global ETF collection target."
-  intended_decisions: ["accept_snapshot","reject_inconsistent_as_of","publish_derived_view","publish_listing_distribution","accept_price_snapshot"]
+  problem: "国内公募インデックス投信の配分がどの条件で有効かを、出典付き総収益と期間外比較で検証する。ETF観測は比較を支える基盤とする。"
+  intended_decisions: ["compare_portfolio_allocations","accept_snapshot","reject_inconsistent_as_of","publish_derived_view","publish_listing_distribution","accept_price_snapshot"]
   success_conditions:
+    - "研究の完成条件：公式再投資基準価額、時点整合した候補、制約付き配分、単純な基準配分との期間外比較を同じ入力版から再現できる。"
+    - "推定フロンティアと実現成績を区別し、優位性がない結果も表示する。"
     - "No identical fingerprint causes a second snapshot."
     - "A changed official CSV for the same as-of date gets a new fingerprint."
     - "Fund overlap uses comparable snapshots."
     - "JPX listing distributions reproduce their manifest checksums."
     - "Daily raw-close snapshots cover the requested ticker universe or fail without replacing the prior snapshot."
   falsification_conditions:
+    - "未来情報の混入、期間外データによる設定選択、未調整ETF終値による投信総収益の代用、制約違反、未検証の優位性の表示。"
     - "Inconsistent as-of dates are compared as equal."
     - "Existing immutable ARK observations are overwritten."
     - "Partial ETF collection is represented as global coverage."
 
 scope:
-  included: ["ETF listings","daily raw-close price series","ARK fund","holding","security","weight","effective as-of","retrieval timestamp","source checksum"]
+  included: ["国内公募インデックス投信の再投資基準価額（研究対象・取得未検証）","資産配分・推定リスク・期間外評価（研究対象・未公開）","ETF listings","daily raw-close price series","ARK fund","holding","security","weight","effective as-of","retrieval timestamp","source checksum"]
   collection_target: "All ETFs globally; distinct listings and fund identities are required for full coverage."
   current_coverage: "JPX new-listing snapshot, legacy ticker price universe, and six ARK funds; global completeness is unverified."
   excluded: ["automatic trade execution","invented holdings","current ownership inferred from old snapshots"]
@@ -30,6 +33,9 @@ scope:
   abstraction_level: "Domain-specific evidence, guarded decisions and source authority."
 
 competency_questions:
+  - "どの配分がどのリスク・推定条件で効率的か？"
+  - "期間外で単一投信・等配分・事前固定配分と比較するとどうなるか？"
+  - "推定窓や費用・制約を変えても結論は維持されるか？"
   - "What securities were in each fund on a specific as-of date?"
   - "Which official CSV bytes support this holding?"
   - "Were all compared funds from the same effective date?"
@@ -81,7 +87,7 @@ validation:
   publication: "Published status follows canonical artifact evidence and does not imply unavailable production behavior."
 
 operational_model:
-  implementation_status: "mapping to existing source workflows; execution requires independent evidence"
+  implementation_status: "ETF観測は既存処理に対応。投信配分研究は #64 / #65 で開発中。公式NAV実物・期間外評価・公開は未検証。"
   canonical_sources: ["data/ark-holdings/","data/official/jpx-etf-new-listings-2026.json","data/ticker-universe.json","data/prices/current.json"]
   objects: ["Fund","Holding","Security","Snapshot","Change","Evidence","Listing","PriceSeries"]
   links:
