@@ -32,6 +32,8 @@ ETFの根拠データと利用者向け比較を担当する。主要な正本�
 
 常設ブランチ・作業ブランチともに `main` のみを許可する。新規ブランチ・新規PR・追加ワークツリーを作らない。書き込みを直列化し、現行mainを起点に検証済みの変更を非強制fast-forwardでコミットする。競合時は最新mainと差分を照合し、他者の変更を破棄しない。既存PRは移行対象として扱い、固有差分を検証して統合または既に反映済みと証明した後に閉じる。非mainブランチは固有の変更を失わないと確認して削除する。権限や必須保護規則が妨げる場合は迂回せず、残件を明示する。
 
+GitHubの強制はリポジトリのRulesetで行う。全ブランチを対象に `main` を除外し、例外なしで `Restrict creations` を有効にする。移行中の既存PRの検証・修正は妨げず、固有差分の統合後に非mainブランチを削除する。移行完了後は `Restrict updates` も有効にし、削除は許可する。mainの削除・強制pushは別の保護規則で禁止する。既存保護を弱めず、CIの事後検知を作成拒否の代用にしない。完了条件はGitHubから再取得したブランチ一覧が `main` の1件のみ、非main作成禁止のRulesetがActive、未解決の移行PRが0件であること。管理権限不足の場合は未完了と明示する。[GitHub公式Ruleset](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)
+
 ## 既存PRの移行と公開の分離
 
 ### 移行対象PRのマージ条件
