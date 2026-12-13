@@ -79,6 +79,7 @@
       <div class="price-controls">
         <label hidden id="price-label-a">銘柄1<select id="price-a"></select></label>
         <label hidden id="price-label-b">銘柄2<select id="price-b"></select></label>
+        <label>比較期間<select id="price-range"><option value="all">全期間</option><option value="ytd">年初来</option><option value="year">直近1年</option></select></label>
       </div>
       <svg id="price-chart" viewBox="0 0 640 300" role="img" aria-label="終値推移の比較グラフ" hidden></svg>
       <div class="table-scroll">
@@ -173,7 +174,7 @@
     const pricePeriod = document.getElementById('price-period');
     const priceEvidence = document.getElementById('price-evidence');
 
-    function comparePrices(first, second) {
+    function comparePrices(first, second, range = 'all') {
       const byDate = series => {
         if (series.price_field_semantics !== 'raw_close') throw new Error('終値の定義が異なります');
         const rows = new Map(series.records.map(({date, raw_close}) => {
@@ -186,20 +187,26 @@
         return rows;
       };
       const a = byDate(first), b = byDate(second);
-      const dates = [...a.keys()].filter(date => b.has(date)).sort();
-      if (dates.length < 2) throw new Error('共通の観測日が不足しています');
+      const common = [...a.keys()].filter(date => b.has(date)).sort();
+      if (common.length < 2) throw new Error('共通の観測日が不足しています');
+      const end = common.at(-1);
+      const year = Number(end.slice(0, 4));
+      const start = range === 'ytd' ? `${year - 1}-12-31` : range === 'year' ? `${year - 1}${end.slice(4)}` : common[0];
+      const baseline = range === 'ytd' ? (common.findLast(date => date <= start) ?? common[0]) : start;
+      const dates = common.filter(date => date >= baseline);
+      if (dates.length < 2) throw new Error('比較期間の共通観測日が不足しています');
       const values = [a, b].map(rows => dates.map(date => rows.get(date) / rows.get(dates[0]) * 100));
       return {dates, values};
     }
 
-    function drawPrices(first, second) {
+    function drawPrices(first, second, range) {
       priceChart.replaceChildren();
       priceChart.setAttribute('hidden', '');
       priceDetails.hidden = true;
       priceEvidence.hidden = true;
       pricePeriod.replaceChildren();
       try {
-        const {dates, values} = comparePrices(first, second);
+        const {dates, values} = comparePrices(first, second, range);
         const lo = Math.min(100, ...values.flat());
         const hi = Math.max(101, ...values.flat());
         const times = dates.map(date => Date.parse(date));
@@ -236,7 +243,7 @@
           });
           return row;
         }));
-        pricePeriod.textContent = `共通観測日：${dates.length}日`;
+        pricePeriod.textContent = `${dates[0]}〜${dates.at(-1)}｜共通観測日：${dates.length}日`;
         priceDetails.hidden = false;
         priceEvidence.hidden = false;
         priceChart.removeAttribute('hidden');
@@ -263,7 +270,9 @@
         }
         priceA.value = series.has('SOXQ') ? 'SOXQ' : symbols[0];
         priceB.value = series.has('SOXX') && priceA.value !== 'SOXX' ? 'SOXX' : symbols.find(symbol => symbol !== priceA.value);
-        const redraw = () => drawPrices(series.get(priceA.value), series.get(priceB.value));
+        const range = document.getElementById('price-range');
+        const redraw = () => drawPrices(series.get(priceA.value), series.get(priceB.value), range.value);
+        range.addEventListener('change', redraw);
         priceA.addEventListener('change', redraw);
         priceB.addEventListener('change', redraw);
         document.getElementById('price-label-a').hidden = false;
