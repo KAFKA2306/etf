@@ -110,7 +110,7 @@
         <tr><th scope="row">色の尺度</th><td id="overlap-scale">—</td></tr>
         <tr><th scope="row">対角線</th><td>各ファンドの保有銘柄数</td></tr>
         <tr><th scope="row">指標</th><td>銘柄IDの一致数（構成比・相関ではない）</td></tr>
-        <tr><th scope="row">出典</th><td><a href="https://github.com/KAFKA2306/etf/blob/main/data/ark-views/overlap.json">共通保有銘柄の集計</a></td></tr>
+        <tr><th scope="row">出典</th><td><a href="./data/overlap.json">共通保有銘柄の集計</a></td></tr>
       </tbody></table>
     </section>
 
@@ -129,7 +129,7 @@
             <tbody id="weight-plot"></tbody>
           </table>
         </div>
-        <figcaption class="legend">構成比の差（ポイント）・全ETF共通尺度・売買量ではない・<a href="https://github.com/KAFKA2306/etf/blob/main/data/ark-views/changes.json">出典</a></figcaption>
+        <figcaption class="legend">構成比の差（ポイント）・全ETF共通尺度・売買量ではない・<a href="./data/changes.json">出典</a></figcaption>
       </figure>
       <div id="weight-status" role="status"></div>
 
@@ -161,7 +161,7 @@
     <details class="summary" aria-labelledby="scope-title">
       <summary id="scope-title">収集範囲・研究状況</summary>
       <table class="facts"><tbody>
-        <tr><th scope="row">ARK</th><td>6ファンド・<a href="https://github.com/KAFKA2306/etf/blob/main/data/ark-views/latest.json">保有原本集計</a>・<a href="https://github.com/KAFKA2306/etf/blob/main/data/ark-views/changes.json">差分</a></td></tr>
+        <tr><th scope="row">ARK</th><td>6ファンド・<a href="./data/latest.json">保有原本集計</a>・<a href="./data/changes.json">差分</a></td></tr>
         <tr><th scope="row">JPX</th><td><a href="https://www.jpx.co.jp/equities/products/etfs/issues/index.html">公式銘柄一覧</a>・<a href="https://github.com/KAFKA2306/etf/blob/main/api/v1/manifest.json">収集範囲</a></td></tr>
         <tr><th scope="row">世界全ETF</th><td>網羅率未確認</td></tr>
       </tbody></table>
@@ -251,8 +251,8 @@
     <nav aria-label="データと出典">
       <a href="https://github.com/KAFKA2306/etf">リポジトリ</a>
       <a href="https://github.com/KAFKA2306/etf/issues/24">全ETF収集の進捗</a>
-      <a href="https://github.com/KAFKA2306/etf/blob/main/data/ark-views/latest.json">最新の保有銘柄集計</a>
-      <a href="https://github.com/KAFKA2306/etf/blob/main/data/ark-views/changes.json">前回との差分データ</a>
+      <a href="./data/latest.json">最新の保有銘柄集計</a>
+      <a href="./data/changes.json">前回との差分データ</a>
       <a href="./data/holdings-latest.parquet" download>最新ARK保有銘柄（Parquet）</a>
       <a href="./data/holdings-latest.manifest.json">Parquetの出典とSHA-256</a>
       <a href="https://github.com/KAFKA2306/etf/blob/main/docs/data-api.md">JPXデータAPI</a>
@@ -383,6 +383,18 @@
 
     priceLoad.click();
 
+    async function loadArkView(name) {
+      const response = await fetch('./data/' + name + '.json', {cache: 'no-store'});
+      if (!response.ok) throw new Error(name + ' HTTP ' + response.status);
+      return response.json();
+    }
+
+    function requireSameObservation(latest, view) {
+      if (!latest.as_of || latest.as_of !== view.as_of) throw new Error('ARKの観測日が一致しません');
+    }
+
+    const latestView = loadArkView('latest');
+
     function drawOverlap(data) {
       const {as_of, matrix} = data;
       const tickers = Object.keys(matrix ?? {}).sort();
@@ -422,12 +434,13 @@
       table.hidden = false;
     }
 
-    fetch('./data/overlap.json', {cache: 'no-store'})
-      .then(response => {
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        return response.json();
-      })
-      .then(data => {
+    Promise.all([latestView, loadArkView('overlap')])
+      .then(([latest, data]) => {
+        requireSameObservation(latest, data);
+        const tickers = Object.keys(latest.funds ?? {}).sort();
+        if (tickers.join(',') !== Object.keys(data.matrix ?? {}).sort().join(',')) {
+          throw new Error('ARKの対象ファンドが一致しません');
+        }
         drawOverlap(data);
         document.getElementById('overlap-status').textContent = '';
       })
@@ -435,8 +448,6 @@
         document.getElementById('overlap-status').textContent = '取得失敗：' + error.message;
       });
 
-    const latestUrl = './data/latest.json';
-    const changesUrl = './data/changes.json';
     const funds = document.getElementById('funds');
 
     function largestChanges(rows) {
@@ -499,17 +510,9 @@
       </tr>`;
     }
 
-    Promise.all([
-      fetch(latestUrl, { cache: 'no-store' }),
-      fetch(changesUrl, { cache: 'no-store' })
-    ])
-      .then(async ([latestResponse, changesResponse]) => {
-        if (!latestResponse.ok) throw new Error(`latest HTTP ${latestResponse.status}`);
-        if (!changesResponse.ok) throw new Error(`changes HTTP ${changesResponse.status}`);
-        return [await latestResponse.json(), await changesResponse.json()];
-      })
+    Promise.all([latestView, loadArkView('changes')])
       .then(([data, changes]) => {
-        if (!data.as_of || data.as_of !== changes.as_of) throw new Error('snapshot dates disagree');
+        requireSameObservation(data, changes);
         const entries = Object.entries(data.funds ?? {});
         if (entries.length !== 6) throw new Error('expected six ARK funds');
         const comparable = Boolean(changes.previous_as_of);
