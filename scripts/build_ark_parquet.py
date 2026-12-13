@@ -17,8 +17,10 @@ import re
 import subprocess
 from tempfile import TemporaryDirectory
 
+from collect_ark_holdings import FUNDS as ARK_FUNDS
+
 ROOT = Path(__file__).resolve().parents[1]
-FUNDS = {"ARKK", "ARKQ", "ARKW", "ARKG", "ARKF", "ARKX"}
+FUNDS = set(ARK_FUNDS)
 MAX_GIT_BLOB_BYTES = 1_000_000
 MODEL_DIR = ROOT / "analytics"
 NAME = "holdings-latest.parquet"
@@ -35,9 +37,11 @@ def snapshot_date(value: str) -> str:
 
 def transform_digest() -> str:
     """Rebuild when the published dbt/normalizer contract changes, even if raw is unchanged."""
-    inputs = [Path(__file__)] + sorted(
-        path for path in MODEL_DIR.rglob("*")
-        if path.is_file() and path.suffix in {".sql", ".yml"}
+    inputs = [Path(__file__), ROOT / "scripts/collect_ark_holdings.py", ROOT / "scripts/pyproject.toml"] + sorted(
+        MODEL_DIR / name for name in (
+            "dbt_project.yml", "profiles.yml", "models/schema.yml",
+            "models/staging/stg_ark__holdings.sql", "models/marts/ark_holdings_latest.sql",
+        )
     )
     h = hashlib.sha256()
     for path in inputs:

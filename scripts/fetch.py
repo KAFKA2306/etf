@@ -4,8 +4,10 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import math
 import os
 import tempfile
+import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
@@ -64,8 +66,8 @@ class YFinanceProvider:
                 raise FetchError(f"ambiguous Close field for {symbol}")
         records: list[dict[str, Any]] = []
         for index, value in close.items():
-            if value is None or value != value:
-                raise FetchError(f"null/NaN raw close for {symbol} at {index}")
+            if value is None or not math.isfinite(value) or value <= 0:
+                raise FetchError(f"invalid raw close for {symbol} at {index}: {value}")
             date_value = index.date() if hasattr(index, "date") else dt.date.fromisoformat(str(index)[:10])
             if date_value < start or date_value > end:
                 continue
@@ -180,7 +182,9 @@ def write_snapshot_atomic(payload: dict[str, Any], output: Path) -> None:
 
 def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(description="Fetch an explicit, fail-closed ETF daily raw-close snapshot")
-    result.add_argument("--start", type=dt.date.fromisoformat, required=True)
+    with Path(__file__).with_name("pyproject.toml").open("rb") as handle:
+        default_start = tomllib.load(handle)["tool"]["etf"]["prices"]["start"]
+    result.add_argument("--start", type=dt.date.fromisoformat, default=default_start)
     result.add_argument("--end", type=dt.date.fromisoformat, required=True)
     result.add_argument("--universe", type=Path, default=DEFAULT_UNIVERSE)
     result.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)

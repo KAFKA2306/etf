@@ -23,8 +23,10 @@ Parquetの1行は「1観測日 × 1ファンド × 1保有銘柄」。最新の6
 
 ## 実行
 
+分析処理は `analytics/dbt_project.yml` の単一dbtプロジェクトに集約する。共通プロファイル `etf` と `ARK_DB` を使用し、用途別のモデルだけを `--select` で実行する。取得・配布は既存のスクリプトが担い、公開データのパスは変えない。
+
 ```sh
-python -m pip install -r scripts/requirements-ark-views.txt
+uv pip install --group scripts/pyproject.toml:ark
 python scripts/build_ark_parquet.py
 ```
 
@@ -76,7 +78,7 @@ ARK公式の保有銘柄データを保存した最新スナップショット�
 - [共有銘柄一覧](../analytics/models/marts/ark_shared_holdings.sql)は、複数ファンドに共通する銘柄につき1行を返します。[^shared-model]
 - [重なり行列](../analytics/models/marts/ark_overlap_matrix.sql)は、6本の対象ファンドの組につき1行を返します。重なりは銘柄数で表し、共通銘柄がなければ0、対角セルはそのファンドの銘柄数です。[^matrix-model]
 
-リポジトリのルートで `python scripts/build_ark_views.py` を実行すると、一時DuckDBで必要な2モデルを実行し、集計結果を `data/ark-views/overlap.json` に出力します。
+リポジトリのルートで `python scripts/build_ark_views.py` を実行すると、一時DuckDBで `dbt run` が走り、集計結果を `data/ark-views/overlap.json` に出力します。
 
 [^ark-funds]: [ARK公式のETF一覧](https://www.ark-funds.com/our-etfs)。
 [^holdings-source]: [dbtが参照する正規化済み入力](../analytics/models/schema.yml)。

@@ -56,11 +56,15 @@ data/ark-holdings/YYYY-MM-DD/<source-fingerprint>.json
 再生成:
 
 ```bash
-python -m pip install -r scripts/requirements-ark-views.txt
+uv pip install --group scripts/pyproject.toml:ark
 python scripts/build_ark_views.py
 ```
 
 raw snapshotから決定的に再生成します。Overlapの集計は[ARK overlapの定義とdbtモデル](docs/parquet-dbt.md#保有銘柄の重なり)を参照してください。文書は `docs/` に集約しています。
+
+## 設定
+
+独自の実行設定とPython依存関係は [`scripts/pyproject.toml`](scripts/pyproject.toml) のみを編集します。ARK公式CSVの対象・JPX監視条件・価格取得開始日を管理します。dbtとGitHub Actionsの必須設定、出典付きデータは別に保持します。
 
 ## 自動取得
 
@@ -94,7 +98,7 @@ ARKWの公式CSVは、名称変更後の `ARK_NEXT_GENERATION_TECHNOLOGY_ETF_ARK
 
 6 fundの公式CSVが異なる日付を返した場合は、異なる時点のholdingsを混ぜずに保存を拒否します。失敗ログにはfund別のas-of日付を表示します。公式CSVの更新遅延やsource変更を確認し、第三者archiveや推測値で穴埋めしません。正常な取得と再実行が確認できるまで新しいsnapshotと公開viewは更新されません。
 
-Issue #9のrepository側の完了判定は、保存済みの日次セットに6 fundがそろい、provenanceとweight/identity監査が通ることです。60取引日の自然な経過は完了条件ではなく、観測日数は参考情報です。取得・保存・公開の実運用成功は、このrepository側の判定とは別に確認します。
+[データ品質の監査結果](data/ark-views/readiness.json)には、保存済みの日次セットの6 fundの充足、provenance、weight/identity監査、観測日数を記録します。取得・保存・公開の実運用成功は別に確認します。
 
 ## 既存ETF比較データ
 

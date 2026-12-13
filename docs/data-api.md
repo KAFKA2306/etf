@@ -1,6 +1,6 @@
 # JPX ETF データ API v1
 
-この配布層は、既存のノートブック・pickle・価格キャッシュを変更せず、日本取引所グループ（JPX）の公式ETF新規上場情報を機械利用可能な形式で提供します。
+日本取引所グループ（JPX）の公式ETF新規上場情報を、保存済みの原本から再生成できるAPIです。全上場ETFの一覧やリアルタイムAPIではありません。現在の収集期間・件数・取得日時は [`manifest.json`](../api/v1/manifest.json) の `first_listing_date`、`last_listing_date`、`record_count`、`retrieved_at` で確認できます。
 
 ## 配布物
 
@@ -14,7 +14,7 @@
 - JPX Listed Issues - ETFs: https://www.jpx.co.jp/english/equities/products/etfs/issues/index.html
 - JPX Terms of Use: https://www.jpx.co.jp/english/terms-of-use/index.html
 
-取得時点はsnapshotの`retrieved_at`に保存します。過去snapshotは削除せず、更新ごとに新しい取得日または対象期間のファイルを追加してください。
+正本は [`data/official/jpx-etf-new-listings-2026.json`](../data/official/jpx-etf-new-listings-2026.json) です。取得時点と原本のSHA-256はマニフェストに保存します。過去の観測は保持し、配布物は `python scripts/build_jpx_api.py` で再生成します。
 
 ## 欠損値
 
@@ -35,4 +35,4 @@ assert hashlib.sha256(payload).hexdigest() == manifest["distributions"]["listing
 
 ## 互換性
 
-v1では既存フィールドを削除しません。破壊的変更は`api/v2`へ分離します。既存の`data/prices/chart.csv`、pickle、notebook、`scripts/fetch.py`はこのAPIの正準入力ではありません。
+v1では既存フィールドを削除しません。破壊的変更は `api/v2` へ分離します。日次価格やARK保有銘柄は別の観測データであり、このAPIの入力ではありません。

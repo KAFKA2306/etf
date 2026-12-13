@@ -20,7 +20,9 @@ jobs:
       - name: Compile
         run: python -m compileall scripts
       - name: Build API
-        run: python scripts/build_jpx_api.py
+        run: |
+          python scripts/build_jpx_api.py
+          git diff --exit-code -- api/v1
       - uses: actions/upload-artifact@v4
         with:
           name: jpx-etf-api-v1
