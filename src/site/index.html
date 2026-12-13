@@ -51,8 +51,6 @@
     .delta-bar .down { background: #9A3412; }
     .number { display: inline-block; min-width: 2ch; }
     .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 8px 0; }
-    .legend dt { color: var(--muted); font-size: 12px; }
-    .legend dd { margin: 0; }
     .summary-stat { min-width: 80px; }
     .price-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 12px 0; }
     .price-controls label { display: grid; gap: 4px; }
@@ -89,9 +87,9 @@
           <tbody id="price-series"></tbody>
         </table>
       </div>
-      <dl class="legend" id="price-period"></dl>
+      <div class="legend" id="price-period"></div>
       <table class="facts"><tbody>
-        <tr><th scope="row">出典</th><td><a href="https://github.com/KAFKA2306/etf/blob/main/data/prices/current.json">価格原本・取得日時</a></td></tr>
+        <tr><th scope="row">出典</th><td><a href="https://github.com/KAFKA2306/etf/blob/main/data/prices/current.json">価格原本</a></td></tr>
       </tbody></table>
     </section>
 
@@ -264,7 +262,7 @@
       return {dates, values};
     }
 
-    function drawPrices(first, second, retrievedAt) {
+    function drawPrices(first, second) {
       priceChart.replaceChildren();
       priceChart.setAttribute('hidden', '');
       priceDetails.hidden = true;
@@ -307,15 +305,7 @@
           });
           return row;
         }));
-        [['期間', dates[0] + '〜' + dates.at(-1)], ['共通観測日', dates.length + '日'], ['取得日時', retrievedAt]].forEach(([label, value]) => {
-          const group = document.createElement('div');
-          const term = document.createElement('dt');
-          const description = document.createElement('dd');
-          term.textContent = label;
-          description.textContent = value;
-          group.append(term, description);
-          pricePeriod.append(group);
-        });
+        pricePeriod.textContent = `共通観測日：${dates.length}日`;
         priceDetails.hidden = false;
         priceResult.textContent = '';
         priceChart.removeAttribute('hidden');
@@ -342,7 +332,7 @@
         }
         priceA.value = series.has('SOXQ') ? 'SOXQ' : symbols[0];
         priceB.value = series.has('SOXX') && priceA.value !== 'SOXX' ? 'SOXX' : symbols.find(symbol => symbol !== priceA.value);
-        const redraw = () => drawPrices(series.get(priceA.value), series.get(priceB.value), data.retrieved_at);
+        const redraw = () => drawPrices(series.get(priceA.value), series.get(priceB.value));
         priceA.addEventListener('change', redraw);
         priceB.addEventListener('change', redraw);
         document.getElementById('price-label-a').hidden = false;
