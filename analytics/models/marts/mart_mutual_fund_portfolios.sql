@@ -1,17 +1,22 @@
 {{ config(materialized='table', enabled=var('portfolio_enabled', false)) }}
--- Non-listed Japanese mutual funds only. The input is an explicitly selected,
--- versioned monthly panel of official JPY distribution-reinvested NAVs.
--- One row per fund and month, at the same last valuation date for all funds.
--- CSV header: fund_id,valuation_date,total_return_nav_jpy,source_url,source_sha256,retrieved_at
--- Fund IDs must be chosen using information available at the training cutoff;
--- this model does not infer eligibility, acquire data, or claim point-in-time coverage.
--- NAV is already net of ongoing fund expenses; no second fee or FX adjustment.
--- Monthly rebalancing, long-only, fully invested; trading costs/taxes excluded.
--- Run from repo root after the ARK dbt dependencies are installed:
+-- 対象は国内公募の非上場投資信託。公式の円建て分配金再投資基準価額を版付き月次表として入力する。
+-- 各ファンド・各月につき1行とし、全ファンドで同じ月末評価日を使う。
+-- CSVの列: fund_id,valuation_date,total_return_nav_jpy,source_url,source_sha256,retrieved_at
+-- 学習期間の終了時点で利用可能だった情報から対象ファンドを選ぶ。
+-- このモデルはデータの取得・購入可否の推定を行わず、時点整合性を自動保証しない。
+-- 基準価額には運用費用が反映済みのため、信託報酬や為替を二重調整しない。
+-- 月次リバランス、非負・合計100%の配分。税金・売買費用は含めない。
+-- 学習期間の平均リターンと変動率で候補を選び、重みを固定して期間外で評価する。
+-- 配分は20%刻み（任意で10%）。連続最適化の厳密解ではない。
+-- ARK用のdbt依存を導入し、リポジトリのルートから実行する:
 -- ARK_DB=/tmp/etf-portfolio.duckdb dbt run --project-dir analytics --profiles-dir analytics \
 --   --select mart_mutual_fund_portfolios --vars '{"portfolio_enabled":true,"portfolio_nav_csv":"/absolute/panel.csv","portfolio_start":"2020-12-01","portfolio_train_end":"2024-12-01","portfolio_end":"2025-12-01"}'
--- Official NAV definition: https://faq1.am.mufg.jp/answer/660f62c3b2e2fad884e65f5c/
--- Fund universe reference: https://www.imaj.or.jp/find/
+-- 基準価額の定義: https://faq1.am.mufg.jp/answer/660f62c3b2e2fad884e65f5c/
+-- 投信の母集団: https://www.imaj.or.jp/find/
+-- 公式時系列データの取得候補（CSVの実物・利用条件は別途検証）:
+-- https://www.daiwa-am.co.jp/funds/detail/3373/detail_top.html
+-- https://www.daiwa-am.co.jp/funds/detail/3340/detail_top.html
+-- https://www.daiwa-am.co.jp/funds/detail/3308/detail_top.html
 with recursive
 parameters as (
     select
@@ -73,10 +78,11 @@ validated as (
             and n_months = date_diff('month', start_month, end_month) + 1
             and n_rows = n_keys and n_rows = n_funds * n_months
             and invalid_rows = 0
+            and not exists (select 1 from raw where valuation_date is null)
             and not exists (
                 select 1 from month_quality where dates <> 1 or n <> n_funds
             )
-        then n_funds else error('Portfolio requires 2-8 funds, a complete aligned monthly NAV panel, provenance, >=24 training returns, >=12 holdout returns and grid units 5 or 10')
+        then n_funds else error('投信2～8本、欠損・日付欠落のない共通月次基準価額、出典、学習24か月以上、期間外12か月以上、配分刻み5または10が必要です')
         end as n_funds
     from parameters cross join quality
 ),
