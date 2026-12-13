@@ -21,7 +21,7 @@ Keep only README.md, AGENTS.md and tooling-required files at the repository root
 1. Read current `main`, README, open Issues/PRs, workflows, canonical snapshots/manifests, and public Pages/API before choosing work.
 2. Resume the existing canonical workline for the same outcome before creating another dataset, workflow, or Issue.
 3. Choose one executable outcome: verified ETF records, reproducible comparison/diff, a working public ETF task, a real blocker removal, or measurable simplification.
-4. Prefer existing capability, deletion, consolidation, or replacement before adding code/dependencies/workflows.
+4. Prefer existing capability, deletion, consolidation, or replacement before adding code/dependencies/workflows. Keep repository-owned GitHub Actions in the single `.github/workflows/ci.yml`; retain separate job permission boundaries and existing shared security workflows.
 5. Run the smallest relevant deterministic checks and use PR/exact-head CI when changing implementation.
 6. Stop when the bounded outcome is verified. Do not extend a completed result into optional tooling or dashboard work.
 7. Broad simplification Issues are iterative checkpoints, not one-shot cleanup tickets. Record each verified pass and keep the Issue open while material duplicate/stale surface remains or later re-audit is still useful.

@@ -1,8 +1,6 @@
 # etf — ARK ETF holdings
 
-[![ARK ETF holdings](https://github.com/KAFKA2306/etf/actions/workflows/ark-holdings-source.yml/badge.svg)](https://github.com/KAFKA2306/etf/actions/workflows/ark-holdings-source.yml)
-[![ETF daily prices](https://github.com/KAFKA2306/etf/actions/workflows/daily-prices.yml/badge.svg)](https://github.com/KAFKA2306/etf/actions/workflows/daily-prices.yml)
-[![JPX ETF data integrity](https://github.com/KAFKA2306/etf/actions/workflows/jpx-data.yml/badge.svg)](https://github.com/KAFKA2306/etf/actions/workflows/jpx-data.yml)
+[![ETF CI](https://github.com/KAFKA2306/etf/actions/workflows/ci.yml/badge.svg)](https://github.com/KAFKA2306/etf/actions/workflows/ci.yml)
 
 ARKの公開holdingsを時点付きで保存し、銘柄追加・削除・weight変化とfund間overlapを再生成できるようにするrepositoryです。
 
@@ -68,7 +66,7 @@ raw snapshotから決定的に再生成します。Overlapの集計は[ARK overl
 
 ## 自動取得
 
-[`ARK ETF holdings`](https://github.com/KAFKA2306/etf/actions/workflows/ark-holdings-source.yml) は米国取引日の終了後を狙って火曜〜土曜 10:30 UTCに実行します。
+[`ARK ETF holdings`](https://github.com/KAFKA2306/etf/actions/workflows/ci.yml) は米国取引日の終了後を狙って火曜〜土曜 10:30 UTCに実行します。
 
 処理:
 
