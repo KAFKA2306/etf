@@ -85,7 +85,7 @@
         </table>
       </div>
       <div class="legend" id="price-period"></div>
-      <table class="facts"><tbody>
+      <table class="facts" id="price-evidence" hidden><tbody>
         <tr><th scope="row">出典</th><td><a href="https://github.com/KAFKA2306/etf/blob/main/data/prices/current.json">価格原本</a></td></tr>
       </tbody></table>
     </section>
@@ -159,6 +159,7 @@
     const priceDetails = document.getElementById('price-details');
     const priceSeries = document.getElementById('price-series');
     const pricePeriod = document.getElementById('price-period');
+    const priceEvidence = document.getElementById('price-evidence');
 
     function comparePrices(first, second) {
       const byDate = series => {
@@ -183,6 +184,7 @@
       priceChart.replaceChildren();
       priceChart.setAttribute('hidden', '');
       priceDetails.hidden = true;
+      priceEvidence.hidden = true;
       pricePeriod.replaceChildren();
       try {
         const {dates, values} = comparePrices(first, second);
@@ -224,9 +226,12 @@
         }));
         pricePeriod.textContent = `共通観測日：${dates.length}日`;
         priceDetails.hidden = false;
+        priceEvidence.hidden = false;
         priceChart.removeAttribute('hidden');
+        return true;
       } catch (error) {
         console.warn('ETF価格比較:', error);
+        return false;
       }
     }
 
@@ -251,8 +256,7 @@
         priceB.addEventListener('change', redraw);
         document.getElementById('price-label-a').hidden = false;
         document.getElementById('price-label-b').hidden = false;
-        redraw();
-        document.getElementById('prices').hidden = false;
+        if (redraw()) document.getElementById('prices').hidden = false;
       } catch (error) {
         console.warn('ETF価格:', error);
       }
@@ -429,13 +433,19 @@
         document.getElementById('summary-copy').textContent = mostChanged
           ? `最多変更：${mostChanged.ticker} / ${mostChanged.count}件`
           : '';
-        const max = Math.max(1, ...changeEntries.flatMap(([, change]) =>
-          [change.additions.length, change.removals.length, change.weight_changes.length]));
-        funds.innerHTML = (comparable ? ranked.map(({ticker}) => ticker) : entries.map(([ticker]) => ticker))
-          .map(ticker => fundRow(ticker, data.funds[ticker], comparable ? changes.funds[ticker] : null, max))
-          .join('');
         document.getElementById('weight-section').hidden = !comparable;
-        document.getElementById('fund-section').hidden = false;
+        const complete = comparable && entries.every(([, fund]) =>
+          Number.isSafeInteger(fund.row_count) && fund.row_count > 0 &&
+          /^https:\/\//.test(fund.source_csv_url ?? '') && /^[a-f0-9]{64}$/.test(fund.source_sha256 ?? '') &&
+          Number.isFinite(fund.audit?.weight_total) &&
+          ['duplicate_identity_count', 'missing_identity_count', 'missing_weight_count'].every(key =>
+            Number.isSafeInteger(fund.audit?.[key]) && fund.audit[key] >= 0));
+        if (complete) {
+          const max = Math.max(1, ...changeEntries.flatMap(([, change]) =>
+            [change.additions.length, change.removals.length, change.weight_changes.length]));
+          funds.innerHTML = ranked.map(({ticker}) => fundRow(ticker, data.funds[ticker], changes.funds[ticker], max)).join('');
+          document.getElementById('fund-section').hidden = false;
+        } else console.warn('ETF別保有変化・品質: 比較データまたは出典が不足');
       })
       .catch(error => console.warn('ARK保有変化:', error));
   </script>
