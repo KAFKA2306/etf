@@ -186,12 +186,12 @@ jobs:
                       day = date(y,m,calendar.monthrange(y,m)[1]).isoformat()
                       for j in range(3):
                           if i:
-                              nav[j] *= 1.004+0.02*signals[j][i%4]+(0.15 if shock and i==72 and j==0 else 0)
+                              nav[j] *= 1.004+0.001*j+0.02*signals[j][i%4]+(0.15 if shock and i==72 and j==0 else 0)
                           writer.writerow([str(j),day,nav[j],"https://example.invalid/synthetic-test","0"*64,day,day,"2018-01-01"])
           opts = dict(portfolio_enabled=True,portfolio_fund_ids=["0","1","2"],portfolio_nav_csv=str(panel),
                       portfolio_start="2018-01-01",portfolio_train_end="2023-01-01",portfolio_end="2024-01-01",
                       portfolio_risk_free_annual=0.01,portfolio_risk_cap=0.2,portfolio_fixed_weights=[0.5,0.3,0.2],
-                      portfolio_turnover_cost=0.001)
+                      portfolio_turnover_cost=0.001,portfolio_mean_shrinkage=0.5,portfolio_max_weight=0.6)
           def build(shock=False):
               write_panel(shock)
               subprocess.run(["dbt","--no-use-colors","--log-path",str(root/"portfolio-logs"),"build",
@@ -201,10 +201,19 @@ jobs:
               with duckdb.connect(str(db),read_only=True) as con:
                   return con.execute("select evaluation_month,training_months,covariance_shrinkage,strategy_id,allocation,monthly_return,cumulative_wealth,turnover,drawdown,rolling_sharpe from main.mutual_fund_portfolios where strategy_id <> 'frontier' order by evaluation_month,training_months,covariance_shrinkage,strategy_id").fetchall()
           rows = build()
+          with duckdb.connect(str(db),read_only=True) as con:
+              estimates = con.execute("select covariance_shrinkage, strategy_id, train_annual_mean, mean_shrinkage, max_weight from main.mutual_fund_portfolios where strategy_id like 'single:%' and evaluation_month='2023-02-01' and training_months=36").fetchall()
+              assert len(estimates)==6, estimates
+              for shrink,strategy,mean,alpha,cap in estimates:
+                  raw_mean=12*(0.004+0.001*int(strategy.split(':')[1]))
+                  expected=raw_mean if shrink==0 else 0.5*raw_mean+0.5*0.06
+                  assert abs(mean-expected)<1e-9 and abs(cap-0.6)<1e-9 and alpha==(0 if shrink==0 else 0.5)
           assert len(rows)==12*3*2*8, len(rows)
           for month,window,shrink,strategy,allocation,ret,wealth,turnover,dd,rolling in rows:
               w = list(json.loads(allocation).values())
               assert abs(sum(w)-1)<1e-9 and min(w)>=0 and 0<=turnover<=1
+              if strategy in ('min_variance','max_sharpe','max_return_risk_cap'):
+                  assert max(w)<=0.6+1e-9
               assert wealth>0 and dd<=1e-12
               if strategy=="min_variance":
                   assert max(abs(x-1/3) for x in w)<1e-8
