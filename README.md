@@ -1,13 +1,24 @@
-# ETF・投資信託のポートフォリオ研究
+# ポートフォリオ最適化研究
 
-ETFと国内公募の非上場インデックス投資信託について、保有銘柄・価格・配分を出典と観測時点に戻って比較し、資産配分のリスクとリターンを検証するデータ基盤です。
+国内公募の非上場インデックス投資信託を組み合わせ、どの配分がどの条件で有効かを、出典のある円建て総収益と期間外評価から検証します。ETFの上場・価格・保有銘柄の観測は、比較と分散の理解を支えるデータ基盤です。
 
-**[ETFの保有銘柄・変化を見る](https://kafka2306.github.io/etf/)**
+[公開サイト（現在はETF観測・価格比較）](https://kafka2306.github.io/etf/) · [投信最適化の実装状況 #64](https://github.com/KAFKA2306/etf/issues/64)
 
-ポートフォリオ最適化は Daniel P. Palomar 著 [Portfolio Optimization: Theory and Application](https://portfoliooptimizationbook.com/book/index.html)（2025年）を主教材とし、平均分散法、均等配分との比較、期間外検証、推定誤差の検証を[実装契約](AGENTS.md#ポートフォリオ最適化の準拠基準)に従って進めます。投信の公式再投資基準価額による最適化は [#64](https://github.com/KAFKA2306/etf/issues/64)・[#65](https://github.com/KAFKA2306/etf/pull/65) で開発中であり、実データで検証した配分はまだ公開していません。
+## 何を判断するか
 
+| 問い | 判断に使う図表 | 現在の状態 |
+| --- | --- | --- |
+| リスクに対してどの配分が効率的か | 効率的フロンティア（横軸：年率リスク、縦軸：推定年率収益） | 開発中 |
+| 各配分に何が含まれるか | 投信別の配分比率・集中度の比較表 | 開発中 |
+| 最適化は単純な配分より有効か | 期間外の累積総収益・最大ドローダウン・比較表 | 開発中 |
+| 推定条件を変えても有効か | 配分・成績の感度比較 | 開発中 |
+| ETFの中身は重複しているか | [保有銘柄の重なり](data/ark-views/overlap.json) | 観測済み範囲で利用可能 |
 
-## 知りたいことから探す
+主教材は Daniel P. Palomar 著 [Portfolio Optimization: Theory and Application](https://portfoliooptimizationbook.com/book/index.html)（2025年）。手法、仮定、制約、検証の正本は[実装契約](AGENTS.md#ポートフォリオ最適化の準拠基準)です。
+
+公式再投資基準価額 → 時点整合した総収益 → 単一dbtでの推定・評価 → 図表で比較、の順で実装します。最適化は既存 [#64](https://github.com/KAFKA2306/etf/issues/64)・[#65](https://github.com/KAFKA2306/etf/pull/65) に集約します。実データで検証した最適配分は未公開です。未調整のETF終値は投信の総収益に代用しません。
+
+## 利用できるETF観測データ
 
 | 知りたいこと | 現在使えるデータ |
 | --- | --- |
