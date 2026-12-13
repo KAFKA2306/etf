@@ -11,7 +11,7 @@
 -- 比較基準は刻みとは独立した厳密な1/Nと各単一投信。学習後に選んだ配分と比較基準だけを期間外評価する。
 -- ARK用のdbt依存を導入し、リポジトリのルートから実行する:
 -- ARK_DB=/tmp/etf-portfolio.duckdb dbt run --project-dir src/dbt --profiles-dir src/dbt \
---   --select mart_mutual_fund_portfolios --vars '{"portfolio_enabled":true,"portfolio_fund_ids":["投信ID1","投信ID2"],"portfolio_nav_csv":"/absolute/panel.csv","portfolio_start":"2020-12-01","portfolio_train_end":"2024-12-01","portfolio_end":"2025-12-01"}'
+--   --select mutual_fund_portfolios --vars '{"portfolio_enabled":true,"portfolio_fund_ids":["投信ID1","投信ID2"],"portfolio_nav_csv":"/absolute/panel.csv","portfolio_start":"2020-12-01","portfolio_train_end":"2024-12-01","portfolio_end":"2025-12-01"}'
 -- 基準価額の定義: https://faq1.am.mufg.jp/answer/660f62c3b2e2fad884e65f5c/
 -- 投信の母集団: https://www.imaj.or.jp/find/
 -- 公式時系列データの取得候補（CSVの実物・利用条件は別途検証）:
