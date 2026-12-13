@@ -86,7 +86,7 @@ provenance:
 
 validation:
   structural: "Canonical record identity, source metadata and artifact signatures must validate."
-  semantic: "Observed facts, derived views, forecasts, authorizations and assertions remain separate."
+  semantic: "観測事実・派生値・推定値・認可・主張を分離する。ARKの保有行は選択された原本版・ファンド・銘柄キーで識別し、CUSIP、ティッカー、会社名の順で得たキーを全市場共通の銘柄IDとは見なさない。保有比率は百分率、投信配分は合計1の比率とし、投信の再投資基準価額とETF未調整終値を区別する。"
   evidence: "Evidence dates, versions, scopes and sources must support each material decision."
   publication: "Published status follows canonical artifact evidence and does not imply unavailable production behavior."
 
