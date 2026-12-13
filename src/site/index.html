@@ -24,10 +24,10 @@
       font-size: 14px;
       line-height: 1.6;
     }
-    main { width: min(1080px, calc(100% - 32px)); margin: 0 auto; padding: 56px 0 72px; }
-    header { margin-bottom: 24px; }
+    main { width: min(1080px, calc(100% - 32px)); margin: 0 auto; padding: 20px 0 40px; }
+    header { margin-bottom: 12px; }
     .eyebrow { color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-    h1 { margin: 8px 0; font-size: clamp(2rem, 6vw, 4.25rem); line-height: 1; letter-spacing: -.04em; }
+    h1 { margin: 8px 0; font-size: clamp(1.5rem, 4vw, 2.5rem); line-height: 1; letter-spacing: -.04em; }
     .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
     .chip { border: 1px solid var(--line); border-radius: 2px; background: var(--surface); padding: 6px 10px; font-size: 12px; }
     .summary { margin: 0 0 24px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface); padding: 16px; }
@@ -43,6 +43,9 @@
     .facts td { text-align: left; white-space: normal; }
     .bar { display: inline-block; width: 64px; height: 10px; margin-right: 6px; background: var(--line); }
     .bar > span { display: block; height: 100%; background: var(--accent); }
+    .delta-bar { position: relative; min-width: 90px; height: 16px; background: linear-gradient(to right, transparent 49.7%, var(--line) 49.7%, var(--line) 50.3%, transparent 50.3%); }
+    .delta-bar span { position: absolute; height: 100%; background: var(--accent); }
+    .delta-bar .down { background: #9A3412; }
     .number { display: inline-block; min-width: 2ch; }
     .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 8px 0; }
     .legend dt { color: var(--muted); font-size: 12px; }
@@ -66,12 +69,6 @@
       <div class="eyebrow">KAFKA2306 / ETF</div>
       <h1>ETFデータ</h1>
 
-      <nav aria-label="収集済みデータ">
-        <a href="#summary-title">ARK保有銘柄（6ファンド）</a>
-        <a href="https://github.com/KAFKA2306/etf/blob/main/api/v1/manifest.json">JPX新規上場銘柄・収集範囲</a>
-        <a href="#prices">ETF価格比較</a>
-        <a href="https://github.com/KAFKA2306/etf/issues/24">全ETF収集の進捗</a>
-      </nav>
       <div class="meta">
         <span class="chip" id="as-of">基準日：読み込み中</span>
         <span class="chip" id="change-period">比較日：読み込み中</span>
@@ -105,7 +102,18 @@
     </section>
 
     <section class="summary" aria-labelledby="summary-title">
-      <h2 id="summary-title">ARKの保有銘柄は前回からどう変わったか</h2>
+      <h2 id="summary-title">ARK構成比の増減（上位10銘柄）</h2>
+      <div class="price-controls"><label id="weight-label" hidden>ETF<select id="weight-fund"></select></label></div>
+      <figure id="weight-figure" hidden style="margin:0">
+        <div class="table-scroll">
+          <table aria-label="構成比変動の横棒グラフ">
+            <thead><tr><th scope="col">銘柄ID</th><th scope="col">減少 ← 0 → 増加</th><th scope="col">差（pt）</th></tr></thead>
+            <tbody id="weight-plot"></tbody>
+          </table>
+        </div>
+        <figcaption class="legend">構成比の差（ポイント）・全ETF共通尺度・売買量ではない・<a href="https://github.com/KAFKA2306/etf/blob/main/data/ark-views/changes.json">出典</a></figcaption>
+      </figure>
+      <div id="weight-status" role="status"></div>
 
       <div class="summary-stats" aria-live="polite">
         <div class="summary-stat"><strong id="total-additions">—</strong><span>追加</span></div>
@@ -142,6 +150,7 @@
 
     <nav aria-label="データと出典">
       <a href="https://github.com/KAFKA2306/etf">リポジトリ</a>
+      <a href="https://github.com/KAFKA2306/etf/issues/24">全ETF収集の進捗</a>
       <a href="https://github.com/KAFKA2306/etf/blob/main/data/ark-views/latest.json">最新の保有銘柄集計</a>
       <a href="https://github.com/KAFKA2306/etf/blob/main/data/ark-views/changes.json">前回との差分データ</a>
       <a href="https://github.com/KAFKA2306/etf/blob/main/data/ark-views/overlap.json">ファンド間の共通保有銘柄</a>
@@ -275,6 +284,46 @@
     const changesUrl = './data/changes.json';
     const funds = document.getElementById('funds');
 
+    function largestChanges(rows) {
+      if (rows.some(row => typeof row.security !== 'string' || !row.security || !Number.isFinite(row.weight) || !Number.isFinite(row.previous_weight))) {
+        throw new Error('構成比の観測値が不完全');
+      }
+      return rows.map(row => ({security: row.security, delta: Math.round((row.weight - row.previous_weight)*100)/100}))
+        .filter(row => row.delta !== 0)
+        .sort((a,b) => Math.abs(b.delta) - Math.abs(a.delta) || a.security.localeCompare(b.security)).slice(0,10);
+    }
+
+    function drawWeightPlot(rows, max) {
+      const body = document.getElementById('weight-plot');
+      body.replaceChildren();
+      const figure = document.getElementById('weight-figure');
+      figure.hidden = true;
+      const status = document.getElementById('weight-status');
+      status.textContent = rows.length ? '' : '構成比の変動なし';
+      for (const {security,delta} of rows) {
+        const tr = document.createElement('tr');
+        const heading = document.createElement('th');
+        heading.scope = 'row';
+        heading.textContent = security;
+        const cell = document.createElement('td');
+        const bar = document.createElement('div');
+        bar.className = 'delta-bar';
+        bar.setAttribute('aria-hidden','true');
+        const fill = document.createElement('span');
+        const width = 50 * Math.abs(delta) / max;
+        fill.className = delta < 0 ? 'down' : '';
+        fill.style.width = width + '%';
+        fill.style.left = (delta < 0 ? 50 - width : 50) + '%';
+        bar.append(fill);
+        cell.append(bar);
+        const value = document.createElement('td');
+        value.textContent = (delta > 0 ? '+' : '') + delta.toFixed(2);
+        tr.append(heading,cell,value);
+        body.append(tr);
+      }
+      figure.hidden = !rows.length;
+    }
+
     function fundRow(ticker, fund, change, max) {
       const audit = fund.audit || {};
       const bar = value => value == null ? '—' : `<span class="bar" aria-hidden="true"><span style="width:${100 * value / max}%"></span></span><span class="number">${value}</span>`;
@@ -327,6 +376,19 @@
           return { ticker, count: additions.length + removals.length + weight_changes.length };
         }).sort((a, b) => b.count - a.count || a.ticker.localeCompare(b.ticker));
 
+        if (comparable) {
+          const plotRows = new Map(changeEntries.map(([ticker, change]) => [ticker, largestChanges(change.weight_changes)]));
+          const plotMax = Math.max(0.01, ...[...plotRows.values()].flat().map(row => Math.abs(row.delta)));
+          const select = document.getElementById('weight-fund');
+          select.replaceChildren(...entries.map(([ticker]) => new Option(ticker,ticker)));
+          select.value = ranked[0].ticker;
+          const redraw = () => drawWeightPlot(plotRows.get(select.value), plotMax);
+          select.addEventListener('change', redraw);
+          document.getElementById('weight-label').hidden = false;
+          redraw();
+        } else {
+          document.getElementById('weight-status').textContent = '前回観測なし';
+        }
         const mostChanged = ranked[0];
         document.getElementById('total-additions').textContent = comparable ? totals.additions : '—';
         document.getElementById('total-removals').textContent = comparable ? totals.removals : '—';
@@ -341,6 +403,9 @@
           .join('');
       })
       .catch(error => {
+        document.getElementById('weight-figure').hidden = true;
+        document.getElementById('weight-label').hidden = true;
+        document.getElementById('weight-status').textContent = '取得失敗：' + error.message;
         funds.replaceChildren();
         const row = document.createElement("tr");
         const cell = document.createElement("td");
