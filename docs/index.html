@@ -199,7 +199,7 @@
           select.replaceChildren(...symbols.map(symbol => new Option(symbol, symbol)));
         }
         priceA.value = series.has('SOXQ') ? 'SOXQ' : symbols[0];
-        priceB.value = series.has('SOXX') ? 'SOXX' : symbols.find(symbol => symbol !== priceA.value);
+        priceB.value = series.has('SOXX') && priceA.value !== 'SOXX' ? 'SOXX' : symbols.find(symbol => symbol !== priceA.value);
         const redraw = () => drawPrices(series.get(priceA.value), series.get(priceB.value), data.retrieved_at);
         priceA.addEventListener('change', redraw);
         priceB.addEventListener('change', redraw);
