@@ -35,4 +35,4 @@ assert hashlib.sha256(payload).hexdigest() == manifest["distributions"]["listing
 
 ## 互換性
 
-v1では既存フィールドを削除しません。破壊的変更は`api/v2`へ分離します。既存の`chart.csv`、pickle、notebook、`fetch.py`はこのAPIの正準入力ではありません。
+v1では既存フィールドを削除しません。破壊的変更は`api/v2`へ分離します。既存の`data/prices/chart.csv`、pickle、notebook、`scripts/fetch.py`はこのAPIの正準入力ではありません。

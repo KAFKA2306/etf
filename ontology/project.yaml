@@ -58,7 +58,7 @@ decision_rules:
 
 provenance:
   sources: ["ARK official holdings CSV","official ETF source explanation"]
-  generated_artifacts: ["collect_ark_holdings.py","build_ark_views.py","data/ark-holdings/"]
+  generated_artifacts: ["scripts/collect_ark_holdings.py","scripts/build_ark_views.py","data/ark-holdings/"]
   agents: ["existing repository scripts","GitHub Actions","human reviewer"]
   lineage: "Source observation -> versioned canonical entity -> validation -> decision -> published result."
 
@@ -70,7 +70,7 @@ validation:
 
 operational_model:
   implementation_status: "mapping to existing source workflows; execution requires independent evidence"
-  canonical_sources: ["collect_ark_holdings.py","build_ark_views.py","data/ark-holdings/"]
+  canonical_sources: ["scripts/collect_ark_holdings.py","scripts/build_ark_views.py","data/ark-holdings/"]
   objects: ["Fund","Holding","Security","Snapshot","Change","Evidence"]
   links:
     - ["Fund","HAS_SNAPSHOT","Snapshot"]

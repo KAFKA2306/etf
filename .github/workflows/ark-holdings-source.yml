@@ -4,21 +4,21 @@ on:
   push:
     branches: [main]
     paths:
-      - 'collect_ark_holdings.py'
-      - 'build_ark_views.py'
+      - 'scripts/collect_ark_holdings.py'
+      - 'scripts/build_ark_views.py'
       - 'analytics/ark_overlap/**'
       - 'analytics/ark_parquet/**'
-      - 'requirements-ark-views.txt'
+      - 'scripts/requirements-ark-views.txt'
       - 'scripts/build_ark_parquet.py'
       - 'docs/index.html'
       - '.github/workflows/ark-holdings-source.yml'
   pull_request:
     paths:
-      - 'collect_ark_holdings.py'
-      - 'build_ark_views.py'
+      - 'scripts/collect_ark_holdings.py'
+      - 'scripts/build_ark_views.py'
       - 'analytics/ark_overlap/**'
       - 'analytics/ark_parquet/**'
-      - 'requirements-ark-views.txt'
+      - 'scripts/requirements-ark-views.txt'
       - 'scripts/build_ark_parquet.py'
       - 'docs/index.html'
       - '.github/workflows/ark-holdings-source.yml'
@@ -41,20 +41,20 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install ARK view dependencies
-        run: python -m pip install -r requirements-ark-views.txt
+        run: python -m pip install -r scripts/requirements-ark-views.txt
       - name: Verify official ARK sources
         if: github.event_name == 'pull_request'
-        run: python collect_ark_holdings.py --output-dir /tmp/ark-holdings
+        run: python scripts/collect_ark_holdings.py --output-dir /tmp/ark-holdings
       - name: Build derived views on pull requests
         if: github.event_name == 'pull_request'
         run: |
-          python build_ark_views.py --output-dir /tmp/ark-views
+          python scripts/build_ark_views.py --output-dir /tmp/ark-views
           python scripts/build_ark_parquet.py --output-dir /tmp/ark-parquet
       - name: Store official holdings and build views
         if: github.event_name != 'pull_request'
         run: |
-          python collect_ark_holdings.py
-          python build_ark_views.py
+          python scripts/collect_ark_holdings.py
+          python scripts/build_ark_views.py
           python scripts/build_ark_parquet.py
       - name: Commit new snapshot
         id: persist

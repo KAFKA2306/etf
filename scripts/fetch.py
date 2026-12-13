@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_UNIVERSE = ROOT / "data" / "ticker-universe.json"
 DEFAULT_OUTPUT = ROOT / "data" / "prices" / "current.json"
 SCHEMA_VERSION = "etf.daily-prices.v1"

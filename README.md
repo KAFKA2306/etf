@@ -56,8 +56,8 @@ data/ark-holdings/YYYY-MM-DD/<source-fingerprint>.json
 再生成:
 
 ```bash
-python -m pip install -r requirements-ark-views.txt
-python build_ark_views.py
+python -m pip install -r scripts/requirements-ark-views.txt
+python scripts/build_ark_views.py
 ```
 
 raw snapshotから決定的に再生成します。Overlapの集計は[ARK overlapの定義とdbtモデル](analytics/ark_overlap/index.md)を参照してください。このフォルダはObsidianでVaultとして開けます。
@@ -83,7 +83,7 @@ official ARK CSV
 上記の依存パッケージをインストールしてから実行します。
 
 ```bash
-python collect_ark_holdings.py --output-dir /tmp/ark-holdings
+python scripts/collect_ark_holdings.py --output-dir /tmp/ark-holdings
 ```
 
 Pull Requestでは6 fundの公式CSVを実取得し、派生データを再生成します。

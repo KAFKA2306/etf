@@ -5,7 +5,7 @@
 Run:
 
 ```text
-python scripts/jpx_listing_brief.py BEFORE.json AFTER.json --watchlist config/jpx-watchlist.json --out build/jpx-brief
+python scripts/jpx_listing_brief.py BEFORE.json AFTER.json --watchlist scripts/jpx-watchlist.json --out build/jpx-brief
 ```
 
 Watchlists are versioned JSON and can match exact `values` or case-insensitive `contains` values for a record field. An empty `rules` list selects all records. Missing canonical fields fail instead of being inferred.

@@ -3,7 +3,7 @@ name: ETF price fetch safety
 on:
   pull_request:
     paths:
-      - "fetch.py"
+      - "scripts/fetch.py"
       - "data/ticker-universe.json"
       - ".github/workflows/price-fetch-safety.yml"
       - ".github/workflows/daily-prices.yml"
@@ -11,7 +11,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "fetch.py"
+      - "scripts/fetch.py"
       - "data/ticker-universe.json"
       - ".github/workflows/price-fetch-safety.yml"
       - ".github/workflows/daily-prices.yml"
@@ -32,13 +32,13 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile import-safe acquisition code
-        run: python -m py_compile fetch.py
+        run: python -m py_compile scripts/fetch.py
       - name: Reject legacy unsafe acquisition paths
         shell: bash
         run: |
           set -euo pipefail
-          ! grep -nE 'C:\\Users\\|pickle\.load|pickle\.dump|date\.today\(' fetch.py
-          grep -q 'if __name__ == "__main__"' fetch.py
+          ! grep -nE 'C:\\Users\\|pickle\.load|pickle\.dump|date\.today\(' scripts/fetch.py
+          grep -q 'if __name__ == "__main__"' scripts/fetch.py
           if find . -maxdepth 1 -type f -name '*.pkl' -print -quit | grep -q .; then
             echo 'Root-level pickle artifacts are forbidden; use the auditable JSON snapshot path instead.' >&2
             find . -maxdepth 1 -type f -name '*.pkl' -print >&2

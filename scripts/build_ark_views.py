@@ -13,7 +13,7 @@ import duckdb
 from collect_ark_holdings import parse_date
 
 FUNDS = ("ARKK", "ARKQ", "ARKW", "ARKG", "ARKF", "ARKX")
-OVERLAP_PROJECT = Path(__file__).resolve().parent / "analytics" / "ark_overlap"
+OVERLAP_PROJECT = Path(__file__).resolve().parents[1] / "analytics" / "ark_overlap"
 
 
 def field(row: dict[str, str], *names: str) -> str:
