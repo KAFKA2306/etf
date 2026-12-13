@@ -14,7 +14,6 @@
       --muted: #667085;
       --line: #D9D6CE;
       --accent: #2563EB;
-      --ok: #15803D;
     }
     * { box-sizing: border-box; }
     body {
@@ -42,7 +41,6 @@
     .card { border: 1px solid var(--line); border-radius: 2px; background: var(--surface); padding: 20px; }
     .ticker { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
     .ticker h2 { margin: 0; font-size: 20px; }
-    .status { color: var(--ok); font-size: 12px; font-weight: 700; }
     dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 18px 0 0; }
     dt { color: var(--muted); }
     dd { margin: 0; font-variant-numeric: tabular-nums; }
@@ -103,9 +101,9 @@
 
     function card(ticker, fund, change) {
       const audit = fund.audit || {};
-      const additions = change?.additions?.length ?? 0;
-      const removals = change?.removals?.length ?? 0;
-      const weightChanges = change?.weight_changes?.length ?? 0;
+      const additions = change?.additions?.length ?? '—';
+      const removals = change?.removals?.length ?? '—';
+      const weightChanges = change?.weight_changes?.length ?? '—';
       const sourceAction = fund.source_csv_url
         ? `<a class="card-action" href="${fund.source_csv_url}" target="_blank" rel="noopener noreferrer">ARK公式CSVを確認 →</a>`
         : '<span class="card-action">公式CSV: unavailable</span>';
@@ -113,7 +111,6 @@
         <article class="card" id="fund-${ticker}">
           <div class="ticker">
             <h2>${ticker}</h2>
-            <span class="status">AUDITED</span>
           </div>
           <div class="change-summary">
             <strong>前回からの変更</strong>
@@ -124,6 +121,7 @@
             <dt>weight total</dt><dd>${audit.weight_total ?? '—'}%</dd>
             <dt>duplicate IDs</dt><dd>${audit.duplicate_identity_count ?? '—'}</dd>
             <dt>missing IDs</dt><dd>${audit.missing_identity_count ?? '—'}</dd>
+            <dt>missing weights</dt><dd>${audit.missing_weight_count ?? '—'}</dd>
           </dl>
           ${sourceAction}
         </article>`;
@@ -139,11 +137,18 @@
         return [await latestResponse.json(), await changesResponse.json()];
       })
       .then(([data, changes]) => {
+        if (!data.as_of || data.as_of !== changes.as_of) throw new Error('snapshot dates do not match');
+        const tickers = Object.keys(data.funds || {});
+        if (!tickers.length) throw new Error('no holdings data');
+        const comparable = Boolean(changes.previous_as_of);
+        if (comparable && (Object.keys(changes.funds || {}).length !== tickers.length || tickers.some(ticker => !['additions', 'removals', 'weight_changes'].every(key => Array.isArray(changes.funds?.[ticker]?.[key]))))) {
+          throw new Error('incomplete fund comparison');
+        }
         document.getElementById('as-of').textContent = `as-of: ${data.as_of ?? 'unknown'}`;
         document.getElementById('change-period').textContent = `previous: ${changes.previous_as_of ?? 'unknown'}`;
         document.getElementById('snapshot-count').textContent = `snapshots: ${data.snapshot_count ?? 'unknown'}`;
 
-        const changeEntries = Object.entries(changes.funds || {});
+        const changeEntries = comparable ? Object.entries(changes.funds) : [];
         const totals = changeEntries.reduce((acc, [, change]) => ({
           additions: acc.additions + (change?.additions?.length ?? 0),
           removals: acc.removals + (change?.removals?.length ?? 0),
@@ -156,9 +161,9 @@
           }))
           .sort((a, b) => b.count - a.count || a.ticker.localeCompare(b.ticker))[0];
 
-        document.getElementById('total-additions').textContent = totals.additions;
-        document.getElementById('total-removals').textContent = totals.removals;
-        document.getElementById('total-weight-changes').textContent = totals.weightChanges;
+        document.getElementById('total-additions').textContent = comparable ? totals.additions : '—';
+        document.getElementById('total-removals').textContent = comparable ? totals.removals : '—';
+        document.getElementById('total-weight-changes').textContent = comparable ? totals.weightChanges : '—';
         document.getElementById('summary-copy').textContent = mostChanged
           ? `最も変更件数が多いのは ${mostChanged.ticker}（${mostChanged.count}件）です。`
           : '比較できる前回snapshotがありません。';
@@ -169,7 +174,7 @@
         }
 
         funds.innerHTML = Object.entries(data.funds || {})
-          .map(([ticker, fund]) => card(ticker, fund, changes.funds?.[ticker]))
+          .map(([ticker, fund]) => card(ticker, fund, comparable ? changes.funds[ticker] : null))
           .join('');
       })
       .catch(error => {
