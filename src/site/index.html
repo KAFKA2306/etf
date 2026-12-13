@@ -138,6 +138,32 @@
         <tr><th scope="row">欠損</th><td>—（ゼロとは区別）</td></tr>
       </tbody></table>
     </section>
+    <section class="summary" aria-labelledby="diversification-title" id="diversification">
+      <h2 id="diversification-title">投信2本の分散効果は相関で変わる</h2>
+      <table class="facts"><tbody>
+        <tr><th scope="row">教材の仮定</th><td>架空の投信A・B：期待年率収益各6%、年率変動率各20%、配分各50%</td></tr>
+        <tr><th scope="row">相関係数</th><td>+1：完全に同方向、0：無相関、−1：完全に逆方向の線形関係</td></tr>
+      </tbody></table>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">相関係数</th><th scope="col">期待年率収益</th><th scope="col">合成年率変動率</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">1.0</th><td>6%</td><td><meter min="0" max="20" value="20.00" aria-label="年率変動率 20.00%">20.00%</meter> 20.00%</td></tr>
+          <tr><th scope="row">0.5</th><td>6%</td><td><meter min="0" max="20" value="17.32" aria-label="年率変動率 17.32%">17.32%</meter> 17.32%</td></tr>
+          <tr><th scope="row">0.0</th><td>6%</td><td><meter min="0" max="20" value="14.14" aria-label="年率変動率 14.14%">14.14%</meter> 14.14%</td></tr>
+          <tr><th scope="row">-0.5</th><td>6%</td><td><meter min="0" max="20" value="10.00" aria-label="年率変動率 10.00%">10.00%</meter> 10.00%</td></tr>
+          <tr><th scope="row">-1.0</th><td>6%</td><td><meter min="0" max="20" value="0.00" aria-label="年率変動率 0.00%">0.00%</meter> 0.00%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <table class="facts"><tbody>
+        <tr><th scope="row">計算</th><td>合成年率変動率 = 20% × √((1 + 相関係数) / 2)</td></tr>
+        <tr><th scope="row">原理</th><td>同じ2本・同じ配分でも共分散でリスクが変わる。−1は理論上の境界値。</td></tr>
+        <tr><th scope="row">実データ</th><td><a href="https://github.com/KAFKA2306/etf/issues/64">公式投信データの期間外検証</a>は開発中。</td></tr>
+        <tr><th scope="row">出典</th><td><a href="https://portfoliooptimizationbook.com/book/index.html">Palomar（2025）第7章：平均分散法</a></td></tr>
+      </tbody></table>
+    </section>
+
     <section class="summary" aria-labelledby="scope-title">
       <h2 id="scope-title">収集範囲・研究状況</h2>
       <table class="facts"><tbody>
