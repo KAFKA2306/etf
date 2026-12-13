@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "docs/**"
+      - "src/site/**"
       - "data/ark-views/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -31,19 +32,27 @@ jobs:
 
       - name: Prepare static site
         run: |
-          mkdir -p docs/data
-          cp data/ark-views/latest.json docs/data/latest.json
-          cp data/ark-views/changes.json docs/data/changes.json
+          if [ -n "$(find docs -type f \( -iname '*.html' -o -iname '*.htm' \) -print -quit)" ]; then
+            echo 'docs/ must not contain HTML' >&2
+            exit 1
+          fi
+          site="$RUNNER_TEMP/etf-pages"
+          mkdir -p "$site/data"
+          cp -R docs/. "$site/"
+          cp -R src/site/. "$site/"
+          cp data/ark-views/latest.json "$site/data/latest.json"
+          cp data/ark-views/changes.json "$site/data/changes.json"
           # Both artifacts are required. Never report a successful Pages release
           # while omitting the Parquet output or its provenance manifest.
-          cp data/ark-views/holdings-latest.parquet docs/data/holdings-latest.parquet
-          cp data/ark-views/holdings-latest.manifest.json docs/data/holdings-latest.manifest.json
+          cp data/ark-views/holdings-latest.parquet "$site/data/holdings-latest.parquet"
+          cp data/ark-views/holdings-latest.manifest.json "$site/data/holdings-latest.manifest.json"
           python - <<'PY'
           import hashlib
           import json
+          import os
           from pathlib import Path
 
-          data = Path("docs/data")
+          data = Path(os.environ["RUNNER_TEMP"]) / "etf-pages" / "data"
           manifest = json.loads((data / "holdings-latest.manifest.json").read_text())
           output = data / manifest["parquet"]
           if not output.is_file():
@@ -66,7 +75,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: docs
+          path: ${{ runner.temp }}/etf-pages
 
       - name: Wait for Pages artifact indexing
         env:

@@ -9,7 +9,7 @@
 -- 学習期間の平均リターンと変動率で候補を選び、重みを固定して期間外で評価する。
 -- 配分は20%刻み（任意で10%）。連続最適化の厳密解ではない。
 -- ARK用のdbt依存を導入し、リポジトリのルートから実行する:
--- ARK_DB=/tmp/etf-portfolio.duckdb dbt run --project-dir analytics --profiles-dir analytics \
+-- ARK_DB=/tmp/etf-portfolio.duckdb dbt run --project-dir src/dbt --profiles-dir src/dbt \
 --   --select mart_mutual_fund_portfolios --vars '{"portfolio_enabled":true,"portfolio_nav_csv":"/absolute/panel.csv","portfolio_start":"2020-12-01","portfolio_train_end":"2024-12-01","portfolio_end":"2025-12-01"}'
 -- 基準価額の定義: https://faq1.am.mufg.jp/answer/660f62c3b2e2fad884e65f5c/
 -- 投信の母集団: https://www.imaj.or.jp/find/

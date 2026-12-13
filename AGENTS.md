@@ -1,68 +1,108 @@
-# Repository Agent Contract
+# リポジトリのエージェント規約
 
-## Mission
+## 使命
 
-Own ETF evidence and user-facing ETF comparison work for this repository. Current high-value authorities include JPX official ETF listing snapshots, auditable daily price snapshots, and ARK official end-of-day holdings. Preserve raw observations separately from derived comparisons, theme mappings, rankings, and research conclusions.
+ETFと国内公募の非上場インデックス投資信託を対象に、出典を追跡できるデータからポートフォリオの配分・リスク・リターンを比較し、期間外で再現できる資産配分研究を行う。ETFの上場情報・価格・保有銘柄の観測と公開契約は維持する。観測原本と推定・派生比較・研究結論を分離し、個別の投資判断や売買執行は扱わない。
 
-## Canonical authority
+## ポートフォリオ最適化の原典と実装契約
 
-- Use the repository's existing versioned snapshots, manifests, hashes, APIs, and workflows as the local source of truth.
-- For new external facts prefer official sources where available. Do not treat trade notifications, secondary sites, or inferred values as end-of-day holdings facts.
-- Keep `as_of`, `retrieved_at`, source URL, identity, units, and source hash when the owning dataset supports them.
-- Do not copy another finance repository's canonical facts into a second authority; consume or link its versioned artifact instead.
-- One responsibility gets one current implementation path. Remove retired aliases, duplicate artifacts, stale wrappers, and completed scaffolding when direct evidence shows they are no longer required.
+主教材は Daniel P. Palomar, [Portfolio Optimization: Theory and Application](https://portfoliooptimizationbook.com/book/index.html)（Cambridge University Press, 2025, [DOI](https://doi.org/10.1017/9781009428095)）。章ごとの定義・数式・仮定を実装と結び付ける。全手法の実装を目的とせず、検証済みの基準から段階的に進める。
 
-## Layout
+- 第6章 [配分の基礎](https://portfoliooptimizationbook.com/book/6.1-fundamentals.html)：円建て・分配金再投資の同一評価時点の単純リターンを使用する。原本・公表時点・当時の投資可能性・通貨・費用を確かめ、ETF未調整終値を投信のトータルリターンに代用しない。重みは非負・合計1を基本とし、実行制約とリバランス頻度を事前固定する。
+- 第6章 [均等配分](https://portfoliooptimizationbook.com/book/6.4-heuristic-portfolios.html)・第7章 [平均分散法](https://portfoliooptimizationbook.com/book/7.1-mean-variance-portfolio.html)：単独保有、厳密な1/N、事前指定の広域指数・固定配分を比較基準とし、最小分散と平均分散の効率的フロンティアを比較する。期待リターンは wᵀμ、分散は wᵀΣw。推定期間・年率換算・共分散推定・目的関数・制約・数値精度を明記する。離散格子は格子内の解と呼び、連続最適解と区別する。
+- 第8章 [バックテスト](https://portfoliooptimizationbook.com/book/8-backtesting.html)：学習と期間外評価を時系列で分離し、重み・モデル選択・ハイパーパラメータは評価期間より前の情報で決定する。単一の期間外検証に加え、十分な履歴では複数のウォークフォワード期間を同条件で評価する。先読み、生存者バイアス、過剰適合を検査する。CAGR、年率変動率、最大ドローダウン、無リスク金利を明示したSharpe比、回転率、適用可能な費用を比較する。基準価額に反映済みの費用は再控除しない。
+- 第14章 [頑健なポートフォリオ](https://portfoliooptimizationbook.com/book/14-robust-portfolios.html)：標本平均と共分散の推定誤差に対する配分・期間外成績の感度を検証し、必要なら縮小推定・頑健化と単純な基準を比較する。推定した期待値を将来の確定収益として表示しない。下方リスク・リスク配分等は比較価値とデータ要件が確認できた段階で採用する。
+- 数理変換・評価は既存の単一dbtプロジェクトを正本とし、取得・数値解法がSQLで適切に表現できない場合の最小の計算境界・公開処理・表示を区別する。同じ計算をブラウザや別のdbtプロジェクトに複製しない。出力は配分・比較基準・入力版・期間・仮定・検証結果を結び付ける。
+- 最適化の完了条件は、公式原本の照合、配分制約・既知の小規模解・欠損拒否の検証、同じ期間外データでの比較基準との実行結果である。優位性が確認できなければそのまま示す。未実行モデル、推定値、未確認データを実績として公開しない。既存の [#64](https://github.com/KAFKA2306/etf/issues/64) と [#65](https://github.com/KAFKA2306/etf/pull/65) を実装の再開先とする。
 
-Keep only README.md, AGENTS.md and tooling-required files at the repository root. Put executable scripts in `scripts/` and all repository-owned runtime settings and dependency groups in `scripts/pyproject.toml`; keep only tool-required configuration, permission boundaries and versioned data separate. Put source and derived datasets in `data/`, the single dbt project in `analytics/` (one `dbt_project.yml`, one shared profile; use model selection for distinct inputs), and preserve the public `api/`, Pages `docs/` and shared `ontology/` paths. Keep all maintained human-facing documentation in the single `docs/` directory, without nested documentation folders. Root README.md is the entry point and AGENTS.md is the agent contract; tooling-required files and generated data are not documentation. Do not place Markdown guides, indexes, or logs in dbt or script directories. Use Git history for change logs unless a public release contract requires otherwise. Do not introduce another top-level folder for a responsibility already owned by one of these.
+## 正本
 
-## Autonomous execution
+- 既存の版管理されたスナップショット、マニフェスト、ハッシュ、API、ワークフローをリポジトリ内の正本とする。
+- 新しい外部情報は可能な限り公式情報を優先する。取引通知、二次情報、推定値を取引終了時の保有事実として扱わない。
+- データセットが対応する場合は `as_of`、`retrieved_at`、出典URL、識別子、単位、出典ハッシュを保持する。
+- 他の金融リポジトリの正本を複製せず、版管理された成果物を参照または利用する。
+- 一つの責務に一つの現行実装経路を持つ。不要と根拠で確認できた旧別名、重複成果物、古いラッパー、完了済みの仮設コードを削除する。
 
-1. Read current `main`, README, open Issues/PRs, workflows, canonical snapshots/manifests, and public Pages/API before choosing work.
-2. Resume the existing canonical workline for the same outcome before creating another dataset, workflow, or Issue.
-3. Choose one executable outcome: verified ETF records, reproducible comparison/diff, a working public ETF task, a real blocker removal, or measurable simplification.
-4. Prefer existing capability, deletion, consolidation, or replacement before adding code/dependencies/workflows.
-5. Run the smallest relevant deterministic checks and use PR/exact-head CI when changing implementation.
-6. Stop when the bounded outcome is verified. Do not extend a completed result into optional tooling or dashboard work.
-7. Broad simplification Issues are iterative checkpoints, not one-shot cleanup tickets. Record each verified pass and keep the Issue open while material duplicate/stale surface remains or later re-audit is still useful.
+## 配置と文書
 
-Branch deletion is not a completion condition for repository work. Do not create cleanup-only work solely to remove branches, and do not report an otherwise verified implementation as blocked because branch deletion is unavailable to the current tool.
+ルートにはREADME.md、AGENTS.md、ツール必須ファイルのみを置く。すべてのアプリケーションソースコード（Python、SQL、HTML、CSS、JavaScript等）は `src/` に置く。実行スクリプトは `src/`、独自の実行設定と依存グループは `src/pyproject.toml` に集約する。GitHub Actionsなどのツール固定設定、権限境界、版管理されたデータは分離する。原本と派生データは `data/`、単一のdbtプロジェクトは `src/dbt/` に置き（`dbt_project.yml` と共有プロファイルは各1つ、異なる入力はモデル選択で扱う）、公開 `api/`、Pages画面の `src/site/`、共有 `ontology/` の経路を維持する。人間向け文書は単一の `docs/` に集約し、文書用のサブフォルダは作らず、HTML（`.html`・`.htm`）を置かない。Pagesは `src/site/` と `docs/` を実行時の配布先にまとめ、ソースの `docs/` に公開成果物を書き込まない。ルートREADME.mdは入口、AGENTS.mdは規約であり、ツール必須ファイルや生成データは文書に含めない。dbtやスクリプトのディレクトリにMarkdownのガイド、索引、ログを置かない。公開契約で必要な場合を除き、変更履歴はGitを使う。既存の責務を担う別のルートフォルダを増やさない。
 
-## Merge and release are separate
+人間が読む文書・説明・コメントは日本語を原則とする。識別子、コマンド、API名、公式名称、原文引用は必要に応じて原表記を保ち、不要な日英併記はしない。既存の英語文書は更新時に意味と契約を保って日本語化する。[Kafstyler共通規約](https://github.com/KAFKA2306/kafstyler/blob/main/AGENTS.md)に従う。
 
-### PR merge conditions
+## ポートフォリオ最適化の実装契約
 
-A PR may merge when the repository-local change is reviewable and correct on the exact head revision: the bounded contract is satisfied, canonical data/provenance rules are preserved, relevant deterministic tests/audits pass, generated artifacts are reproducible when affected, and no unresolved review or correctness blocker remains.
+主教材は Daniel P. Palomar, [Portfolio Optimization: Theory and Application](https://doi.org/10.1017/9781009428095)（Cambridge University Press, 2025）。理論の原典は Harry Markowitz, [Portfolio Selection: Efficient Diversification of Investments](https://www.jstor.org/stable/j.ctt1bh4c8h)（1959）。教科書の全手法を実装することではなく、再現可能な投信配分と期間外比較を成果とする。
 
-Production deployment, a future trading-day observation, live external collection, public traffic, or other post-merge operating evidence is **not** a merge condition unless the PR specifically changes the release mechanism and that mechanism must be validated before merge.
+- [第6章：ポートフォリオの基礎](https://portfoliooptimizationbook.com/book/6-portfolio-101.html)：公式の円建て分配金再投資基準価額から同じ評価日の単純収益率を生成する。運用費用を二重控除しない。配分は非負・合計1を基本とし、制約、リバランス、配分ドリフト、回転率、取引費用・税の扱いを明記する。
+- [第7章：現代ポートフォリオ理論](https://portfoliooptimizationbook.com/book/7-MPT.html)：学習期間の平均ベクトル μ と共分散行列 Σ から、期待収益率 wᵀμ、分散 wᵀΣw を評価する。最小分散、最大Sharpe（円建て無リスク金利とゼロ分散時の扱いを明示）、リスク制約付き最大期待収益率、効率的フロンティアを比較する。連続問題は適切な凸最適化手法と解の実行可能性・数値許容誤差を確認する。格子探索は刻み付き近似と明記し、連続問題の厳密解と呼ばない。
+- [第3章6節：縮小推定](https://portfoliooptimizationbook.com/book/3.6-prior-information-shrinkage-factor-models-and-blacklitterman.html)・[第14章：頑健な配分](https://portfoliooptimizationbook.com/book/14-robust-portfolios.html)：標本平均・共分散の推定誤差を扱う。標本共分散と縮小推定等を同じデータ・制約で比較し、配分の安定性と期間外成績で採否を決める。推定法の設定も評価期間から逆算しない。
+- [第8章：バックテスト](https://portfoliooptimizationbook.com/book/8-backtesting.html)：銘柄の購入可能性と情報の公表時点を各判断時点で固定し、学習・設定選択・期間外評価を時系列で分離する。固定配分の期間外評価とウォークフォワード再最適化を区別する。単独投信・厳密な1/N・事前固定の広域指数投信と同じ期間・費用条件で比較し、年率平均収益率、CAGR、年率変動率、Sharpe、最大ドローダウン、回転率、費用を示す。期間外結果を見て候補や設定を再選択しない。
+- CVaR・リスクパリティ・頑健最適化等は基本モデルとの期間外比較で目的に寄与する場合に限り採用する。データ変換・評価は既存の `src/dbt/` に集約し、連続最適化をSQLで安全に解けない場合だけ標準ソルバーを薄い計算境界として利用する。別dbt・別CI・重複評価器を増やさない。入力版、学習・評価期間、推定法、制約、解法、比較対象を出力し、未実行・欠損・失敗を実績に変えない。
 
-### Autonomous merge execution
+実装と残る検証は [Issue #64](https://github.com/KAFKA2306/etf/issues/64) に集約する。
 
-For an authorized PR, the implementing agent owns the merge decision and execution; do not wait for another user request. Review the actual diff against current `main`, resolve dependencies and duplicate proposals, verify the applicable checks on the exact head SHA, and respect required reviews and branch protection. Merge serially through GitHub with the expected head SHA, then read back the merged PR and `main`. Re-evaluate after a head/base change; never infer success from a missing check or an agent's claim. If blocked, repair the existing PR within scope or leave the exact blocker and resume condition for the existing merge automation. Close a redundant PR only after proving its intended changes are already incorporated and no unique work is lost. Keep release verification separate; do not add a new approval, test suite, workflow, or ledger solely for merge decisions.
+## 自律実行
 
-### Product release conditions
+1. 作業選択前に現行 `main`、README、未解決Issue・PR、ワークフロー、正本スナップショット・マニフェスト、公開Pages・APIを読む。
+2. 同じ成果を目指す既存の作業経路を再開し、新しいデータセット、ワークフロー、Issueを重複させない。
+3. 検証済みETFデータ、再現可能な比較・差分、実際に使える公開ETF機能、障害の除去、測定可能な単純化のいずれか一つを成果とする。
+4. コード・依存・ワークフローを追加する前に、既存機能の利用、削除、集約、置換を優先する。
+5. 関連する最小の決定論的検証を実行し、実装変更は正確な変更版で確認する。既存の必須CI・保護規則を守る。
+6. 対象成果の検証が済めば停止し、任意のツールやダッシュボード作業に広げない。
+7. 広範な単純化Issueは反復の確認点とする。検証済みの改善を記録し、重要な重複・旧経路が残る場合や再監査が有益な場合は開いたままにする。
 
-Release is a separate post-merge decision. Call the product/data release complete only after the merged `main` revision is read back and every release surface in scope is actually verified, such as the published snapshot/API/Pages URL, deployment identity, fresh upstream collection, release artifact, and rollback path where applicable.
+## Git運用：main一本
 
-A merged PR does not prove a release. A release blocker does not retroactively make a correctly merged repository change a failure. Report merge evidence and release evidence separately.
+常設ブランチ・作業ブランチともに `main` のみを許可する。新規ブランチ・新規PR・追加ワークツリーを作らない。書き込みを直列化し、現行mainを起点に検証済みの変更を非強制fast-forwardでコミットする。競合時は最新mainと差分を照合し、他者の変更を破棄しない。既存PRは移行対象として扱い、固有差分を検証して統合または既に反映済みと証明した後に閉じる。非mainブランチは固有の変更を失わないと確認して削除する。権限や必須保護規則が妨げる場合は迂回せず、残件を明示する。
 
-## Boundaries
+GitHubの強制はリポジトリのRulesetで行う。全ブランチを対象に `main` を除外し、例外なしで `Restrict creations` を有効にする。移行中の既存PRの検証・修正は妨げず、固有差分の統合後に非mainブランチを削除する。移行完了後は `Restrict updates` も有効にし、削除は許可する。mainの削除・強制pushは別の保護規則で禁止する。既存保護を弱めず、CIの事後検知を作成拒否の代用にしない。完了条件はGitHubから再取得したブランチ一覧が `main` の1件のみ、非main作成禁止のRulesetがActive、未解決の移行PRが0件であること。管理権限不足の場合は未完了と明示する。[GitHub公式Ruleset](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)
 
-- Missing/null values stay missing; do not infer index names, holdings, prices, dates, or classifications.
-- Theme exposure is derived data, not an ARK holdings fact.
-- Do not execute trades, orders, transfers, or brokerage/account actions.
-- A waiting requirement such as trading-day accumulation is not work until new source data exist.
-- Never label an unobserved CI, deployment, or external-data layer as passed.
-- Do not reintroduce personal absolute paths, pickle-based canonical datasets, import-time acquisition, or non-auditable partial price snapshots.
+## 既存PRの移行と公開の分離
 
-## Completion report
+### 移行対象PRのマージ条件
 
-Report material Before -> After outcome, authoritative evidence/artifact, Issue/PR/commit and exact-head checks, then report `merged` and `released` separately with direct evidence for each. Include public read-back only when release is in scope, complexity/manual work removed, and the remaining verified blocker or next re-audit target.
+対象範囲の契約を満たし、正本・出典の規約を保ち、関連する決定論的テスト・監査に合格し、影響する生成物が再現可能であり、未解決のレビュー・正確性の障害がないことを、正確なhead SHAで確認できればマージする。
 
-## Outcome-first task interpretation (Altitude / Depth / Range / Speed)
+本番デプロイ、将来の取引日の観測、外部データの実取得、公開先へのアクセスなどのマージ後の運用証拠は、公開機構自体の変更で事前検証が必要な場合を除いてマージ条件にしない。
 
-- **Altitude:** Interpret a task as a verifiable user outcome, not only the named intermediate step. Infer the smallest justified acceptance criteria from the request and current repository state; do not silently expand scope or override explicit instructions.
-- **Depth:** Use primary/current evidence and real domain tools and methods. Verify the actual postcondition independently of agent self-report, preferably on the exact changed revision or target runtime.
-- **Range:** Combine code, data, tests, runtime/UI, and domain expertise when that materially improves the outcome, while respecting canonical owners and avoiding duplicate systems.
-- **Speed:** Complete authorized read-only and reversible work through implementation, focused checks, and read-back without unnecessary approval loops. Bound retries and stop at the proven outcome.
-- These principles never bypass repository-specific security, privacy, permission, publication, spending, destructive-action, or release boundaries. State verified results and any remaining `UNVERIFIED` layers.
+### 既存PRの自律マージ
+
+移行対象の認可済みPRは実装担当が統合を判断・実行し、利用者の再指示を待たない。現行 `main` との実差分を確認し、依存・重複提案を解消し、正確なhead SHAで適用される検証に合格していることを確認する。必須レビューとブランチ保護を守る。期待するhead SHAを指定してGitHubで直列にマージし、PRと `main` を読み戻す。headやbaseが変われば再評価し、検証の欠落や自己申告を成功とみなさない。障害があれば対象内で修正するか、既存のマージ自動化に正確な障害と再開条件を残す。重複PRは意図した変更が反映され、固有の成果が失われないと証明できた場合のみ閉じる。公開検証は分離し、マージ判断専用の承認、テスト群、ワークフロー、台帳を増やさない。
+
+### 公開条件
+
+公開はマージ後の別判断とする。マージ済み `main` を読み戻し、対象の公開スナップショット・API・Pages URL、デプロイ識別子、新しい上流データの取得、配布物、必要に応じてロールバック経路などを実際に検証した場合だけ公開完了とする。
+
+PRのマージは公開を証明しない。公開の障害は正しくマージした変更を遡って失敗にしない。マージと公開の証拠を別々に報告する。
+
+## ポートフォリオ最適化の準拠基準
+
+主教材は Daniel P. Palomar, [Portfolio Optimization: Theory and Application](https://doi.org/10.1017/9781009428095)（Cambridge University Press, 2025、[著者公式教材・実装例](https://portfoliooptimizationbook.com/)）。理論の原典は Harry M. Markowitz, [Portfolio Selection: Efficient Diversification of Investments](https://www.jstor.org/stable/j.ctt1bh4c8h)（1959）。凸最適化の検証には Boyd・Vandenberghe, [Convex Optimization](https://web.stanford.edu/~boyd/cvxbook/)（2004）を参照する。書籍の全方式を実装することではなく、必要な方式の数式・前提・検証を対応付ける。
+
+- データ（Palomar 第2〜4章）：時点整合の円建て分配金再投資・費用控除後リターンを正本から生成し、欠損・生存者バイアス・将来情報を排除する。未調整ETF終値を投信の総収益に代用しない。
+- 推定と配分（第3・6・7章）：学習期間の期待収益ベクトル μ と共分散行列 Σ を明示し、期待収益 wᵀμ、分散 wᵀΣw、w≥0、Σwᵢ=1 を基本とする。標本推定と縮小推定を比較し、推定誤差・行列の半正定値性を確認する。
+- 最適化（第7章・付録A/B）：最小分散、目標収益制約付き最小分散による効率的フロンティア、明示した円建て無リスク利子率による最大Sharpeを比較する。離散探索は近似と明示し、連続凸問題の参照解・目的値・制約残差との比較で精度を測る。ソルバーが必要な場合もdbtをデータ・評価の単一正本とし、計算境界だけを追加する。
+- 評価（第8章）：時系列順のローリングまたは拡張窓で、各意思決定時点までの情報のみから配分を決め、次期以降で検証する。単一投信・等配分・固定配分を同じ期間・費用条件で比較する。配分ドリフト、リバランス、回転率、追加売買費用、CAGR、年率変動率、Sharpe、最大ドローダウンを記録し、税・コスト等の未算入条件を表示する。
+- 拡張（第10・11・14章）：下方リスク/CVaR、リスクパリティ、頑健最適化は基準モデルを期間外で上回る価値または異なる利用者目的が確認できる場合に追加する。複雑さの増加を成果としない。
+- 再現性：入力版・出典・ハッシュ、推定窓、評価窓、制約、手法、近似誤差、実行時間を記録する。小規模な既知解、制約違反、将来情報混入、同一入力再実行を検証し、実データでの期間外評価がなければ最適化完了と表示しない。実装は既存の `src/dbt/` と [Issue #64](https://github.com/KAFKA2306/etf/issues/64) に集約する。
+
+## 境界
+
+- 欠損値・nullは欠損のまま扱い、指数名、保有銘柄、価格、日付、分類を推定しない。
+- テーマへの投資比率は派生データであり、ARK保有事実ではない。
+- 売買、注文、送金、証券口座の操作を実行しない。
+- 取引日の蓄積などの待機条件は、新しい出典データが存在するまで作業としない。
+- 未観測のCI、デプロイ、外部データ層を合格と表示しない。
+- 個人の絶対パス、pickle形式の正本データ、インポート時の取得、監査できない部分的価格スナップショットを再導入しない。
+
+## 完了報告
+
+重要な変更前後の成果、正本の証拠・成果物、Issue・PR・コミット、正確なhead SHAの検証を示し、`merged` と `released` を直接の証拠とともに別々に報告する。公開が対象なら公開先の読み戻し結果も示す。削減した複雑さ・手作業と残る障害または次の再監査対象を記す。
+
+## 成果を起点とする作業解釈
+
+- 目的の高さ（Altitude）：名指しされた中間手順だけでなく、検証可能な利用者の成果として解釈する。依頼と現状から最小限の受入条件を導き、無断で範囲を広げたり明示指示を上書きしたりしない。
+- 深さ（Depth）：最新の一次情報と実際の専門手法を使い、対象の変更版や実行環境で自己申告と独立した完了条件を検証する。
+- 範囲（Range）：成果を実質的に改善する場合はコード、データ、テスト、実行環境・UI、専門知識を組み合わせ、正本の責務を守って重複システムを避ける。
+- 速度（Speed）：認可された読み取り・可逆作業を実装、必要な検証、読み戻しまで進め、不要な承認待ちを避ける。再試行を制限し、成果の証明で停止する。
+- これらはリポジトリ固有のセキュリティ、プライバシー、権限、公開、支出、破壊的操作、リリースの境界を上書きしない。検証済みの結果と未検証（`UNVERIFIED`）の層を明記する。
