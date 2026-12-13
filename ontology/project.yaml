@@ -43,14 +43,14 @@ competency_questions:
 
 domain_mapping:
   System: "ETFEvidenceAndDerivation"
-  State: ["snapshot status","effective date alignment","derived view status","dataset coverage"]
-  Action: ["download official CSV","validate date","append snapshot","build overlap view","build JPX distribution","fetch daily prices"]
-  Process: ["official holdings ingestion","fingerprint generation","change calculation","JPX distribution generation","daily price acquisition","static publication"]
-  Observation: ["official CSV","holding weight","retrieval time","JPX listing record","daily raw close"]
+  State: ["snapshot status","effective date alignment","derived view status","dataset coverage", "学習・評価窓", "投信原本の検証状態"]
+  Action: ["download official CSV","validate date","append snapshot","build overlap view","build JPX distribution","fetch daily prices", "配分を推定", "次期に適用して比較"]
+  Process: ["official holdings ingestion","fingerprint generation","change calculation","JPX distribution generation","daily price acquisition","static publication", "単一dbtによる総収益・推定・期間外評価"]
+  Observation: ["official CSV","holding weight","retrieval time","JPX listing record","daily raw close", "公式円建て分配金再投資基準価額", "利用可能時点"]
   Model: ["制約付き資産配分・推定・期間外評価（計画）","content-addressed snapshot","deterministic view builder"]
-  Requirement: ["source identity","source hash","immutable ARK snapshots","consistent as-of date","no partial price snapshot"]
-  Claim: ["fund held security at as-of date","weight changed across snapshots","listing observed in saved JPX source","daily raw close observed"]
-  Evidence: ["ARK official holdings CSV","official ETF source explanation","JPX official listing snapshot","price provider and snapshot checksum"]
+  Requirement: ["source identity","source hash","immutable ARK snapshots","consistent as-of date","no partial price snapshot", "非負・合計1", "先読み禁止", "同条件の基準配分との比較"]
+  Claim: ["fund held security at as-of date","weight changed across snapshots","listing observed in saved JPX source","daily raw close observed", "推定フロンティア", "期間外の実現成績"]
+  Evidence: ["ARK official holdings CSV","official ETF source explanation","JPX official listing snapshot","price provider and snapshot checksum", "公式投信原本とハッシュ", "入力版・学習評価窓・制約・期間外成績"]
   Decision: ["compare_portfolio_allocations","accept_snapshot","reject_inconsistent_as_of","publish_derived_view","publish_listing_distribution","accept_price_snapshot"]
 
 claims_and_evidence:
@@ -58,6 +58,7 @@ claims_and_evidence:
   required_evidence:
     MaterialClaim: ["source identity","event or effective date","entity identity","status"]
     Decision: ["explicit rule","supporting evidence","decision time"]
+    PortfolioComparison: ["公式入力版・出典・ハッシュ","利用可能時点","学習・評価窓","配分・制約・手法","比較対象・費用条件","制約残差・近似誤差","期間外成績"]
   unknown_policy: "Missing, stale or scope-mismatched evidence blocks promotion to verified state."
 
 decision_rules:
@@ -90,10 +91,14 @@ validation:
   publication: "Published status follows canonical artifact evidence and does not imply unavailable production behavior."
 
 operational_model:
-  implementation_status: "ETF観測は既存処理に対応。投信配分研究は #64 / #65 で開発中。公式NAV実物・期間外評価・公開は未検証。"
+  implementation_status: "ETF観測は既存処理に対応。投信配分研究は #64 / #65 で開発中。公式NAV実物・期間外評価・公開は未検証。手法・検証の正本はAGENTS.md、変換・評価の実装先はsrc/dbt/。"
   canonical_sources: ["data/ark-holdings/","data/official/jpx-etf-new-listings-2026.json","data/ticker-universe.json","data/prices/current.json"]
-  objects: ["Fund","Holding","Security","Snapshot","Change","Evidence","Listing","PriceSeries"]
+  objects: ["Fund","Holding","Security","Snapshot","Change","Evidence","Listing","PriceSeries", "FundReturn", "PortfolioAllocation", "EstimationWindow", "OutOfSampleEvaluation", "Benchmark"]
   links:
+    - ["FundReturn","DERIVED_FROM","Evidence"]
+    - ["PortfolioAllocation","DERIVED_FROM","EstimationWindow"]
+    - ["OutOfSampleEvaluation","EVALUATES","PortfolioAllocation"]
+    - ["OutOfSampleEvaluation","COMPARED_WITH","Benchmark"]
     - ["Fund","HAS_SNAPSHOT","Snapshot"]
     - ["Snapshot","CONTAINS","Holding"]
     - ["Holding","REFERENCES","Security"]
@@ -101,6 +106,10 @@ operational_model:
     - ["Listing","REFERENCES","Evidence"]
     - ["Snapshot","CONTAINS","PriceSeries"]
   actions:
+    - id: "compare_portfolio_allocations"
+      preconditions: "AGENTS.mdの書籍準拠基準に従い、公式総収益・候補の時点整合・学習と評価の分離を検証済み"
+      recorded_effect: "期間外の累積総収益・下落率、推定フロンティア、配分、感度を比較する。優位性がない結果も記録する"
+      rollback_or_recovery: "証拠不足・制約違反・再現不能の場合は未検証とし、#64から再開する。未検証の結果は公開しない"
     - id: "publish_reproducible_holdings_views"
       preconditions: "Official CSV source fingerprint, coherent fund as-of dates and deterministic rebuild pass"
       recorded_effect: "Append new raw snapshot and publish reproducible changes/overlap"
@@ -113,4 +122,4 @@ operational_model:
       preconditions: "All requested ticker series are fetched and the snapshot checksum verifies"
       recorded_effect: "Atomically replace the current daily price snapshot"
       rollback_or_recovery: "Reject incomplete acquisition and preserve the prior snapshot"
-  outcome_metrics: ["fund_snapshot_coverage","source_fingerprint_integrity","unresolved_asof_count","listing_record_count","price_series_coverage"]
+  outcome_metrics: ["fund_snapshot_coverage","source_fingerprint_integrity","unresolved_asof_count","listing_record_count","price_series_coverage", "out_of_sample_cagr", "out_of_sample_volatility", "out_of_sample_sharpe", "out_of_sample_max_drawdown", "allocation_turnover", "constraint_residual"]
