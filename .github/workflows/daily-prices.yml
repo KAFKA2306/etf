@@ -32,7 +32,7 @@ jobs:
         run: |
           set -euo pipefail
           today="$(TZ=Asia/Tokyo date +%F)"
-          python fetch.py --start 2024-01-01 --end "$today"
+          python scripts/fetch.py --start 2024-01-01 --end "$today"
       - name: Commit snapshot
         shell: bash
         run: |

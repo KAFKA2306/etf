@@ -12,6 +12,10 @@ Own ETF evidence and user-facing ETF comparison work for this repository. Curren
 - Do not copy another finance repository's canonical facts into a second authority; consume or link its versioned artifact instead.
 - One responsibility gets one current implementation path. Remove retired aliases, duplicate artifacts, stale wrappers, and completed scaffolding when direct evidence shows they are no longer required.
 
+## Layout
+
+Keep only README.md, AGENTS.md and tooling-required files at the repository root. Put executable scripts and their dependency/configuration files in `scripts/`, source and derived datasets in `data/`, dbt projects in `analytics/`, and preserve the public `api/`, Pages `docs/` and shared `ontology/` paths. Do not introduce another top-level folder for a responsibility already owned by one of these.
+
 ## Autonomous execution
 
 1. Read current `main`, README, open Issues/PRs, workflows, canonical snapshots/manifests, and public Pages/API before choosing work.
