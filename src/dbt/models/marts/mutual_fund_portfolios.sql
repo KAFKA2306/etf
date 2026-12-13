@@ -116,16 +116,16 @@ allocations(i,remaining,units) as (
     where a.i<v.n_funds and (a.i+1<v.n_funds or w=a.remaining)
 ),
 grid as (
-    select list_transform(units,w->w::double/grid_units) as weights
+    select list_transform(units,lambda w: w::double/grid_units) as weights
     from allocations cross join validated where i=n_funds and remaining=0
     union
-    select list_transform(range(1,n_funds+1),i->1.0/n_funds) from validated
+    select list_transform(range(1,n_funds+1),lambda i: 1.0/n_funds) from validated
 ),
 candidates as (
     select 'candidate' as role,weights from grid
-    union all select 'equal_weight',list_transform(range(1,n_funds+1),i->1.0/n_funds) from validated
+    union all select 'equal_weight',list_transform(range(1,n_funds+1),lambda i: 1.0/n_funds) from validated
     union all select 'fixed',fixed_weights from validated
-    union all select 'single:'||f.fund_id,list_transform(range(1,n_funds+1),i->(i=f.fund_index)::double)
+    union all select 'single:'||f.fund_id,list_transform(range(1,n_funds+1),lambda i: (i=f.fund_index)::double)
     from validated cross join funds f
 ),
 estimates as (
@@ -158,7 +158,7 @@ complete_strategies as (
 ),
 realized as (
     select s.*,list_dot_product(s.weights,r.returns) as gross_return,
-        list_transform(s.weights,(w,i)->w*(1+r.returns[i])/(1+list_dot_product(s.weights,r.returns))) as end_weights
+        list_transform(s.weights,lambda w, i: w*(1+r.returns[i])/(1+list_dot_product(s.weights,r.returns))) as end_weights
     from selected s join complete_strategies using (lookback,shrink,role)
     join returns_by_month r on r.month=s.evaluation_month
 ),
@@ -167,7 +167,7 @@ drift as (
 ),
 trades as (
     select *,case when previous_weights is null then 0.0
-        else 0.5*list_sum(list_transform(weights,(w,i)->abs(w-previous_weights[i]))) end as turnover from drift
+        else 0.5*list_sum(list_transform(weights,lambda w, i: abs(w-previous_weights[i]))) end as turnover from drift
 ),
 net as (
     select t.*,(1+gross_return)*(1-turnover*v.turnover_cost)-1 as monthly_return,v.risk_free_monthly
