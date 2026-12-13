@@ -35,6 +35,9 @@
     .summary-stats { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 12px; }
     .summary-stat strong { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
     .table-scroll { overflow-x: auto; }
+    #overlap-matrix th, #overlap-matrix td { text-align: center; }
+    #overlap-matrix td { font-weight: 600; }
+    #overlap-matrix .diagonal { background: var(--bg); color: var(--muted); }
     table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
     th, td { padding: 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
     th:first-child, td:first-child { text-align: left; }
@@ -177,6 +180,21 @@
       </tbody></table>
     </section>
 
+    <section class="summary" aria-labelledby="overlap-title" id="overlap">
+      <h2 id="overlap-title">ARKの共通保有銘柄数</h2>
+      <div id="overlap-status" role="status">読み込み中</div>
+      <div class="table-scroll">
+        <table id="overlap-matrix" aria-label="2ファンド間の共通保有銘柄数ヒートマップ" hidden></table>
+      </div>
+      <table class="facts"><tbody>
+        <tr><th scope="row">観測日</th><td id="overlap-date">—</td></tr>
+        <tr><th scope="row">色の尺度</th><td id="overlap-scale">—</td></tr>
+        <tr><th scope="row">対角線</th><td>各ファンドの保有銘柄数</td></tr>
+        <tr><th scope="row">指標</th><td>銘柄IDの一致数（構成比・相関ではない）</td></tr>
+        <tr><th scope="row">出典</th><td><a href="https://github.com/KAFKA2306/etf/blob/main/data/ark-views/overlap.json">共通保有銘柄の集計</a></td></tr>
+      </tbody></table>
+    </section>
+
     <section class="summary" aria-labelledby="summary-title">
       <h2 id="summary-title">ARK構成比の増減（上位10銘柄）</h2>
       <div class="meta">
@@ -235,7 +253,6 @@
       <a href="https://github.com/KAFKA2306/etf/issues/24">全ETF収集の進捗</a>
       <a href="https://github.com/KAFKA2306/etf/blob/main/data/ark-views/latest.json">最新の保有銘柄集計</a>
       <a href="https://github.com/KAFKA2306/etf/blob/main/data/ark-views/changes.json">前回との差分データ</a>
-      <a href="https://github.com/KAFKA2306/etf/blob/main/data/ark-views/overlap.json">ファンド間の共通保有銘柄</a>
       <a href="./data/holdings-latest.parquet" download>最新ARK保有銘柄（Parquet）</a>
       <a href="./data/holdings-latest.manifest.json">Parquetの出典とSHA-256</a>
       <a href="https://github.com/KAFKA2306/etf/blob/main/docs/data-api.md">JPXデータAPI</a>
@@ -362,6 +379,58 @@
     });
 
     priceLoad.click();
+
+    function drawOverlap(data) {
+      const {as_of, matrix} = data;
+      const tickers = Object.keys(matrix ?? {}).sort();
+      if (typeof as_of !== 'string' || !as_of || tickers.length !== 6 || tickers.some(a =>
+        Object.keys(matrix[a] ?? {}).length !== tickers.length || tickers.some(b => {
+          const n = matrix[a]?.[b];
+          return !Number.isSafeInteger(n) || n < 0 || n !== matrix[b]?.[a] ||
+            n > matrix[a][a] || n > matrix[b][b];
+        }))) throw new Error('共通保有銘柄の集計が不完全');
+      const max = Math.max(0, ...tickers.flatMap(a => tickers.filter(b => a !== b).map(b => matrix[a][b])));
+      const table = document.getElementById('overlap-matrix');
+      const cell = (tag, value, scope) => {
+        const el = document.createElement(tag);
+        el.textContent = value;
+        if (scope) el.scope = scope;
+        return el;
+      };
+      const head = document.createElement('thead');
+      const headings = document.createElement('tr');
+      headings.append(cell('th', 'ETF', 'col'), ...tickers.map(ticker => cell('th', ticker, 'col')));
+      head.append(headings);
+      const body = document.createElement('tbody');
+      for (const a of tickers) {
+        const row = document.createElement('tr');
+        row.append(cell('th', a, 'row'));
+        for (const b of tickers) {
+          const n = matrix[a][b], el = cell('td', n);
+          if (a === b) el.className = 'diagonal';
+          else el.style.backgroundColor = 'rgba(37, 99, 235, ' + (max ? 0.28 * n / max : 0) + ')';
+          row.append(el);
+        }
+        body.append(row);
+      }
+      table.replaceChildren(head, body);
+      document.getElementById('overlap-date').textContent = as_of;
+      document.getElementById('overlap-scale').textContent = '0〜' + max + '銘柄（非対角）';
+      table.hidden = false;
+    }
+
+    fetch('https://raw.githubusercontent.com/KAFKA2306/etf/main/data/ark-views/overlap.json', {cache: 'no-store'})
+      .then(response => {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.json();
+      })
+      .then(data => {
+        drawOverlap(data);
+        document.getElementById('overlap-status').textContent = '';
+      })
+      .catch(error => {
+        document.getElementById('overlap-status').textContent = '取得失敗：' + error.message;
+      });
 
     const latestUrl = './data/latest.json';
     const changesUrl = './data/changes.json';
