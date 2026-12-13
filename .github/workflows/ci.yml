@@ -134,6 +134,7 @@ jobs:
           cp -R src/site/. "$site/"
           cp data/ark-views/latest.json "$site/data/latest.json"
           cp data/ark-views/changes.json "$site/data/changes.json"
+          cp data/ark-views/overlap.json "$site/data/overlap.json"
           # Both artifacts are required. Never report a successful Pages release
           # while omitting the Parquet output or its provenance manifest.
           cp data/ark-views/holdings-latest.parquet "$site/data/holdings-latest.parquet"
@@ -145,6 +146,10 @@ jobs:
           from pathlib import Path
 
           data = Path(os.environ["RUNNER_TEMP"]) / "etf-pages" / "data"
+          dates = [json.loads((data / name).read_text())["as_of"]
+                   for name in ("latest.json", "changes.json", "overlap.json")]
+          if not dates[0] or len(set(dates)) != 1:
+              raise SystemExit("ARK Pages observation dates disagree")
           manifest = json.loads((data / "holdings-latest.manifest.json").read_text())
           output = data / manifest["parquet"]
           if not output.is_file():

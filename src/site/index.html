@@ -422,7 +422,7 @@
       table.hidden = false;
     }
 
-    fetch('https://raw.githubusercontent.com/KAFKA2306/etf/main/data/ark-views/overlap.json', {cache: 'no-store'})
+    fetch('./data/overlap.json', {cache: 'no-store'})
       .then(response => {
         if (!response.ok) throw new Error('HTTP ' + response.status);
         return response.json();
