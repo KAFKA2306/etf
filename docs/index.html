@@ -47,6 +47,12 @@
     .change-summary { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
     .change-summary strong { display: block; margin-bottom: 6px; }
     .card-action { display: inline-block; min-height: 44px; margin-top: 12px; padding: 10px 0; font-weight: 700; }
+    .price-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 12px 0; }
+    .price-controls label { display: grid; gap: 4px; }
+    .price-controls select, .price-controls button { min-height: 44px; font: inherit; padding: 6px 10px; color: var(--text); background: var(--surface); border: 1px solid var(--line); }
+    #price-chart[hidden], .price-controls [hidden] { display: none; }
+    #price-chart { display: block; width: 100%; height: auto; }
+    #price-result { white-space: pre-line; font-variant-numeric: tabular-nums; }
     nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
     a { color: var(--accent); text-underline-offset: 3px; }
     a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
@@ -62,7 +68,7 @@
       <nav aria-label="収集済みデータ">
         <a href="#summary-title">ARK保有銘柄（6銘柄）</a>
         <a href="https://github.com/KAFKA2306/etf/blob/main/api/v1/manifest.json">JPX新規上場情報・収集範囲</a>
-        <a href="https://github.com/KAFKA2306/etf/blob/main/data/prices/current.json">日次価格・観測期間</a>
+        <a href="#prices">ETF価格比較</a>
         <a href="https://github.com/KAFKA2306/etf/issues/24">全ETF収集の進捗</a>
       </nav>
       <div class="meta">
@@ -71,6 +77,19 @@
         <span class="chip" id="snapshot-count">snapshots: loading</span>
       </div>
     </header>
+
+    <section class="summary" aria-labelledby="price-title" id="prices">
+      <h2 id="price-title">ETFの価格推移を比較</h2>
+      <p>同じ観測日の終値を100から比較します。分配金・為替・分割調整は含まず、通貨は未確認です。</p>
+      <div class="price-controls">
+        <button id="price-load" type="button">比較グラフを開く</button>
+        <label hidden id="price-label-a">銘柄1<select id="price-a"></select></label>
+        <label hidden id="price-label-b">銘柄2<select id="price-b"></select></label>
+      </div>
+      <p id="price-result" role="status"></p>
+      <svg id="price-chart" viewBox="0 0 640 300" role="img" aria-label="終値推移の比較グラフ" hidden></svg>
+      <a href="https://github.com/KAFKA2306/etf/blob/main/data/prices/current.json">元の価格データ・取得日時</a>
+    </section>
 
     <section class="summary" aria-labelledby="summary-title">
       <h2 id="summary-title">ARKの保有銘柄は前回からどう変わったか</h2>
@@ -100,6 +119,100 @@
   </main>
 
   <script>
+    const priceSource = 'https://raw.githubusercontent.com/KAFKA2306/etf/main/data/prices/current.json';
+    const priceLoad = document.getElementById('price-load');
+    const priceA = document.getElementById('price-a');
+    const priceB = document.getElementById('price-b');
+    const priceResult = document.getElementById('price-result');
+    const priceChart = document.getElementById('price-chart');
+
+    function comparePrices(first, second) {
+      const byDate = series => {
+        if (series.price_field_semantics !== 'raw_close') throw new Error('終値の定義が異なります');
+        const rows = new Map(series.records.map(({date, raw_close}) => {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(raw_close) || raw_close <= 0) {
+            throw new Error('無効な日付または終値');
+          }
+          return [date, raw_close];
+        }));
+        if (rows.size !== series.records.length) throw new Error('観測日の重複');
+        return rows;
+      };
+      const a = byDate(first), b = byDate(second);
+      const dates = [...a.keys()].filter(date => b.has(date)).sort();
+      if (dates.length < 2) throw new Error('共通の観測日が不足しています');
+      const values = [a, b].map(rows => dates.map(date => rows.get(date) / rows.get(dates[0]) * 100));
+      return {dates, values};
+    }
+
+    function drawPrices(first, second, retrievedAt) {
+      priceChart.replaceChildren();
+      priceChart.setAttribute('hidden', '');
+      try {
+        const {dates, values} = comparePrices(first, second);
+        const lo = Math.min(100, ...values.flat());
+        const hi = Math.max(101, ...values.flat());
+        const x = i => 54 + 566 * i / (dates.length - 1);
+        const y = value => 252 - 230 * (value - lo) / (hi - lo);
+        const svg = (tag, attrs, content = '') => {
+          const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+          for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+          el.textContent = content;
+          priceChart.append(el);
+        };
+        for (let i = 0; i <= 4; i++) {
+          const value = lo + (hi - lo) * i / 4;
+          svg('line', {x1: 54, x2: 620, y1: y(value), y2: y(value), stroke: '#D9D6CE'});
+          svg('text', {x: 48, y: y(value) + 4, 'text-anchor': 'end', 'font-size': 13, fill: 'currentColor'}, value.toFixed(0));
+        }
+        values.forEach((series, i) => svg('polyline', {
+          points: series.map((value, j) => [x(j), y(value)].join(',')).join(' '),
+          fill: 'none', stroke: ['#2563EB', '#9A3412'][i], 'stroke-width': 2,
+          'stroke-dasharray': i ? '5 3' : 'none'
+        }));
+        svg('text', {x: 54, y: 276, 'font-size': 13, fill: 'currentColor'}, dates[0]);
+        svg('text', {x: 620, y: 276, 'text-anchor': 'end', 'font-size': 13, fill: 'currentColor'}, dates.at(-1));
+        const change = series => (series.at(-1) - 100).toFixed(2) + '%';
+        priceResult.textContent = '青・実線 ' + first.symbol + ' ' + change(values[0]) +
+          ' / 茶・破線 ' + second.symbol + ' ' + change(values[1]) +
+          '\n' + dates[0] + '〜' + dates.at(-1) + '（共通観測日 ' + dates.length + '日） / 取得: ' + retrievedAt;
+        priceChart.removeAttribute('hidden');
+      } catch (error) {
+        priceResult.textContent = '比較できません: ' + error.message;
+      }
+    }
+
+    priceLoad.addEventListener('click', async () => {
+      priceLoad.disabled = true;
+      priceResult.textContent = '価格データを取得中です。';
+      try {
+        const response = await fetch(priceSource, {cache: 'no-store'});
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const data = await response.json();
+        if (data.schema_version !== 'etf.daily-prices.v1' || !Array.isArray(data.series) || data.series.length < 2 ||
+            !data.retrieved_at || new Set(data.series.map(series => series.symbol)).size !== data.series.length) {
+          throw new Error('価格データの形式が異なります');
+        }
+        const series = new Map(data.series.map(item => [item.symbol, item]));
+        const symbols = [...series.keys()].sort();
+        for (const select of [priceA, priceB]) {
+          select.replaceChildren(...symbols.map(symbol => new Option(symbol, symbol)));
+        }
+        priceA.value = series.has('SOXQ') ? 'SOXQ' : symbols[0];
+        priceB.value = series.has('SOXX') ? 'SOXX' : symbols.find(symbol => symbol !== priceA.value);
+        const redraw = () => drawPrices(series.get(priceA.value), series.get(priceB.value), data.retrieved_at);
+        priceA.addEventListener('change', redraw);
+        priceB.addEventListener('change', redraw);
+        document.getElementById('price-label-a').hidden = false;
+        document.getElementById('price-label-b').hidden = false;
+        priceLoad.hidden = true;
+        redraw();
+      } catch (error) {
+        priceResult.textContent = '価格データを取得できません: ' + error.message;
+        priceLoad.disabled = false;
+      }
+    });
+
     const latestUrl = './data/latest.json';
     const changesUrl = './data/changes.json';
     const funds = document.getElementById('funds');
