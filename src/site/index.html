@@ -54,7 +54,7 @@
     .summary-stat { min-width: 80px; }
     .price-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 12px 0; }
     .price-controls label { display: grid; gap: 4px; }
-    .price-controls select, .price-controls button { min-height: 44px; font: inherit; padding: 6px 10px; color: var(--text); background: var(--surface); border: 1px solid var(--line); }
+    .price-controls select { min-height: 44px; font: inherit; padding: 6px 10px; color: var(--text); background: var(--surface); border: 1px solid var(--line); }
     [hidden] { display: none !important; }
     #price-chart { display: block; width: 100%; height: auto; }
     nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
@@ -125,7 +125,6 @@
         <div class="summary-stat"><strong id="total-removals"></strong><span>保有一覧から除外</span></div>
         <div class="summary-stat"><strong id="total-weight-changes"></strong><span>構成比が変化</span></div>
       </div>
-      <div id="summary-copy"></div>
     </section>
 
     <details class="summary" aria-labelledby="fund-title" id="fund-section" hidden>
@@ -370,21 +369,19 @@
     }
 
     function fundRow(ticker, fund, change, max) {
-      const audit = fund.audit || {};
-      const bar = value => value == null ? '' : `<span class="bar" aria-hidden="true"><span style="width:${100 * value / max}%"></span></span><span class="number">${value}</span>`;
-      const source = fund.source_csv_url
-        ? `<a href="${fund.source_csv_url}" target="_blank" rel="noopener noreferrer">公式CSV</a>`
-        : '';
+      const audit = fund.audit;
+      const bar = value => `<span class="bar" aria-hidden="true"><span style="width:${100 * value / max}%"></span></span><span class="number">${value}</span>`;
+      const source = `<a href="${fund.source_csv_url}" target="_blank" rel="noopener noreferrer">公式CSV</a>`;
       return `<tr id="fund-${ticker}">
         <th scope="row">${ticker}</th>
-        <td>${bar(change?.additions?.length)}</td>
-        <td>${bar(change?.removals?.length)}</td>
-        <td>${bar(change?.weight_changes?.length)}</td>
-        <td>${fund.row_count ?? ''}</td>
-        <td>${audit.weight_total == null ? '' : audit.weight_total + '%'}</td>
-        <td>${audit.duplicate_identity_count ?? ''}</td>
-        <td>${audit.missing_identity_count ?? ''}</td>
-        <td>${audit.missing_weight_count ?? ''}</td>
+        <td>${bar(change.additions.length)}</td>
+        <td>${bar(change.removals.length)}</td>
+        <td>${bar(change.weight_changes.length)}</td>
+        <td>${fund.row_count}</td>
+        <td>${audit.weight_total}%</td>
+        <td>${audit.duplicate_identity_count}</td>
+        <td>${audit.missing_identity_count}</td>
+        <td>${audit.missing_weight_count}</td>
         <td>${source}</td>
       </tr>`;
     }
@@ -426,13 +423,9 @@
           document.getElementById('weight-label').hidden = false;
           redraw();
         }
-        const mostChanged = ranked[0];
         document.getElementById('total-additions').textContent = comparable ? totals.additions : '';
         document.getElementById('total-removals').textContent = comparable ? totals.removals : '';
         document.getElementById('total-weight-changes').textContent = comparable ? totals.weightChanges : '';
-        document.getElementById('summary-copy').textContent = mostChanged
-          ? `最多変更：${mostChanged.ticker} / ${mostChanged.count}件`
-          : '';
         document.getElementById('weight-section').hidden = !comparable;
         const complete = comparable && entries.every(([, fund]) =>
           Number.isSafeInteger(fund.row_count) && fund.row_count > 0 &&
