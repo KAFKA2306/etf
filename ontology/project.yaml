@@ -1,14 +1,14 @@
 project:
   id: "kafka:etf"
-  name: "ARK ETF Holdings Evidence"
+  name: "Global ETF Evidence"
   repository: "https://github.com/KAFKA2306/etf"
   version: "0.1.0"
-  updated: "2026-10-08"
+  updated: "2026-12-13"
   core_ontology: "https://raw.githubusercontent.com/KAFKA2306/know/main/ontology/causal-evidence-core.yaml"
   schema: "https://raw.githubusercontent.com/KAFKA2306/know/main/ontology/project.schema.json"
 
 purpose:
-  problem: "Preserve official ETF holding snapshots and reproduce changes and fund overlap without inferred trades."
+  problem: "Cover all ETFs worldwide with traceable listings, prices, distributions, fees and holdings; preserve official holding snapshots and reproduce changes and fund overlap without inferred trades."
   intended_decisions: ["accept_snapshot","reject_inconsistent_as_of","publish_derived_view"]
   success_conditions:
     - "No identical fingerprint causes a second snapshot."
@@ -19,7 +19,7 @@ purpose:
     - "Existing raw observations are overwritten."
 
 scope:
-  included: ["ARK fund","holding","security","weight","effective as-of","retrieval timestamp","source checksum"]
+  included: ["all ETFs worldwide","fund identity","exchange listing identity","active and delisted listings","price","distribution","fee","holding","security","weight","effective as-of","retrieval timestamp","source checksum","source coverage"]
   excluded: ["automatic trade execution","invented holdings","current ownership inferred from old snapshots"]
   temporal: "Source event time, effective time, snapshot retrieval and decision time remain distinguishable."
   abstraction_level: "Domain-specific evidence, guarded decisions and source authority."

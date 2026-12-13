@@ -1,12 +1,16 @@
-# etf — ARK ETF holdings
+# etf — Global ETF evidence
 
 [![ARK ETF holdings](https://github.com/KAFKA2306/etf/actions/workflows/ark-holdings-source.yml/badge.svg)](https://github.com/KAFKA2306/etf/actions/workflows/ark-holdings-source.yml)
 [![ETF daily prices](https://github.com/KAFKA2306/etf/actions/workflows/daily-prices.yml/badge.svg)](https://github.com/KAFKA2306/etf/actions/workflows/daily-prices.yml)
 [![JPX ETF data integrity](https://github.com/KAFKA2306/etf/actions/workflows/jpx-data.yml/badge.svg)](https://github.com/KAFKA2306/etf/actions/workflows/jpx-data.yml)
 
-ARKの公開holdingsを時点付きで保存し、銘柄追加・削除・weight変化とfund間overlapを再生成できるようにするrepositoryです。
+世界中のETFの上場情報・価格・分配・経費率・保有銘柄を収集し、再現可能な比較データを提供するrepositoryです。
 
-正準責務は `ark-etf-holdings` へのrename後も同じです。ARK Big Ideasのtheme mappingはholdings原本へ混ぜず、derived viewとして扱います。
+## 対象範囲
+
+全世界の全ETFを対象とします。取引所・地域・運用会社・資産クラス・運用方式・レバレッジ・上場状態で除外しません。ETN等はETFと区別します。公式上場一覧を基準にファンドと上場単位を識別し、取得不能な銘柄も母集団に残します。収集済み範囲と欠損は出典付きで公開します。
+
+現行実装はARK 6銘柄のholdings、16銘柄の価格リスト、JPX新規上場情報に限られます。全ETFの収集は [Issue #24](https://github.com/KAFKA2306/etf/issues/24) で進めます。ARK Big Ideasのtheme mappingはholdings原本へ混ぜず、derived viewとして扱います。
 
 ## ARK公式holdings
 
@@ -105,7 +109,7 @@ ARK holdingsとは別系統として、既存のETF価格snapshotとJPX公式lis
 - [`api/v1/manifest.json`](api/v1/manifest.json)
 - [`api/v1/listings.json`](api/v1/listings.json)
 
-repository rename / 責務整理は `KAFKA2306/investor2#110` で扱います。ARK holdingsのfact生成ではこれらを参照しません。
+ARK holdingsのfact生成では価格・JPX上場情報を参照しません。
 
 ## 注意
 

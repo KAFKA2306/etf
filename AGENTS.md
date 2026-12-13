@@ -2,7 +2,7 @@
 
 ## Mission
 
-Own ETF evidence and user-facing ETF comparison work for this repository. Current high-value authorities include JPX official ETF listing snapshots, auditable daily price snapshots, and ARK official end-of-day holdings. Preserve raw observations separately from derived comparisons, theme mappings, rankings, and research conclusions.
+Own ETF evidence and user-facing comparison for every ETF worldwide, regardless of exchange, issuer, asset class, strategy, leverage, or listing status. Distinguish ETFs from other exchange-traded products. Derive the universe from authoritative exchange or regulator listings, retain unavailable instruments with explicit missing-data status, separate fund identity from exchange listing identity, and report coverage by source and market. Existing ARK, JPX and legacy price datasets are partial coverage, not the universe. Current high-value authorities include JPX official ETF listing snapshots, auditable daily price snapshots, and ARK official end-of-day holdings. Preserve raw observations separately from derived comparisons, theme mappings, rankings, and research conclusions.
 
 ## Canonical authority
 
