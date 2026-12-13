@@ -30,7 +30,7 @@ uv pip install --group src/pyproject.toml:ark
 python src/build_ark_views.py
 ```
 
-新しい依存パッケージや日次ジョブは作らない。既存の「ARK ETF holdings」ワークフローが取得・検証・Parquet化・変更分のみコミットを一度に実行する。
+新しい依存パッケージや日次ジョブは作らない。既存の `ci.yml` のARKジョブが取得・検証・Parquet化・変更分のみコミットを一度に実行する。
 
 ## データを検証して読む
 
@@ -67,7 +67,7 @@ PagesのビルドはParquetとmanifestの両方を必須として、配布前に
 
 ### 日次更新と公開の連動
 
-GitHub Actionsの`GITHUB_TOKEN`でコミットした更新は、別ワークフローの`push`を起動しない。ARK取得ジョブで原本またはParquetの変更がコミットされた場合だけ、同じ既存Pagesワークフローを`workflow_dispatch`で明示起動する。変更がない日は起動しない。
+GitHub Actionsの`GITHUB_TOKEN`でコミットした更新は、別ワークフローの`push`を起動しない。ARK取得ジョブで原本またはParquetの変更がコミットされた場合、同じ `ci.yml` のPagesジョブに直接接続する。定期取得で差分がない日は公開しない。
 
 出典: [GitHub公式 GITHUB_TOKENとworkflow実行](https://docs.github.com/en/actions/concepts/security/github_token)。本番の合否はPagesがアップロードしたという記録ではなく、デプロイ後のHTTPでParquetとmanifestを再取得してSHA-256を比較する。
 

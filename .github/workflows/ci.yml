@@ -1,0 +1,346 @@
+name: ETF
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '30 10 * * 2-6'
+    - cron: '17 8 * * *'
+      timezone: Asia/Tokyo
+  workflow_dispatch:
+    inputs:
+      task:
+        type: choice
+        options: [validate, ark, prices, pages, all]
+        default: validate
+
+permissions:
+  contents: read
+
+concurrency:
+  group: etf-${{ github.ref }}
+  queue: max
+
+jobs:
+  validate:
+    if: github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && github.event_name != 'schedule') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    outputs:
+      ark: ${{ steps.plan.outputs.ark }}
+      prices: ${{ steps.plan.outputs.prices }}
+      pages: ${{ steps.plan.outputs.pages }}
+      workflow: ${{ steps.plan.outputs.workflow }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select affected tasks
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          TASK: ${{ inputs.task }}
+        run: |
+          ark=false prices=false pages=false workflow=false price_check=false
+          if [[ "$EVENT" == workflow_dispatch ]]; then
+            case "$TASK" in
+              ark) ark=true ;;
+              prices) prices=true ;;
+              pages) pages=true ;;
+              all) ark=true; prices=true; pages=true ;;
+            esac
+            workflow=true
+            price_check=true
+          else
+            if [[ -z "$BASE" || "$BASE" == 0000000000000000000000000000000000000000 ]]; then
+              paths=$(git ls-files)
+            else
+              paths=$(git diff --name-only "$BASE" HEAD)
+            fi
+            if grep -qE '^\.github/workflows/' <<<"$paths"; then workflow=true; fi
+            if $workflow || grep -qE '^(src/dbt/|src/(collect_ark_holdings|build_ark_views|build_ark_parquet)\.py$|src/pyproject\.toml$|src/site/index\.html$)' <<<"$paths"; then ark=true; fi
+            if $workflow; then prices=true; fi
+            if $workflow || grep -qE '^(docs/|src/site/|data/ark-views/)' <<<"$paths"; then pages=true; fi
+            if $workflow || grep -qE '^(src/(fetch\.py|pyproject\.toml)$|data/ticker-universe\.json$|[^/]+\.pkl$)' <<<"$paths"; then price_check=true; fi
+          fi
+          printf '%s\n' "ark=$ark" "prices=$prices" "pages=$pages" "workflow=$workflow" "price_check=$price_check" >> "$GITHUB_OUTPUT"
+      - &python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Compile and reproduce JPX API
+        run: |
+          python -m compileall src
+          python src/build_jpx_api.py
+          git diff --exit-code -- api/v1
+      - name: Reject legacy unsafe acquisition paths
+        if: steps.plan.outputs.price_check == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          ! grep -nE 'C:\\Users\\|pickle\.load|pickle\.dump|date\.today\(' src/fetch.py
+          grep -q 'if __name__ == "__main__"' src/fetch.py
+          if find . -maxdepth 1 -type f -name '*.pkl' -print -quit | grep -q .; then
+            echo 'Root-level pickle artifacts are forbidden; use the auditable JSON snapshot path instead.' >&2
+            find . -maxdepth 1 -type f -name '*.pkl' -print >&2
+            exit 1
+          fi
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          payload = json.loads(Path('data/ticker-universe.json').read_text(encoding='utf-8'))
+          assert payload['schema_version'] == 'etf.ticker-universe.v1'
+          symbols = [row['symbol'] for row in payload['tickers']]
+          assert symbols and len(symbols) == len(set(symbols))
+          assert all(row['active_status'] in {'active', 'delisted', 'unknown'} for row in payload['tickers'])
+          PY
+      - name: Remove compilation caches and verify clean checkout
+        if: steps.plan.outputs.price_check == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          find . -type d -name __pycache__ -prune -exec rm -rf {} +
+          find . -type f -name '*.py[co]' -delete
+          test -z "$(git status --porcelain --untracked-files=all)"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: jpx-etf-api-v1
+          path: api/v1
+          retention-days: 30
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        if: github.event_name == 'pull_request' && steps.plan.outputs.ark == 'true'
+        with:
+          version: '0.13.9'
+          require-checksums: true
+          enable-cache: false
+      - name: Verify ARK sources and derived views
+        if: github.event_name == 'pull_request' && steps.plan.outputs.ark == 'true'
+        run: |
+          uv pip install --system --group src/pyproject.toml:ark
+          python src/collect_ark_holdings.py --output-dir /tmp/ark-holdings
+          python src/build_ark_views.py --output-dir /tmp/ark-views
+      - name: Verify migration output parity
+        if: github.event_name == 'pull_request' && steps.plan.outputs.ark == 'true'
+        run: |
+          set -euo pipefail
+          old=$(mktemp -d "$RUNNER_TEMP/ark-baseline.XXXXXX")
+          git archive dd2ed35f84bca8377d014b7f4f7a1de245edcbac src | tar -xf - -C "$old"
+          mkdir -p "$old/data"
+          cp -R data/ark-holdings "$old/data/"
+          (cd "$old" && python src/build_ark_views.py --output-dir "$old/output" && python src/build_ark_parquet.py --output-dir "$old/output")
+          export OLD_OUTPUT="$old/output"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import duckdb
+
+          old, new = Path(os.environ["OLD_OUTPUT"]), Path("/tmp/ark-views")
+          for name in ("latest.json", "changes.json", "overlap.json", "readiness.json"):
+              assert json.loads((old / name).read_text()) == json.loads((new / name).read_text()), name
+          with duckdb.connect() as db:
+              def read(directory):
+                  path = str(directory / "holdings-latest.parquet")
+                  return (
+                      db.execute("describe select * from read_parquet(?)", [path]).fetchall(),
+                      db.execute("select * from read_parquet(?) order by fund, security", [path]).fetchall(),
+                  )
+              assert read(old) == read(new), "Parquet schema or values differ"
+          old_manifest, new_manifest = [
+              json.loads((directory / "holdings-latest.manifest.json").read_text())
+              for directory in (old, new)
+          ]
+          for key in ("schema_version", "source_snapshot", "source_snapshot_sha256", "record_count", "fund_count", "as_of"):
+              assert old_manifest[key] == new_manifest[key], key
+          print("VERIFIED: same-input JSON, Parquet schema/values and source provenance parity")
+          PY
+      - name: Verify Pages inputs
+        if: github.event_name == 'pull_request' && (steps.plan.outputs.pages == 'true' || steps.plan.outputs.ark == 'true')
+        run: &prepare |
+          if [ -n "$(find docs -type f \( -iname '*.html' -o -iname '*.htm' \) -print -quit)" ]; then
+            echo 'docs/ must not contain HTML' >&2
+            exit 1
+          fi
+          site="$RUNNER_TEMP/etf-pages"
+          mkdir -p "$site/data"
+          cp -R docs/. "$site/"
+          cp -R src/site/. "$site/"
+          cp data/ark-views/latest.json "$site/data/latest.json"
+          cp data/ark-views/changes.json "$site/data/changes.json"
+          # Both artifacts are required. Never report a successful Pages release
+          # while omitting the Parquet output or its provenance manifest.
+          cp data/ark-views/holdings-latest.parquet "$site/data/holdings-latest.parquet"
+          cp data/ark-views/holdings-latest.manifest.json "$site/data/holdings-latest.manifest.json"
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          data = Path(os.environ["RUNNER_TEMP"]) / "etf-pages" / "data"
+          manifest = json.loads((data / "holdings-latest.manifest.json").read_text())
+          output = data / manifest["parquet"]
+          if not output.is_file():
+              raise SystemExit("Parquet absent from Pages artifact")
+          if len(output.read_bytes()) != manifest["parquet_bytes"]:
+              raise SystemExit("Parquet size disagrees with provenance manifest")
+          if hashlib.sha256(output.read_bytes()).hexdigest() != manifest["parquet_sha256"]:
+              raise SystemExit("Parquet digest disagrees with provenance manifest")
+          source = Path(manifest["source_snapshot"])
+          if hashlib.sha256(source.read_bytes()).hexdigest() != manifest["source_snapshot_sha256"]:
+              raise SystemExit("canonical ARK JSON digest disagrees with manifest")
+          if manifest["record_count"] < 1 or manifest["fund_count"] != 6:
+              raise SystemExit("invalid ETF Parquet record/fund count")
+          print(f"VERIFIED: {manifest['record_count']} holdings / {manifest['parquet_bytes']} bytes / {manifest['as_of']}")
+          PY
+
+  actions-safety:
+    needs: validate
+    if: needs.validate.outputs.workflow == 'true'
+    uses: KAFKA2306/agent-resources/.github/workflows/actions-safety-reusable.yml@fff1a85a3bb274fafe19671e6517196c2ef2a5ad
+
+  secret-scan:
+    if: github.event_name != 'schedule'
+    uses: KAFKA2306/agent-resources/.github/workflows/gitleaks-reusable.yml@3922970942b49d8d173da4fd8f073d32593b7092
+
+  ark:
+    needs: validate
+    if: |
+      !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
+      (github.event.schedule == '30 10 * * 2-6' || (needs.validate.result == 'success' && needs.validate.outputs.ark == 'true'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      updated: ${{ steps.persist.outputs.updated }}
+    steps:
+      - &main_checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+      - *python
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with: &uv_settings
+          version: '0.13.9'
+          require-checksums: true
+          enable-cache: false
+      - name: Collect and build ARK holdings
+        run: |
+          uv pip install --system --group src/pyproject.toml:ark
+          python src/collect_ark_holdings.py
+          python src/build_ark_views.py
+      - name: Persist changed holdings
+        id: persist
+        run: |
+          git add data/ark-holdings data/ark-views
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'data: snapshot ARK ETF holdings'
+          git push
+          echo 'updated=true' >> "$GITHUB_OUTPUT"
+
+  prices:
+    needs: [validate, ark]
+    if: |
+      !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
+      (github.event.schedule == '17 8 * * *' || (needs.validate.result == 'success' && needs.validate.outputs.prices == 'true'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - *main_checkout
+      - *python
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with: *uv_settings
+      - name: Collect and persist daily prices
+        run: |
+          uv pip install --system --group src/pyproject.toml:prices
+          today=$(TZ=Asia/Tokyo date +%F)
+          python src/fetch.py --end "$today"
+          git add data/prices/current.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "data: update ETF daily prices $today"
+          git push
+
+  pages:
+    needs: [validate, ark]
+    if: |
+      !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
+      (needs.ark.outputs.updated == 'true' || (needs.validate.result == 'success' && needs.validate.outputs.pages == 'true'))
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Prepare static site
+        run: *prepare
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+        with:
+          path: ${{ runner.temp }}/etf-pages
+
+      - name: Wait for Pages artifact indexing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 30); do
+            artifacts=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts")
+            if jq -e '.artifacts[]? | select(.name == "github-pages" and .expired == false)' <<<"$artifacts" >/dev/null; then
+              echo "github-pages artifact is indexed"
+              exit 0
+            fi
+            echo "Waiting for github-pages artifact index (attempt ${attempt}/30)"
+            sleep 2
+          done
+          echo "github-pages artifact was not indexed within 60 seconds" >&2
+          exit 1
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+
+      - name: Verify the actually published Parquet and source manifest
+        env:
+          PUBLIC_DATA_URL: https://kafka2306.github.io/etf/data
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 8 --retry-all-errors --retry-delay 3 \
+            --header 'Cache-Control: no-cache' \
+            "${PUBLIC_DATA_URL}/holdings-latest.manifest.json?verify=$(git rev-parse HEAD)" \
+            --output /tmp/public-ark-manifest.json
+          curl --fail --silent --show-error --location --retry 8 --retry-all-errors --retry-delay 3 \
+            --header 'Cache-Control: no-cache' \
+            "${PUBLIC_DATA_URL}/holdings-latest.parquet?verify=$(git rev-parse HEAD)" \
+            --output /tmp/public-ark.parquet
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          expected = json.loads(Path("data/ark-views/holdings-latest.manifest.json").read_text())
+          live = json.loads(Path("/tmp/public-ark-manifest.json").read_text())
+          binary = Path("/tmp/public-ark.parquet").read_bytes()
+          if expected != live:
+              raise SystemExit("public manifest does not match the deployed source commit")
+          if len(binary) != live["parquet_bytes"]:
+              raise SystemExit("public Parquet byte count mismatch")
+          if hashlib.sha256(binary).hexdigest() != live["parquet_sha256"]:
+              raise SystemExit("public Parquet SHA-256 mismatch")
+          if binary[:4] != b"PAR1" or binary[-4:] != b"PAR1":
+              raise SystemExit("public response is not a valid Parquet container")
+          print("PUBLIC HTTP VERIFIED", live["as_of"], live["record_count"],
+                live["parquet_bytes"], live["parquet_sha256"])
+          PY
