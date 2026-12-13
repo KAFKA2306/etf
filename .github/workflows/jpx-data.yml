@@ -18,10 +18,10 @@ jobs:
         with:
           python-version: '3.12'
       - name: Compile
-        run: python -m compileall scripts
+        run: python -m compileall src
       - name: Build API
         run: |
-          python scripts/build_jpx_api.py
+          python src/build_jpx_api.py
           git diff --exit-code -- api/v1
       - uses: actions/upload-artifact@v4
         with:
