@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "data/official/jpx-etf-new-listings-2026.json"
-OUT = ROOT / "api/v1"
+OUT = ROOT / "data/jpx_etf_listings/v1"
 
 
 def canonical_bytes(value: object) -> bytes:

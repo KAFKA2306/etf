@@ -9,7 +9,7 @@
 | 対象 | 成果物 |
 | --- | --- |
 | ARK 6ファンドの保有銘柄 | [最新](data/ark-views/latest.json)・[差分](data/ark-views/changes.json)・[重なり](data/ark-views/overlap.json)・[取得品質](data/ark-views/readiness.json) |
-| JPX新規上場ETF | [CSV](api/v1/listings.csv)・[期間・出典](api/v1/manifest.json) |
+| JPX新規上場ETF | [CSV](data/jpx_etf_listings/v1/listings.csv)・[期間・出典](data/jpx_etf_listings/v1/manifest.json) |
 | ETF日次価格 | [未調整終値](data/prices/current.json)・[対象銘柄](data/ticker-universe.json) |
 
 ## 研究

@@ -80,7 +80,7 @@ decision_rules:
 
 provenance:
   sources: ["ARK official holdings CSV","official ETF source explanation","JPX Listed Issues - ETFs","yfinance daily raw-close observations"]
-  generated_artifacts: ["data/ark-holdings/","data/ark-views/","api/v1/","data/prices/current.json"]
+  generated_artifacts: ["data/ark-holdings/","data/ark-views/","data/jpx_etf_listings/v1/","data/prices/current.json"]
   agents: ["existing repository scripts","GitHub Actions","human reviewer"]
   lineage: "Source observation -> versioned canonical entity -> validation -> decision -> published result."
   price_lineage:

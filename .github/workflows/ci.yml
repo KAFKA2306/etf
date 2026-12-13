@@ -61,7 +61,7 @@ jobs:
             if grep -qE '^\.github/workflows/' <<<"$paths"; then workflow=true; fi
             if $workflow || grep -qE '^(src/dbt/|src/(collect_ark_holdings|build_ark_views|build_ark_parquet)\.py$|src/pyproject\.toml$|src/site/index\.html$)' <<<"$paths"; then ark=true; fi
             if $workflow; then prices=true; fi
-            if $workflow || grep -qE '^(docs/|src/site/|data/ark-views/)' <<<"$paths"; then pages=true; fi
+            if $workflow || grep -qE '^(docs/|src/site/|data/ark-views/|data/jpx_etf_listings/)' <<<"$paths"; then pages=true; fi
             if $workflow || grep -qE '^(src/(fetch\.py|pyproject\.toml)$|data/ticker-universe\.json$|[^/]+\.pkl$)' <<<"$paths"; then price_check=true; fi
           fi
           printf '%s\n' "ark=$ark" "prices=$prices" "pages=$pages" "workflow=$workflow" "price_check=$price_check" >> "$GITHUB_OUTPUT"
@@ -73,7 +73,7 @@ jobs:
         run: |
           python -m compileall src
           python src/build_jpx_api.py
-          git diff --exit-code -- api/v1
+          git diff --exit-code -- data/jpx_etf_listings/v1
       - name: Reject legacy unsafe acquisition paths
         if: steps.plan.outputs.price_check == 'true'
         shell: bash
@@ -106,7 +106,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: jpx-etf-api-v1
-          path: api/v1
+          path: data/jpx_etf_listings/v1
           retention-days: 30
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
         if: github.event_name == 'pull_request' && steps.plan.outputs.ark == 'true'
@@ -172,9 +172,10 @@ jobs:
             exit 1
           fi
           site="$RUNNER_TEMP/etf-pages"
-          mkdir -p "$site/data"
+          mkdir -p "$site/data" "$site/api"
           cp -R docs/. "$site/"
           cp -R src/site/. "$site/"
+          cp -R data/jpx_etf_listings/v1 "$site/api/"
           cp data/ark-views/latest.json "$site/data/latest.json"
           cp data/ark-views/changes.json "$site/data/changes.json"
           cp data/ark-views/overlap.json "$site/data/overlap.json"
@@ -326,9 +327,10 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
 
-      - name: Verify the actually published Parquet and source manifest
+      - name: Verify published data distributions
         env:
           PUBLIC_DATA_URL: https://kafka2306.github.io/etf/data
+          PUBLIC_JPX_URL: https://kafka2306.github.io/etf/api/v1
         run: |
           set -euo pipefail
           curl --fail --silent --show-error --location --retry 8 --retry-all-errors --retry-delay 3 \
@@ -339,6 +341,13 @@ jobs:
             --header 'Cache-Control: no-cache' \
             "${PUBLIC_DATA_URL}/holdings-latest.parquet?verify=$(git rev-parse HEAD)" \
             --output /tmp/public-ark.parquet
+          for source in data/jpx_etf_listings/v1/*; do
+            curl --fail --silent --show-error --location --retry 8 --retry-all-errors --retry-delay 3 \
+              --header 'Cache-Control: no-cache' \
+              "${PUBLIC_JPX_URL}/${source##*/}?verify=$(git rev-parse HEAD)" \
+              --output /tmp/public-jpx-file
+            cmp "$source" /tmp/public-jpx-file
+          done
           python - <<'PY'
           import hashlib
           import json

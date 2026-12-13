@@ -2,17 +2,17 @@
 
 ## JPX ETF データ API v1
 
-JPXの公式新規上場スナップショットを配布する。期間・件数・取得日時・出典・配布物のSHA-256は [manifest.json](../api/v1/manifest.json) が正本。
+JPXの公式新規上場スナップショットを配布する。期間・件数・取得日時・出典・配布物のSHA-256は [manifest.json](../data/jpx_etf_listings/v1/manifest.json) が正本。
 
 | 配布物 | 内容 |
 | --- | --- |
-| [listings.json](../api/v1/listings.json)・[listings.csv](../api/v1/listings.csv) | 上場日、コード、名称、連動対象指標、管理会社、売買単位、信託報酬、iNAV、アクティブ区分 |
-| [facets.json](../api/v1/facets.json) | 管理会社、上場月、アクティブ区分、iNAVの集計 |
+| [listings.json](../data/jpx_etf_listings/v1/listings.json)・[listings.csv](../data/jpx_etf_listings/v1/listings.csv) | 上場日、コード、名称、連動対象指標、管理会社、売買単位、信託報酬、iNAV、アクティブ区分 |
+| [facets.json](../data/jpx_etf_listings/v1/facets.json) | 管理会社、上場月、アクティブ区分、iNAVの集計 |
 
 - 出典：[JPX公式一覧](https://www.jpx.co.jp/english/equities/products/etfs/issues/index.html)・[利用条件](https://www.jpx.co.jp/english/terms-of-use/index.html)
 - 原本：[公式スナップショット](../data/official/jpx-etf-new-listings-2026.json)。`index_name = null` は公式一覧の「-」を表す。
 - 同期：manifestの `distributions.*.sha256` が変化した配布物だけ取得し、SHA-256を照合する。
-- 互換性：v1の既存フィールドを削除せず、破壊的変更はv2へ分離する。
+- 互換性：v1のファイル名・内容・Actions成果物名を維持する。正本のGitパスは `data/jpx_etf_listings/v1/`、Pages配布先は `/api/v1/`。旧Gitパスの固定版は[移行前コミット](https://github.com/KAFKA2306/etf/tree/2883f04c1e3281043fc3e6533d1b0eea8039c26e/api/v1)から取得できる。破壊的なスキーマ変更はv2へ分離する。
 
 ```sh
 python src/build_jpx_api.py
