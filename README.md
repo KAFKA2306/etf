@@ -6,9 +6,6 @@ ETFと国内公募の非上場インデックス投資信託について、保�
 
 ポートフォリオ最適化は Daniel P. Palomar 著 [Portfolio Optimization: Theory and Application](https://portfoliooptimizationbook.com/book/index.html)（2025年）を主教材とし、平均分散法、均等配分との比較、期間外検証、推定誤差の検証を[実装契約](AGENTS.md#ポートフォリオ最適化の準拠基準)に従って進めます。投信の公式再投資基準価額による最適化は [#64](https://github.com/KAFKA2306/etf/issues/64)・[#65](https://github.com/KAFKA2306/etf/pull/65) で開発中であり、実データで検証した配分はまだ公開していません。
 
-## ポートフォリオ最適化
-
-[Palomarの教科書（2025年）](https://portfoliooptimizationbook.com/book/index.html)に従い、国内非上場インデックス投信の組み合わせを、同じ条件で単一商品・等配分・最適化手法と比較する設計です。[数理・検証の規約](AGENTS.md#ポートフォリオ最適化の準拠基準)と[実装状況・未達条件（#64）](https://github.com/KAFKA2306/etf/issues/64)を参照してください。現時点では実データで検証済みの最適配分は公開していません。
 
 ## 知りたいことから探す
 
