@@ -6,7 +6,6 @@ analytics projection and never introduces inferred holdings.
 """
 from __future__ import annotations
 
-import argparse
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 import hashlib
@@ -18,6 +17,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from collect_ark_holdings import FUNDS as ARK_FUNDS
+from collect_ark_holdings import holding_identity
 
 ROOT = Path(__file__).resolve().parents[1]
 FUNDS = set(ARK_FUNDS)
@@ -37,9 +37,9 @@ def snapshot_date(value: str) -> str:
 
 def transform_digest() -> str:
     """Rebuild when the published dbt/normalizer contract changes, even if raw is unchanged."""
-    inputs = [Path(__file__), ROOT / "src/collect_ark_holdings.py", ROOT / "src/pyproject.toml"] + sorted(
+    inputs = [Path(__file__), ROOT / "src/collect_ark_holdings.py", ROOT / "src/build_ark_views.py", ROOT / "src/pyproject.toml"] + sorted(
         MODEL_DIR / name for name in (
-            "dbt_project.yml", "profiles.yml", "models/schema.yml",
+            "dbt_project.yml", "profiles.yml", "models/staging/__sources.yml", "models/marts/ark_holdings_latest.yml",
             "models/staging/stg_ark__holdings.sql", "models/marts/ark_holdings_latest.sql",
         )
     )
@@ -50,24 +50,6 @@ def transform_digest() -> str:
         h.update(path.read_bytes())
         h.update(b"\0")
     return h.hexdigest()
-
-
-def select_current(root: Path) -> tuple[Path, dict]:
-    """Use the latest as-of date, and the latest retrieval for corrected days."""
-    candidates: list[tuple[str, str, Path, dict]] = []
-    for path in sorted(root.glob("*/*.json")):
-        data = json.loads(path.read_text(encoding="utf-8"))
-        snapshots = data.get("snapshots", [])
-        dates = {snapshot_date(str(s["as_of"])) for s in snapshots}
-        if len(dates) != 1:
-            raise ValueError(f"{path}: mixed or missing as_of")
-        datestr = next(iter(dates))
-        retrieved = max(str(s["retrieved_at"]) for s in snapshots)
-        candidates.append((datestr, retrieved, path, data))
-    if not candidates:
-        raise ValueError("No canonical ARK snapshots available")
-    _, _, path, payload = max(candidates, key=lambda item: item[:2])
-    return path, payload
 
 
 def numeric(value: object, *, percent: bool = False) -> Decimal:
@@ -111,7 +93,7 @@ def snapshot_rows(payload: dict) -> list[tuple]:
             row_date = row.get("date") or row.get("Date")
             if row_date and snapshot_date(str(row_date)) != as_of:
                 raise ValueError(f"{fund}: mixed as_of in holding row ({row_date})")
-            security = (row.get("cusip") or row.get("ticker") or row.get("company") or "").strip()
+            security = holding_identity(row)
             company = (row.get("company") or "").strip()
             if not security or not company or security in seen:
                 raise ValueError(f"{fund}: missing or duplicate holding identity")
@@ -133,23 +115,25 @@ def snapshot_rows(payload: dict) -> list[tuple]:
     return result
 
 
-def build(source_dir: Path, output_dir: Path, *, force: bool = False) -> dict:
-    import duckdb  # Pinned existing requirements; import only when building.
+def build(source_path: Path, payload: dict, previous_rows: list[tuple], output_dir: Path,
+          *, force: bool = False) -> tuple[list[tuple], list[tuple], list[tuple]]:
+    import duckdb
 
-    source_path, payload = select_current(source_dir)
+    source_path = source_path.resolve()
+    output_dir = output_dir.resolve()
     rows = snapshot_rows(payload)
     source_hash = digest(source_path)
     model_hash = transform_digest()
     output_dir.mkdir(parents=True, exist_ok=True)
     target = output_dir / NAME
     metadata = output_dir / MANIFEST
+    unchanged = False
     if target.is_file() and metadata.is_file() and not force:
         previous = json.loads(metadata.read_text(encoding="utf-8"))
-        if (previous.get("source_snapshot_sha256") == source_hash
-                and previous.get("transform_sha256") == model_hash
-                and previous.get("parquet_sha256") == digest(target)
-                and previous.get("record_count") == len(rows)):
-            return previous  # No fresh binary, no duplicate Git commit.
+        unchanged = (previous.get("source_snapshot_sha256") == source_hash
+                     and previous.get("transform_sha256") == model_hash
+                     and previous.get("parquet_sha256") == digest(target)
+                     and previous.get("record_count") == len(rows))
 
     # A single temporary DB. dbt owns SQL/typing and Parquet materialization.
     pending = output_dir / (NAME + ".next")
@@ -161,6 +145,11 @@ def build(source_dir: Path, output_dir: Path, *, force: bool = False) -> dict:
             database = scratch / "dbt.duckdb"
             with duckdb.connect(str(database)) as db:
                 db.execute("create schema raw")
+                db.execute("create table raw.funds (fund varchar not null)")
+                db.executemany("insert into raw.funds values (?)", [(fund,) for fund in sorted(FUNDS)])
+                db.execute("create table raw.previous_holdings (fund varchar, security varchar, weight double)")
+                if previous_rows:
+                    db.executemany("insert into raw.previous_holdings values (?, ?, ?)", previous_rows)
                 db.execute("""create table raw.holdings (
                     as_of date, fund varchar, security varchar, ticker varchar,
                     company varchar, shares bigint, market_value_usd decimal(20,2),
@@ -178,15 +167,17 @@ def build(source_dir: Path, output_dir: Path, *, force: bool = False) -> dict:
             }
             subprocess.run([
                 "dbt", "--no-use-colors", "--log-path", str(scratch / "logs"),
-                "run", "--project-dir", str(MODEL_DIR),
+                "build", "--project-dir", str(MODEL_DIR),
                 "--profiles-dir", str(MODEL_DIR),
                 "--target-path", str(scratch / "target"),
-                "--select", "ark_holdings_latest",
             ], check=True, cwd=str(ROOT), env=env)
-            with duckdb.connect() as db:
+            with duckdb.connect(str(database), read_only=True) as db:
+                shared = db.execute("select security, funds, fund_count from main.ark_shared_holdings order by fund_count desc, security").fetchall()
+                pairs = db.execute("select left_fund, right_fund, shared_count from main.ark_overlap_matrix").fetchall()
+                changes = db.execute("select fund, additions, removals, weight_changes from main.ark_holding_changes").fetchall()
                 count, distinct_count, min_date, max_date = db.execute(
-                    f"""select count(*), count(distinct fund || ':' || security),
-                        min(as_of), max(as_of) from read_parquet('{pending.as_posix()}')"""
+                    """select count(*), count(distinct fund || ':' || security),
+                        min(as_of), max(as_of) from read_parquet(?)""", [str(pending)]
                 ).fetchone()
             if count != len(rows) or distinct_count != count or min_date != max_date:
                 raise ValueError("Parquet does not match validated input")
@@ -195,10 +186,13 @@ def build(source_dir: Path, output_dir: Path, *, force: bool = False) -> dict:
             if pending.stat().st_size < 8 or pending.read_bytes()[:4] != b"PAR1":
                 raise ValueError("Invalid Parquet magic")
         # Commit metadata and binary only after all independent checks succeed.
-        os.replace(pending, target)
+        if not unchanged:
+            os.replace(pending, target)
     finally:
         if pending.exists():
             pending.unlink()
+    if unchanged:
+        return shared, pairs, changes
     manifest = {
         "schema_version": "ark-holdings-parquet.v1",
         "kind": "derived-not-authoritative",
@@ -222,17 +216,4 @@ def build(source_dir: Path, output_dir: Path, *, force: bool = False) -> dict:
         json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
         encoding="utf-8",
     )
-    return manifest
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--input-dir", type=Path, default=ROOT / "data/ark-holdings")
-    parser.add_argument("--output-dir", type=Path, default=ROOT / "data/ark-views")
-    parser.add_argument("--force", action="store_true")
-    args = parser.parse_args()
-    print(json.dumps(build(args.input_dir, args.output_dir, force=args.force), indent=2))
-
-
-if __name__ == "__main__":
-    main()
+    return shared, pairs, changes

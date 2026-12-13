@@ -39,7 +39,7 @@ def fund_value(row: dict[str, str]) -> str:
     ).strip().upper()
 
 
-def parse_csv(raw: bytes, ticker: str | None = None) -> tuple[str | None, list[dict[str, str]]]:
+def parse_csv(raw: bytes) -> tuple[str | None, list[dict[str, str]]]:
     text = raw.decode("utf-8-sig", errors="strict")
     reader = csv.DictReader(io.StringIO(text))
     rows = []
@@ -50,8 +50,6 @@ def parse_csv(raw: bytes, ticker: str | None = None) -> tuple[str | None, list[d
             for k, v in raw_row.items()
             if k is not None
         }
-        if not any(row.values()):
-            continue
         fund = fund_value(row)
         company = (
             row.get("company")
@@ -70,8 +68,6 @@ def parse_csv(raw: bytes, ticker: str | None = None) -> tuple[str | None, list[d
                 raise ValueError(
                     f"mixed as-of dates in one holdings CSV: {as_of} != {date_value}"
                 )
-        if ticker:
-            row["fund_ticker"] = ticker
         rows.append(row)
     if not rows:
         raise ValueError("no holdings rows parsed")
@@ -79,7 +75,7 @@ def parse_csv(raw: bytes, ticker: str | None = None) -> tuple[str | None, list[d
 
 
 def identify_ticker(rows: list[dict[str, str]]) -> str | None:
-    values = {fund_value(row) for row in rows if fund_value(row)}
+    values = {fund_value(row) for row in rows}
     for ticker in FUNDS:
         if ticker in values:
             return ticker
@@ -95,11 +91,7 @@ def first_value(row: dict[str, str], *names: str) -> str:
 
 
 def holding_identity(row: dict[str, str]) -> str:
-    return (
-        first_value(row, "cusip", "CUSIP")
-        or first_value(row, "ticker", "Ticker")
-        or first_value(row, "company", "Company", "company_name", "Company Name")
-    )
+    return first_value(row, "cusip", "CUSIP", "ticker", "Ticker", "company", "Company", "company_name", "Company Name")
 
 
 def holding_weight(row: dict[str, str]) -> float:

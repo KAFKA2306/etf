@@ -3,16 +3,10 @@
 from __future__ import annotations
 
 import json
-import os
-import subprocess
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from collect_ark_holdings import FUNDS, holding_identity as security_key, parse_date
 
-import duckdb
-
-from collect_ark_holdings import FUNDS, parse_date
-
-OVERLAP_PROJECT = Path(__file__).resolve().parents[1] / "src/dbt"
+from build_ark_parquet import build as build_models
 
 
 def field(row: dict[str, str], *names: str) -> str:
@@ -21,14 +15,6 @@ def field(row: dict[str, str], *names: str) -> str:
         if value:
             return str(value).strip()
     return ""
-
-
-def security_key(row: dict[str, str]) -> str:
-    return (
-        field(row, "cusip", "CUSIP")
-        or field(row, "ticker", "Ticker")
-        or field(row, "company", "Company", "company_name", "Company Name")
-    )
 
 
 def weight(row: dict[str, str]) -> float | None:
@@ -55,20 +41,21 @@ def audit_snapshot(snapshot: dict) -> dict[str, float | int]:
     }
 
 
-def load_history(root: Path) -> list[dict]:
-    by_date: dict[str, dict] = {}
+def load_history(root: Path) -> tuple[list[dict], Path]:
+    by_date: dict[str, tuple[str, Path, dict]] = {}
     for path in sorted(root.glob("*/*.json")):
         payload = json.loads(path.read_text(encoding="utf-8"))
         dates = {parse_date(str(s["as_of"])) for s in payload["snapshots"]}
         if len(dates) != 1:
             raise ValueError(f"{path}: inconsistent as-of dates")
         key = next(iter(dates))
-        current = by_date.get(key)
         retrieved = max(str(s["retrieved_at"]) for s in payload["snapshots"])
-        if current is None or retrieved > current["_retrieved"]:
-            payload["_retrieved"] = retrieved
-            by_date[key] = payload
-    return [by_date[k] for k in sorted(by_date)]
+        if key not in by_date or retrieved > by_date[key][0]:
+            by_date[key] = (retrieved, path, payload)
+    if not by_date:
+        raise ValueError("no ARK holdings snapshots found")
+    ordered = [by_date[k] for k in sorted(by_date)]
+    return [item[2] for item in ordered], ordered[-1][1]
 
 
 def holdings_by_fund(payload: dict) -> dict[str, dict[str, dict[str, str]]]:
@@ -82,77 +69,33 @@ def holdings_by_fund(payload: dict) -> dict[str, dict[str, dict[str, str]]]:
     return result
 
 
-def build_changes(previous: dict | None, current: dict) -> dict:
-    current_date = current["snapshots"][0]["as_of"]
-    result = {"as_of": current_date, "previous_as_of": None, "funds": {}}
-    current_funds = holdings_by_fund(current)
-    previous_funds = holdings_by_fund(previous) if previous else {}
-    if previous:
-        result["previous_as_of"] = previous["snapshots"][0]["as_of"]
-    for fund in FUNDS:
-        old = previous_funds.get(fund, {})
-        new = current_funds.get(fund, {})
-        additions = sorted(set(new) - set(old))
-        removals = sorted(set(old) - set(new))
-        changed = []
-        for key in sorted(set(old) & set(new)):
-            old_weight, new_weight = weight(old[key]), weight(new[key])
-            if old_weight != new_weight:
-                changed.append(
-                    {"security": key, "previous_weight": old_weight, "weight": new_weight}
-                )
-        result["funds"][fund] = {
-            "additions": additions,
-            "removals": removals,
-            "weight_changes": changed,
-        }
-    return result
+def previous_rows(payload: dict | None) -> list[tuple]:
+    return [
+        (fund, key, weight(row))
+        for fund, securities in holdings_by_fund(payload).items()
+        for key, row in securities.items()
+    ] if payload else []
 
 
-def build_overlap(current: dict) -> dict:
-    per_fund = holdings_by_fund(current)
-    holdings = [(fund, key) for fund, securities in per_fund.items() for key in securities]
-    with TemporaryDirectory(prefix="ark-overlap-") as tmp:
-        run_dir = Path(tmp)
-        database = run_dir / "overlap.duckdb"
-        with duckdb.connect(str(database)) as db:
-            db.execute("create schema raw")
-            db.execute("create table raw.funds (fund varchar not null)")
-            db.executemany("insert into raw.funds values (?)", [(fund,) for fund in FUNDS])
-            db.execute("create table raw.holdings (fund varchar not null, security varchar not null)")
-            if holdings:
-                db.executemany("insert into raw.holdings values (?, ?)", holdings)
-
-        subprocess.run(
-            [
-                "dbt", "--log-path", str(run_dir / "logs"), "--no-use-colors", "run",
-                "--project-dir", str(OVERLAP_PROJECT), "--profiles-dir", str(OVERLAP_PROJECT),
-                "--target-path", str(run_dir / "target"),
-                "--select", "ark_shared_holdings", "ark_overlap_matrix",
-            ],
-            check=True,
-            env={**os.environ, "ARK_DB": str(database), "DBT_SEND_ANONYMOUS_USAGE_STATS": "false"},
-        )
-
-        with duckdb.connect(str(database), read_only=True) as db:
-            shared_rows = db.execute(
-                "select security, funds, fund_count from main.ark_shared_holdings "
-                "order by fund_count desc, security"
-            ).fetchall()
-            pair_rows = db.execute(
-                "select left_fund, right_fund, shared_count from main.ark_overlap_matrix"
-            ).fetchall()
-
-    shared = [
-        {"security": security, "funds": funds, "fund_count": count}
-        for security, funds, count in shared_rows
-    ]
-    pair_counts = {(left, right): count for left, right, count in pair_rows}
-    matrix = {left: {right: pair_counts[left, right] for right in FUNDS} for left in FUNDS}
+def changes_view(previous: dict | None, current: dict, rows: list[tuple]) -> dict:
+    by_fund = {fund: {"additions": additions, "removals": removals, "weight_changes": changes}
+               for fund, additions, removals, changes in rows}
     return {
         "as_of": current["snapshots"][0]["as_of"],
-        "shared_holdings": shared,
-        "matrix": matrix,
+        "previous_as_of": previous["snapshots"][0]["as_of"] if previous else None,
+        "funds": {fund: by_fund[fund] for fund in FUNDS},
+    }
+
+
+def overlap_view(current: dict, shared_rows: list[tuple], pair_rows: list[tuple]) -> dict:
+    pair_counts = {(left, right): count for left, right, count in pair_rows}
+    return {
+        "as_of": current["snapshots"][0]["as_of"],
+        "shared_holdings": [
+            {"security": security, "funds": funds, "fund_count": count}
+            for security, funds, count in shared_rows
+        ],
+        "matrix": {left: {right: pair_counts[left, right] for right in FUNDS} for left in FUNDS},
     }
 
 
@@ -214,10 +157,8 @@ def build_readiness(history: list[dict]) -> dict:
     }
 
 
-def build(root: Path, output_dir: Path) -> None:
-    history = load_history(root)
-    if not history:
-        raise ValueError("no ARK holdings snapshots found")
+def build(root: Path, output_dir: Path, *, force: bool = False) -> None:
+    history, source_path = load_history(root)
     output_dir.mkdir(parents=True, exist_ok=True)
     current = history[-1]
     previous = history[-2] if len(history) > 1 else None
@@ -234,10 +175,11 @@ def build(root: Path, output_dir: Path) -> None:
             for item in current["snapshots"]
         },
     }
+    shared, pairs, changes = build_models(source_path, current, previous_rows(previous), output_dir, force=force)
     outputs = {
         "latest.json": latest,
-        "changes.json": build_changes(previous, current),
-        "overlap.json": build_overlap(current),
+        "changes.json": changes_view(previous, current, changes),
+        "overlap.json": overlap_view(current, shared, pairs),
         "readiness.json": build_readiness(history),
     }
     for name, payload in outputs.items():
@@ -253,8 +195,9 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--input-dir", type=Path, default=Path("data/ark-holdings"))
     parser.add_argument("--output-dir", type=Path, default=Path("data/ark-views"))
+    parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
-    build(args.input_dir, args.output_dir)
+    build(args.input_dir, args.output_dir, force=args.force)
 
 
 if __name__ == "__main__":
