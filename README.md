@@ -1,120 +1,77 @@
-# etf — Global ETF evidence
+# ETF
 
-[![ARK ETF holdings](https://github.com/KAFKA2306/etf/actions/workflows/ark-holdings-source.yml/badge.svg)](https://github.com/KAFKA2306/etf/actions/workflows/ark-holdings-source.yml)
-[![ETF daily prices](https://github.com/KAFKA2306/etf/actions/workflows/daily-prices.yml/badge.svg)](https://github.com/KAFKA2306/etf/actions/workflows/daily-prices.yml)
-[![JPX ETF data integrity](https://github.com/KAFKA2306/etf/actions/workflows/jpx-data.yml/badge.svg)](https://github.com/KAFKA2306/etf/actions/workflows/jpx-data.yml)
+世界中のETFを、上場情報・価格・分配・経費率・保有銘柄から比較し、根拠を自分で確認できるようにする。
 
-世界中のETFの上場情報・価格・分配・経費率・保有銘柄を収集し、再現可能な比較データを提供するrepositoryです。
+[比較画面](https://kafka2306.github.io/etf/) · [データ取得状況](https://github.com/KAFKA2306/etf/actions) · [全ETFへの拡張](https://github.com/KAFKA2306/etf/issues/24)
 
-## 対象範囲
+## 何が分かるか
 
-全世界の全ETFを対象とします。取引所・地域・運用会社・資産クラス・運用方式・レバレッジ・上場状態で除外しません。ETN等はETFと区別します。公式上場一覧を基準にファンドと上場単位を識別し、取得不能な銘柄も母集団に残します。収集済み範囲と欠損は出典付きで公開します。
+| 問い | 現在のデータと出典 |
+| --- | --- |
+| どのETFが新規上場したか | [JPX上場情報](api/v1/listings.json)・[公式原本](data/official/jpx-etf-new-listings-2026.json) |
+| 価格はどう動いたか | [日次価格](data/prices/current.json)・[取得対象](data/ticker-universe.json) |
+| ARKの各ETFは何を持つか | [最新保有銘柄](data/ark-views/latest.json)・[前回との差分](data/ark-views/changes.json) |
+| ファンド同士でどの銘柄が重なるか | [共有銘柄・重複行列](data/ark-views/overlap.json) |
+| データを検証して分析するには | [Parquet](data/ark-views/holdings-latest.parquet)・[来歴とSHA-256](data/ark-views/holdings-latest.manifest.json) |
 
-現行実装はARK 6銘柄のholdings、16銘柄の価格リスト、JPX新規上場情報に限られます。全ETFの収集は [Issue #24](https://github.com/KAFKA2306/etf/issues/24) で進めます。ARK Big Ideasのtheme mappingはholdings原本へ混ぜず、derived viewとして扱います。
+対象は全世界の全ETF。取引所・運用会社・資産クラス・運用方式・レバレッジ・上場状態で除外しない。ETN等は区別し、公式上場一覧からファンドと取引所上場単位を識別する。取得不能な銘柄も母集団に残し、出典・市場別の収集範囲と欠損を示す。現行データはJPX新規上場、価格取得対象リスト、ARK 6ファンドの部分集合である。
 
-## ARK公式holdings
+## データの出典と更新
 
-対象:
+- JPX：[公式ETF一覧](https://www.jpx.co.jp/english/equities/products/etfs/issues/index.html)・[利用条件](https://www.jpx.co.jp/english/terms-of-use/index.html)。
+- ARK：[公式ETF一覧](https://www.ark-funds.com/our-etfs)・[保有銘柄の取得方法](https://helpcenter.ark-funds.com/where-can-i-download-the-latest-etf-holdings)・[日付の定義](https://helpcenter.ark-funds.com/can-you-explain-the-date-listed-on-the-ark-etf-holdings-documents)。
+- [ARK取得](https://github.com/KAFKA2306/etf/actions/workflows/ark-holdings-source.yml)：火曜〜土曜10:30 UTC。[価格取得](https://github.com/KAFKA2306/etf/actions/workflows/daily-prices.yml)・[JPX検証](https://github.com/KAFKA2306/etf/actions/workflows/jpx-data.yml)・[Pages配布](https://github.com/KAFKA2306/etf/actions/workflows/pages.yml)。
 
-- ARKK
-- ARKQ
-- ARKW
-- ARKG
-- ARKF
-- ARKX
+ARKK・ARKQ・ARKW・ARKG・ARKF・ARKXの取引終了時点の公式CSVを、`data/ark-holdings/YYYY-MM-DD/<fingerprint>.json` に追記する。文書日付は次の取引日を示すため `as_of` と `retrieved_at` を分け、ファンド・出典URL・CSV SHA-256・保有明細を保持する。同一日付・同一内容は追加せず、訂正は別fingerprintで保存する。6ファンドの日付がそろわなければ更新を停止し、ファンド別日付を示す。ARKWの取得先は `ARK_NEXT_GENERATION_TECHNOLOGY_ETF_ARKW_HOLDINGS.csv`。旧INTERNET名称のCSV、取引通知、推定値は保有明細の原本にしない。
 
-一次情報:
+## 保有銘柄を再現する
 
-- https://www.ark-funds.com/our-etfs
-- https://helpcenter.ark-funds.com/where-can-i-download-the-latest-etf-holdings
-- https://helpcenter.ark-funds.com/can-you-explain-the-date-listed-on-the-ark-etf-holdings-documents
-
-ARK公式はholdingsを各取引日の終了時に更新し、holdings文書の日付は次の取引日を示すと説明しています。そのため `as_of` と `retrieved_at` を分離して保持します。
-
-## 正準データ
-
-日次snapshot:
-
-```text
-data/ark-holdings/YYYY-MM-DD/<source-fingerprint>.json
-```
-
-各snapshotは次を保持します。
-
-- fund ticker
-- as-of
-- retrieved_at
-- official CSV URL
-- official CSV SHA-256
-- holdings rows
-
-保存先はcontent-addressedです。同一as-ofで公式CSVの内容が同じ場合は重複snapshotを作らず、同一as-ofでも公式CSVが改訂された場合は別fingerprintとして追加します。既存snapshotは上書きしません。
-
-## Derived views
-
-- [`data/ark-views/latest.json`](data/ark-views/latest.json): 最新snapshotとsource metadata
-- [`data/ark-views/changes.json`](data/ark-views/changes.json): 前回比の追加・削除・weight変化
-- [`data/ark-views/overlap.json`](data/ark-views/overlap.json): 複数fundに共通するholding
-- [Parquet + dbt](docs/parquet-dbt.md): 同じraw snapshotの最新6ファンドをZSTD圧縮し、dbtのSQL/テストで再現・検証する（`data/ark-views/holdings-latest.parquet`）。取得できない属性を補完しない
-
-再生成:
-
-```bash
+```sh
 python -m pip install -r requirements-ark-views.txt
+python -m unittest -v test_ark_holdings.py tests.test_ark_parquet
 python build_ark_views.py
+python scripts/build_ark_parquet.py
 ```
 
-raw snapshotから決定的に再生成します。Overlapの集計は[ARK overlapの定義とdbtモデル](analytics/ark_overlap/index.md)を参照してください。このフォルダはObsidianでVaultとして開けます。
+[重複集計のdbtモデル](analytics/ark_overlap/models)は正規化済みファンド×銘柄IDを入力とし、共有銘柄は2ファンド以上に保有される銘柄につき1行、行列はファンドの組につき1行を出す。値は共通銘柄数で、共通なしは0、対角セルは当該ファンドの保有銘柄数。集計は一時DuckDBで実行する。
 
-## 自動取得
+[Parquetのdbtモデル](analytics/ark_parquet/models)は最新の6ファンドを1観測日×1ファンド×1保有銘柄の粒度で検証し、ZSTD圧縮した1ファイルにまとめる。manifestに観測日・原本SHA-256・変換コードSHA-256・出典・件数・バイナリSHA-256を保存する。原本または変換版が変わったときだけ再生成し、1MB超の生成ファイルはコミットしない。DuckDBの一時DB・ログ・targetは保存しない。
 
-[`ARK ETF holdings`](https://github.com/KAFKA2306/etf/actions/workflows/ark-holdings-source.yml) は米国取引日の終了後を狙って火曜〜土曜 10:30 UTCに実行します。
-
-処理:
-
-```text
-official ARK CSV
-  -> fund identity / as-of validation
-  -> append-only snapshot
-  -> changes / overlap rebuild
-  -> changed files only commit
+```python
+import hashlib, json, duckdb
+from pathlib import Path
+p = Path("data/ark-views/holdings-latest.parquet")
+m = json.loads(Path("data/ark-views/holdings-latest.manifest.json").read_text())
+assert hashlib.sha256(p.read_bytes()).hexdigest() == m["parquet_sha256"]
+print(duckdb.connect().execute(
+    "select fund, count(*), sum(weight_pct) from read_parquet(?) group by fund",
+    [str(p)]).fetchall())
 ```
 
-同じ公式CSVを再取得しただけならcommitしません。6 fundのas-ofが一致しない場合は保存せず失敗します。
+[公開Parquet](https://kafka2306.github.io/etf/data/holdings-latest.parquet)・[公開manifest](https://kafka2306.github.io/etf/data/holdings-latest.manifest.json)を取得して同じハッシュを検証できる。Pagesは配布前に原本・容量・ハッシュを検証し、配布後のHTTP応答も照合する。ARK更新のコミット時のみ既存Pagesを明示起動する（[GITHUB_TOKENの公式仕様](https://docs.github.com/en/actions/concepts/security/github_token)）。
 
-## 検証
+[dbt-duckdb](https://github.com/duckdb/dbt-duckdb#reading-and-writing-external-files)・[DuckDB Parquet仕様](https://duckdb.org/docs/stable/data/parquet/overview)・[GitHub容量制限](https://docs.github.com/en/repositories/creating-and-managing-repositories/repository-limits)。
 
-上記の依存パッケージをインストールしてから実行します。
+## JPXデータAPI
 
-```bash
-python -m unittest -v test_ark_holdings.py
+[manifest.json](api/v1/manifest.json)は件数・対象期間・出典・利用条件・配布物のバイト数とSHA-256を提供する。[listings.json](api/v1/listings.json)・[CSV](api/v1/listings.csv)は上場日、コード、名称、連動対象指標、管理会社、売買単位、信託報酬、iNAV、アクティブETF区分を提供し、[facets.json](api/v1/facets.json)は管理会社・上場月・アクティブETF・iNAVの集計を提供する。公式一覧が「-」とするアクティブETFの `index_name` はnullとする。
+
+最初にmanifestを取得し、`distributions.*.sha256` の差分で再取得対象を選ぶ。取得したファイルのSHA-256を照合する。配布基点は https://raw.githubusercontent.com/KAFKA2306/etf/main/api/v1/ 。v1の既存フィールドは削除せず、破壊的変更はv2に分離する。
+
+```sh
+python scripts/build_jpx_api.py
+python scripts/jpx_listing_brief.py BEFORE.json AFTER.json --watchlist config/jpx-watchlist.json --out build/jpx-brief
+```
+
+上場差分はコードと正準項目で比較し、出典・取得時刻・原本SHA-256付きのbrief.jsonとbrief.mdを生成する。[watchlist](config/jpx-watchlist.json)は完全一致 `values` または大文字小文字を区別しない `contains` を使い、空のrulesは全件を選ぶ。必須項目が欠ければ失敗する。状態はADDED、CHANGED、UNCHANGED、REMOVED_FROM_CURRENT_SNAPSHOT。最後は後のスナップショットにないことを示し、上場廃止とは同義でない。UIにCTAを設ける場合は `jpx_brief_open` / `jpx_brief_source_open` に `schema_version: 1`、`watchlist_id`、`synthetic: false` を付け、テストは `synthetic: true` とする。
+
+## 開発
+
+```sh
+python -m unittest discover -s tests -v
 python collect_ark_holdings.py --output-dir /tmp/ark-holdings
 ```
 
-unit testsはparser、現行ARKX file名、append-only保存、changes/overlap再生成を検証します。Pull Requestではさらに6 fundの公式CSVを実取得してsource driftを検出します。
+後者は公式CSVを実取得する。保有明細の監査は6ファンドの整合、来歴、weightとidentityを検証する（[Issue #9](https://github.com/KAFKA2306/etf/issues/9)）。日数の経過ではなく観測データと検証結果で判断する。
 
-## 取得日付の不一致と完了判定
-
-ARKWの公式CSVは、名称変更後の `ARK_NEXT_GENERATION_TECHNOLOGY_ETF_ARKW_HOLDINGS.csv` を正準取得先にします。旧 `ARK_NEXT_GENERATION_INTERNET_ETF_ARKW_HOLDINGS.csv` は更新停止を確認したため利用しません。
-
-6 fundの公式CSVが異なる日付を返した場合は、異なる時点のholdingsを混ぜずに保存を拒否します。失敗ログにはfund別のas-of日付を表示します。公式CSVの更新遅延やsource変更を確認し、第三者archiveや推測値で穴埋めしません。正常な取得と再実行が確認できるまで新しいsnapshotと公開viewは更新されません。
-
-Issue #9のrepository側の完了判定は、保存済みの日次セットに6 fundがそろい、provenanceとweight/identity監査が通ることです。60取引日の自然な経過は完了条件ではなく、観測日数は参考情報です。取得・保存・公開の実運用成功は、このrepository側の判定とは別に確認します。
-
-## 既存ETF比較データ
-
-ARK holdingsとは別系統として、既存のETF価格snapshotとJPX公式listing snapshotも現在のrepositoryに残っています。
-
-- [`data/prices/current.json`](data/prices/current.json)
-- [`api/v1/manifest.json`](api/v1/manifest.json)
-- [`api/v1/listings.json`](api/v1/listings.json)
-
-ARK holdingsのfact生成では価格・JPX上場情報を参照しません。
-
-## 注意
-
-本repositoryは観測データと再現可能なderived viewを提供します。ARKの投資テーマ・将来予測・推奨をholdings factとして保存しません。
-
-## Operational ontology
-
-[Project ontology](ontology/project.yaml) defines domain objects, evidence-bearing relations, guarded actions and outcome metrics under the [shared Causal–Evidence Core](https://github.com/KAFKA2306/know/blob/main/ontology/causal-evidence-core.yaml). This contract does not add real-world execution capability or replace this repository's canonical source.
+[運用規約](AGENTS.md) · [ドメイン定義](ontology/project.yaml) · [共通因果・証拠モデル](https://github.com/KAFKA2306/know/blob/main/ontology/causal-evidence-core.yaml)

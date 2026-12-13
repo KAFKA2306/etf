@@ -1,60 +1,20 @@
-# Repository Agent Contract
+# ETF 運用規約
 
-## Mission
+[Kafstyler共通規約](https://github.com/KAFKA2306/kafstyler/blob/main/AGENTS.md)と[8 Skills](https://github.com/KAFKA2306/kafstyler/blob/main/MISSION.md#8-skillsの役割)に従う。利用者が全世界のETFを根拠付きで比較し、自分で判断できることを使命とする。利用方法・出典・現行の収集範囲は[README](README.md)、機械が読む定義は[ontology](ontology/project.yaml)・dbt・データ契約、仕事は[Issue](https://github.com/KAFKA2306/etf/issues)、変更履歴はGitを正本とする。
 
-Own ETF evidence and user-facing comparison for every ETF worldwide, regardless of exchange, issuer, asset class, strategy, leverage, or listing status. Distinguish ETFs from other exchange-traded products. Derive the universe from authoritative exchange or regulator listings, retain unavailable instruments with explicit missing-data status, separate fund identity from exchange listing identity, and report coverage by source and market. Existing ARK, JPX and legacy price datasets are partial coverage, not the universe. Current high-value authorities include JPX official ETF listing snapshots, auditable daily price snapshots, and ARK official end-of-day holdings. Preserve raw observations separately from derived comparisons, theme mappings, rankings, and research conclusions.
+## データ契約
 
-## Canonical authority
+- ファンドと取引所上場単位を区別する。ETF以外のETPは分離し、取得不能な銘柄も母集団に残す。市場・出典別の収集範囲を示す。
+- 公式原本と派生データを分離し、時点・取得時刻・出典URL・識別子・単位・ハッシュを保持する。訂正は追記し、原本を上書きしない。欠損は欠損として扱い、異なる観測日や推定値を事実として混ぜない。
+- 価格、上場、保有銘柄、テーマ分類、ランキング、予測を区別する。他リポジトリの正本は参照し、複製しない。表の変換はdbtのSQLを正本とする方向で移行し、取得・配布・表示で再実装しない。現行の未移行処理は[Issue #24](https://github.com/KAFKA2306/etf/issues/24)など既存の仕事で扱う。
+- 取得時の個人絶対パス・pickle正本・import時の取得・監査不能な部分価格を再導入しない。取引・注文・送金・証券口座操作を実行しない。非公開口座情報や利用権のない第三者データを公開しない。
 
-- Use the repository's existing versioned snapshots, manifests, hashes, APIs, and workflows as the local source of truth.
-- For new external facts prefer official sources where available. Do not treat trade notifications, secondary sites, or inferred values as end-of-day holdings facts.
-- Keep `as_of`, `retrieved_at`, source URL, identity, units, and source hash when the owning dataset supports them.
-- Do not copy another finance repository's canonical facts into a second authority; consume or link its versioned artifact instead.
-- One responsibility gets one current implementation path. Remove retired aliases, duplicate artifacts, stale wrappers, and completed scaffolding when direct evidence shows they are no longer required.
+## 変更と検証
 
-## Autonomous execution
+1. 最新main・既存Issue/PR・公開先・原本から目的と変更範囲を確定し、既存の担当・実行経路を再利用する。
+2. 廃止・統合・現状維持を追加より先に比較する。必要な機能・出典・データ・公開契約を維持し、分岐・LOC・ファイル数・資源消費と人間の理解負担を減らす。手書きの説明文書はREADME.mdとAGENTS.mdの最大2ファイルに維持する。生成物・UI・機械用設定は役割に従う。
+3. 関連する最小の検証を実行する。実装変更はPRの正確なheadでテスト・監査し、派生物が変わるときは再現性を確認する。失敗を空データや成功へ置き換えない。取得成功かつ差分なしは更新しない。
+4. 競合する書き手を増やさず、他者の変更を破棄せずにmainへ反映する。未完了の広域改善Issueは残し、完了済みの仕事だけ閉じる。
+5. マージと公開を分けて判定する。マージは変更範囲の契約・検証・正本の保持・レビューに基づき、公開はmainと対象の公開URL・配布物・来歴・必要な復旧経路を読み返して確認する。将来の取引日や本番観測を通常のマージ条件にしない。未確認のCI・公開・外部取得を成功と報告しない。
 
-1. Read current `main`, README, open Issues/PRs, workflows, canonical snapshots/manifests, and public Pages/API before choosing work.
-2. Resume the existing canonical workline for the same outcome before creating another dataset, workflow, or Issue.
-3. Choose one executable outcome: verified ETF records, reproducible comparison/diff, a working public ETF task, a real blocker removal, or measurable simplification.
-4. Prefer existing capability, deletion, consolidation, or replacement before adding code/dependencies/workflows.
-5. Run the smallest relevant deterministic checks and use PR/exact-head CI when changing implementation.
-6. Stop when the bounded outcome is verified. Do not extend a completed result into optional tooling or dashboard work.
-7. Broad simplification Issues are iterative checkpoints, not one-shot cleanup tickets. Record each verified pass and keep the Issue open while material duplicate/stale surface remains or later re-audit is still useful.
-
-Branch deletion is not a completion condition for repository work. Do not create cleanup-only work solely to remove branches, and do not report an otherwise verified implementation as blocked because branch deletion is unavailable to the current tool.
-
-## Merge and release are separate
-
-### PR merge conditions
-
-A PR may merge when the repository-local change is reviewable and correct on the exact head revision: the bounded contract is satisfied, canonical data/provenance rules are preserved, relevant deterministic tests/audits pass, generated artifacts are reproducible when affected, and no unresolved review or correctness blocker remains.
-
-Production deployment, a future trading-day observation, live external collection, public traffic, or other post-merge operating evidence is **not** a merge condition unless the PR specifically changes the release mechanism and that mechanism must be validated before merge.
-
-### Product release conditions
-
-Release is a separate post-merge decision. Call the product/data release complete only after the merged `main` revision is read back and every release surface in scope is actually verified, such as the published snapshot/API/Pages URL, deployment identity, fresh upstream collection, release artifact, and rollback path where applicable.
-
-A merged PR does not prove a release. A release blocker does not retroactively make a correctly merged repository change a failure. Report merge evidence and release evidence separately.
-
-## Boundaries
-
-- Missing/null values stay missing; do not infer index names, holdings, prices, dates, or classifications.
-- Theme exposure is derived data, not an ARK holdings fact.
-- Do not execute trades, orders, transfers, or brokerage/account actions.
-- A waiting requirement such as trading-day accumulation is not work until new source data exist.
-- Never label an unobserved CI, deployment, or external-data layer as passed.
-- Do not reintroduce personal absolute paths, pickle-based canonical datasets, import-time acquisition, or non-auditable partial price snapshots.
-
-## Completion report
-
-Report material Before -> After outcome, authoritative evidence/artifact, Issue/PR/commit and exact-head checks, then report `merged` and `released` separately with direct evidence for each. Include public read-back only when release is in scope, complexity/manual work removed, and the remaining verified blocker or next re-audit target.
-
-## Outcome-first task interpretation (Altitude / Depth / Range / Speed)
-
-- **Altitude:** Interpret a task as a verifiable user outcome, not only the named intermediate step. Infer the smallest justified acceptance criteria from the request and current repository state; do not silently expand scope or override explicit instructions.
-- **Depth:** Use primary/current evidence and real domain tools and methods. Verify the actual postcondition independently of agent self-report, preferably on the exact changed revision or target runtime.
-- **Range:** Combine code, data, tests, runtime/UI, and domain expertise when that materially improves the outcome, while respecting canonical owners and avoiding duplicate systems.
-- **Speed:** Complete authorized read-only and reversible work through implementation, focused checks, and read-back without unnecessary approval loops. Bound retries and stop at the proven outcome.
-- These principles never bypass repository-specific security, privacy, permission, publication, spending, destructive-action, or release boundaries. State verified results and any remaining `UNVERIFIED` layers.
+報告は利用者が得た成果、変更前後、根拠・Issue/PR/commit、検証結果、マージと公開の状態、残る障害に絞る。
