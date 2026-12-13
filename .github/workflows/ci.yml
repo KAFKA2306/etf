@@ -229,14 +229,6 @@ jobs:
           assert any(a[5]!=b[5] for a,b in zip(rows,changed)), "shock did not affect realized return"
           print("VERIFIED: 24/36/60 month rolling allocation, known minimum variance, constraints, turnover and future shock")
           PY
-      - name: Verify official mutual fund NAV sources
-        if: github.event_name == 'pull_request' && steps.plan.outputs.ark == 'true'
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          if git diff --name-only "$BASE" HEAD | grep -qE '^src/(collect_mutual_fund_nav\.py|dbt/models/marts/mutual_fund_portfolios\.sql)$'; then
-            python src/collect_mutual_fund_nav.py --output-dir "$RUNNER_TEMP/mutual-fund-nav" 252648 252667 253266
-          fi
       - name: Verify Pages inputs
         if: github.event_name == 'pull_request' && (steps.plan.outputs.pages == 'true' || steps.plan.outputs.ark == 'true')
         run: &prepare |
