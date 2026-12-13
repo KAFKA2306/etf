@@ -1,8 +1,10 @@
-# ETFデータ
+# ETF・投資信託のポートフォリオ研究
 
-世界のETFについて、何に投資しているか、価格がどう動いたか、どの商品が新たに上場したかを、出典と観測時点に戻って確かめられるデータ基盤です。
+ETFと国内公募の非上場インデックス投資信託について、保有銘柄・価格・配分を出典と観測時点に戻って比較し、資産配分のリスクとリターンを検証するデータ基盤です。
 
 **[ETFの保有銘柄・変化を見る](https://kafka2306.github.io/etf/)**
+
+ポートフォリオ最適化は Daniel P. Palomar 著 [Portfolio Optimization: Theory and Application](https://portfoliooptimizationbook.com/book/index.html)（2025年）を主教材とし、平均分散法、均等配分との比較、期間外検証、推定誤差の検証を[実装契約](AGENTS.md#ポートフォリオ最適化の原典と実装契約)に従って進めます。投信の公式再投資基準価額による最適化は [#64](https://github.com/KAFKA2306/etf/issues/64)・[#65](https://github.com/KAFKA2306/etf/pull/65) で開発中であり、実データで検証した配分はまだ公開していません。
 
 ## ポートフォリオ最適化
 
