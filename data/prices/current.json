@@ -5,7 +5,7 @@
     "interval": "1d",
     "start": "2024-01-01"
   },
-  "retrieved_at": "2026-12-13T09:47:45.408891+00:00",
+  "retrieved_at": "2026-12-13T10:03:14.741174+00:00",
   "schema_version": "etf.daily-prices.v1",
   "series": [
     {
@@ -47577,7 +47577,7 @@
       "symbol": "XNTK"
     }
   ],
-  "snapshot_sha256": "64954dbfa14b3637b99c6902bffb9705128ab5822b35fe1e43f884c2b2b10b70",
-  "source_commit": "6e8c234115481967139d942ff0feb30f1be72e3c",
+  "snapshot_sha256": "baeaf03a13ecfd5b04a820f70ab95b3e810691f5931fe599ffd4d9c5b664e749",
+  "source_commit": "f4e0a4fc564ae599a307ea1f75f031bdbfccb553",
   "timezone": "UTC"
 }

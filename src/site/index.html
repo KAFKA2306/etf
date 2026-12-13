@@ -66,15 +66,15 @@
       <h1>ETFデータ</h1>
       <p class="lead">世界のETFを比較するためのデータを集めています。現在の収集範囲は部分的で、全ETFの網羅率は未確認です。</p>
       <nav aria-label="収集済みデータ">
-        <a href="#summary-title">ARK保有銘柄（6銘柄）</a>
-        <a href="https://github.com/KAFKA2306/etf/blob/main/api/v1/manifest.json">JPX新規上場情報・収集範囲</a>
+        <a href="#summary-title">ARK保有銘柄（6ファンド）</a>
+        <a href="https://github.com/KAFKA2306/etf/blob/main/api/v1/manifest.json">JPX新規上場銘柄・収集範囲</a>
         <a href="#prices">ETF価格比較</a>
         <a href="https://github.com/KAFKA2306/etf/issues/24">全ETF収集の進捗</a>
       </nav>
       <div class="meta">
-        <span class="chip" id="as-of">as-of: loading</span>
-        <span class="chip" id="change-period">previous: loading</span>
-        <span class="chip" id="snapshot-count">snapshots: loading</span>
+        <span class="chip" id="as-of">基準日：読み込み中</span>
+        <span class="chip" id="change-period">比較日：読み込み中</span>
+        <span class="chip" id="snapshot-count">保存記録数：読み込み中</span>
       </div>
     </header>
 
@@ -93,29 +93,29 @@
 
     <section class="summary" aria-labelledby="summary-title">
       <h2 id="summary-title">ARKの保有銘柄は前回からどう変わったか</h2>
-      <p>構成比の変化は売買そのものを示しません。</p>
+      <p>構成比は保有資産全体に占める割合です。価格変動だけでも変わるため、構成比の増減から売買の有無は判断できません。</p>
       <p id="summary-copy">最新の差分を読み込み中です。</p>
       <div class="summary-stats" aria-live="polite">
         <div class="summary-stat"><strong id="total-additions">—</strong><span>追加</span></div>
-        <div class="summary-stat"><strong id="total-removals">—</strong><span>削除</span></div>
-        <div class="summary-stat"><strong id="total-weight-changes">—</strong><span>構成比変更</span></div>
+        <div class="summary-stat"><strong id="total-removals">—</strong><span>保有一覧から除外</span></div>
+        <div class="summary-stat"><strong id="total-weight-changes">—</strong><span>構成比が変化</span></div>
       </div>
       <a class="summary-action" id="most-changed-action" href="#funds">ETF別の差分を見る</a>
     </section>
 
     <section id="funds" class="grid" aria-live="polite"></section>
 
-    <nav aria-label="Project links">
-      <a href="https://github.com/KAFKA2306/etf">Repository</a>
-      <a href="https://github.com/KAFKA2306/etf/blob/main/data/ark-views/latest.json">Latest view</a>
-      <a href="https://github.com/KAFKA2306/etf/blob/main/data/ark-views/changes.json">Changes</a>
-      <a href="https://github.com/KAFKA2306/etf/blob/main/data/ark-views/overlap.json">Overlap</a>
+    <nav aria-label="データと出典">
+      <a href="https://github.com/KAFKA2306/etf">リポジトリ</a>
+      <a href="https://github.com/KAFKA2306/etf/blob/main/data/ark-views/latest.json">最新の保有銘柄集計</a>
+      <a href="https://github.com/KAFKA2306/etf/blob/main/data/ark-views/changes.json">前回との差分データ</a>
+      <a href="https://github.com/KAFKA2306/etf/blob/main/data/ark-views/overlap.json">ファンド間の共通保有銘柄</a>
       <a href="./data/holdings-latest.parquet" download>最新ARK保有銘柄（Parquet）</a>
       <a href="./data/holdings-latest.manifest.json">Parquetの出典とSHA-256</a>
       <a href="https://github.com/KAFKA2306/etf/blob/main/docs/data-api.md">JPXデータAPI</a>
     </nav>
 
-    <footer>Source metadata and audit values are bundled from the repository's committed <code>data/ark-views/latest.json</code> and <code>data/ark-views/changes.json</code> at deployment time.</footer>
+    <footer>出典とデータ品質は公開時点の <code>data/ark-views/latest.json</code> と <code>data/ark-views/changes.json</code> に基づきます。新規上場銘柄の原資料と用語は <a href="https://www.jpx.co.jp/equities/products/etfs/issues/index.html">JPX公式銘柄一覧</a> を確認してください。</footer>
   </main>
 
   <script>
@@ -224,23 +224,23 @@
       const weightChanges = change?.weight_changes?.length ?? "—";
       const sourceAction = fund.source_csv_url
         ? `<a class="card-action" href="${fund.source_csv_url}" target="_blank" rel="noopener noreferrer">ARK公式CSVを確認 →</a>`
-        : '<span class="card-action">公式CSV: unavailable</span>';
+        : '<span class="card-action">公式CSVの出典なし</span>';
       return `
         <article class="card" id="fund-${ticker}">
           <div class="ticker">
             <h2>${ticker}</h2>
-            <span>監査値</span>
+            <span>データ品質</span>
           </div>
           <div class="change-summary">
             <strong>前回からの変更</strong>
-            <span>追加 ${additions} / 削除 ${removals} / 構成比変更 ${weightChanges}</span>
+            <span>追加 ${additions} / 保有一覧から除外 ${removals} / 構成比が変化 ${weightChanges}</span>
           </div>
           <dl>
-            <dt>holdings</dt><dd>${fund.row_count ?? '—'}</dd>
-            <dt>weight total</dt><dd>${audit.weight_total == null ? '—' : `${audit.weight_total}%`}</dd>
-            <dt>duplicate IDs</dt><dd>${audit.duplicate_identity_count ?? '—'}</dd>
-            <dt>missing IDs</dt><dd>${audit.missing_identity_count ?? '—'}</dd>
-            <dt>missing weights</dt><dd>${audit.missing_weight_count ?? '—'}</dd>
+            <dt>保有銘柄数</dt><dd>${fund.row_count ?? '—'}</dd>
+            <dt>構成比の合計</dt><dd>${audit.weight_total == null ? '—' : `${audit.weight_total}%`}</dd>
+            <dt>銘柄識別子の重複数</dt><dd>${audit.duplicate_identity_count ?? '—'}</dd>
+            <dt>銘柄識別子の欠損数</dt><dd>${audit.missing_identity_count ?? '—'}</dd>
+            <dt>構成比の欠損数</dt><dd>${audit.missing_weight_count ?? '—'}</dd>
           </dl>
           ${sourceAction}
         </article>`;
@@ -264,9 +264,9 @@
             entries.some(([ticker]) => !['additions', 'removals', 'weight_changes'].every(key => Array.isArray(changes.funds?.[ticker]?.[key]))))) {
           throw new Error('incomplete comparison');
         }
-        document.getElementById('as-of').textContent = `as-of: ${data.as_of ?? 'unknown'}`;
-        document.getElementById('change-period').textContent = `previous: ${changes.previous_as_of ?? 'unknown'}`;
-        document.getElementById('snapshot-count').textContent = `snapshots: ${data.snapshot_count ?? 'unknown'}`;
+        document.getElementById('as-of').textContent = `基準日：${data.as_of ?? '不明'}`;
+        document.getElementById('change-period').textContent = `比較日：${changes.previous_as_of ?? '不明'}`;
+        document.getElementById('snapshot-count').textContent = `保存記録数：${data.snapshot_count ?? '不明'}`;
 
         const changeEntries = comparable ? Object.entries(changes.funds) : [];
         const totals = { additions: 0, removals: 0, weightChanges: 0 };
@@ -284,7 +284,7 @@
         document.getElementById('total-weight-changes').textContent = comparable ? totals.weightChanges : '—';
         document.getElementById('summary-copy').textContent = mostChanged
           ? `最も変更件数が多いのは ${mostChanged.ticker}（${mostChanged.count}件）です。`
-          : '比較できる前回snapshotがありません。';
+          : '比較できる前回の保有記録がありません。';
         if (mostChanged) {
           const action = document.getElementById('most-changed-action');
           action.href = `#fund-${mostChanged.ticker}`;
@@ -297,9 +297,9 @@
       })
       .catch(error => {
         funds.textContent = `データを表示できません（${error.message}）。下のリポジトリリンクから確認してください。`;
-        document.getElementById('as-of').textContent = 'as-of: unavailable';
-        document.getElementById('change-period').textContent = 'previous: unavailable';
-        document.getElementById('snapshot-count').textContent = 'snapshots: unavailable';
+        document.getElementById('as-of').textContent = '基準日：取得失敗';
+        document.getElementById('change-period').textContent = '比較日：取得失敗';
+        document.getElementById('snapshot-count').textContent = '保存記録数：取得失敗';
         document.getElementById('summary-copy').textContent = '前回差分を取得できませんでした。';
         document.getElementById('total-additions').textContent = '—';
         document.getElementById('total-removals').textContent = '—';
