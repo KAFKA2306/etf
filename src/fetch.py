@@ -124,13 +124,13 @@ def build_snapshot(
     if end < start:
         raise FetchError("end date must be on or after start date")
     series: list[dict[str, Any]] = []
-    failures: list[dict[str, str]] = []
     for ticker in tickers:
         try:
             records = provider.daily_prices(ticker.symbol, start, end)
         except Exception as exc:
-            failures.append({"symbol": ticker.symbol, "reason": f"{type(exc).__name__}: {exc}"})
-            continue
+            raise FetchError(
+                f"partial fetch rejected; current snapshot was not replaced: {ticker.symbol}: {type(exc).__name__}: {exc}"
+            ) from exc
         series.append(
             {
                 "symbol": ticker.symbol,
@@ -145,9 +145,6 @@ def build_snapshot(
                 "records": records,
             }
         )
-    if failures:
-        detail = "; ".join(f"{row['symbol']}: {row['reason']}" for row in failures)
-        raise FetchError("partial fetch rejected; current snapshot was not replaced: " + detail)
     payload: dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,
         "provider": provider.name,

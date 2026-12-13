@@ -59,10 +59,10 @@ jobs:
               paths=$(git diff --name-only "$BASE" HEAD)
             fi
             if grep -qE '^\.github/workflows/' <<<"$paths"; then workflow=true; fi
-            if $workflow || grep -qE '^(analytics/|scripts/(collect_ark_holdings|build_ark_views|build_ark_parquet)\.py$|scripts/pyproject\.toml$|docs/index\.html$)' <<<"$paths"; then ark=true; fi
+            if $workflow || grep -qE '^(src/dbt/|src/(collect_ark_holdings|build_ark_views|build_ark_parquet)\.py$|src/pyproject\.toml$|src/site/index\.html$)' <<<"$paths"; then ark=true; fi
             if $workflow; then prices=true; fi
-            if $workflow || grep -qE '^(docs/|data/ark-views/)' <<<"$paths"; then pages=true; fi
-            if $workflow || grep -qE '^(scripts/(fetch\.py|pyproject\.toml)$|data/ticker-universe\.json$|[^/]+\.pkl$)' <<<"$paths"; then price_check=true; fi
+            if $workflow || grep -qE '^(docs/|src/site/|data/ark-views/)' <<<"$paths"; then pages=true; fi
+            if $workflow || grep -qE '^(src/(fetch\.py|pyproject\.toml)$|data/ticker-universe\.json$|[^/]+\.pkl$)' <<<"$paths"; then price_check=true; fi
           fi
           printf '%s\n' "ark=$ark" "prices=$prices" "pages=$pages" "workflow=$workflow" "price_check=$price_check" >> "$GITHUB_OUTPUT"
       - &python
@@ -71,16 +71,16 @@ jobs:
           python-version: '3.12'
       - name: Compile and reproduce JPX API
         run: |
-          python -m compileall scripts
-          python scripts/build_jpx_api.py
+          python -m compileall src
+          python src/build_jpx_api.py
           git diff --exit-code -- api/v1
       - name: Reject legacy unsafe acquisition paths
         if: steps.plan.outputs.price_check == 'true'
         shell: bash
         run: |
           set -euo pipefail
-          ! grep -nE 'C:\\Users\\|pickle\.load|pickle\.dump|date\.today\(' scripts/fetch.py
-          grep -q 'if __name__ == "__main__"' scripts/fetch.py
+          ! grep -nE 'C:\\Users\\|pickle\.load|pickle\.dump|date\.today\(' src/fetch.py
+          grep -q 'if __name__ == "__main__"' src/fetch.py
           if find . -maxdepth 1 -type f -name '*.pkl' -print -quit | grep -q .; then
             echo 'Root-level pickle artifacts are forbidden; use the auditable JSON snapshot path instead.' >&2
             find . -maxdepth 1 -type f -name '*.pkl' -print >&2
@@ -117,26 +117,34 @@ jobs:
       - name: Verify ARK sources and derived views
         if: github.event_name == 'pull_request' && steps.plan.outputs.ark == 'true'
         run: |
-          uv pip install --system --group scripts/pyproject.toml:ark
-          python scripts/collect_ark_holdings.py --output-dir /tmp/ark-holdings
-          python scripts/build_ark_views.py --output-dir /tmp/ark-views
-          python scripts/build_ark_parquet.py --output-dir /tmp/ark-parquet
+          uv pip install --system --group src/pyproject.toml:ark
+          python src/collect_ark_holdings.py --output-dir /tmp/ark-holdings
+          python src/build_ark_views.py --output-dir /tmp/ark-views
+          python src/build_ark_parquet.py --output-dir /tmp/ark-parquet
       - name: Verify Pages inputs
         if: github.event_name == 'pull_request' && (steps.plan.outputs.pages == 'true' || steps.plan.outputs.ark == 'true')
         run: &prepare |
-          mkdir -p docs/data
-          cp data/ark-views/latest.json docs/data/latest.json
-          cp data/ark-views/changes.json docs/data/changes.json
+          if [ -n "$(find docs -type f \( -iname '*.html' -o -iname '*.htm' \) -print -quit)" ]; then
+            echo 'docs/ must not contain HTML' >&2
+            exit 1
+          fi
+          site="$RUNNER_TEMP/etf-pages"
+          mkdir -p "$site/data"
+          cp -R docs/. "$site/"
+          cp -R src/site/. "$site/"
+          cp data/ark-views/latest.json "$site/data/latest.json"
+          cp data/ark-views/changes.json "$site/data/changes.json"
           # Both artifacts are required. Never report a successful Pages release
           # while omitting the Parquet output or its provenance manifest.
-          cp data/ark-views/holdings-latest.parquet docs/data/holdings-latest.parquet
-          cp data/ark-views/holdings-latest.manifest.json docs/data/holdings-latest.manifest.json
+          cp data/ark-views/holdings-latest.parquet "$site/data/holdings-latest.parquet"
+          cp data/ark-views/holdings-latest.manifest.json "$site/data/holdings-latest.manifest.json"
           python - <<'PY'
           import hashlib
           import json
+          import os
           from pathlib import Path
 
-          data = Path("docs/data")
+          data = Path(os.environ["RUNNER_TEMP"]) / "etf-pages" / "data"
           manifest = json.loads((data / "holdings-latest.manifest.json").read_text())
           output = data / manifest["parquet"]
           if not output.is_file():
@@ -186,10 +194,10 @@ jobs:
           enable-cache: false
       - name: Collect and build ARK holdings
         run: |
-          uv pip install --system --group scripts/pyproject.toml:ark
-          python scripts/collect_ark_holdings.py
-          python scripts/build_ark_views.py
-          python scripts/build_ark_parquet.py
+          uv pip install --system --group src/pyproject.toml:ark
+          python src/collect_ark_holdings.py
+          python src/build_ark_views.py
+          python src/build_ark_parquet.py
       - name: Persist changed holdings
         id: persist
         run: |
@@ -214,9 +222,9 @@ jobs:
         with: *uv_settings
       - name: Collect and persist daily prices
         run: |
-          uv pip install --system --group scripts/pyproject.toml:prices
+          uv pip install --system --group src/pyproject.toml:prices
           today=$(TZ=Asia/Tokyo date +%F)
-          python scripts/fetch.py --end "$today"
+          python src/fetch.py --end "$today"
           git add data/prices/current.json
           if git diff --cached --quiet; then exit 0; fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "data: update ETF daily prices $today"
@@ -248,7 +256,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
         with:
-          path: docs
+          path: ${{ runner.temp }}/etf-pages
 
       - name: Wait for Pages artifact indexing
         env:

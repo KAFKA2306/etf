@@ -1,10 +1,10 @@
 {{ config(materialized='table') }}
 
 with holdings as (
-    select fund, security from {{ ref('ark_fund_securities') }}
+    select fund, security from {{ ref('stg_ark__fund_securities') }}
 ),
 funds as (
-    select fund from {{ source('ark_latest', 'funds') }}
+    select fund from {{ source('ark_snapshot', 'funds') }}
 ),
 counts as (
     select a.fund as left_fund, b.fund as right_fund, count(*) as shared_count
