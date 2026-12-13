@@ -9,7 +9,7 @@ on:
       - 'analytics/**'
       - 'scripts/pyproject.toml'
       - 'scripts/build_ark_parquet.py'
-      - 'docs/index.html'
+      - 'site/index.html'
       - '.github/workflows/ark-holdings-source.yml'
   pull_request:
     paths:
@@ -18,7 +18,7 @@ on:
       - 'analytics/**'
       - 'scripts/pyproject.toml'
       - 'scripts/build_ark_parquet.py'
-      - 'docs/index.html'
+      - 'site/index.html'
       - '.github/workflows/ark-holdings-source.yml'
   schedule:
     - cron: '30 10 * * 2-6'
