@@ -30,7 +30,7 @@ uv pip install --group src/pyproject.toml:ark
 python src/build_ark_parquet.py
 ```
 
-新しい依存パッケージや日次ジョブは作らない。既存の「ARK ETF holdings」ワークフローが取得・検証・Parquet化・変更分のみコミットを一度に実行する。
+自動更新の正本は [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) のARK取得・生成ジョブとPages公開ジョブ。取得・検証・Parquet化・変更分のみのコミットを既存経路で実行する。単一dbtプロジェクトへの集約と、dbt実行回数の一本化は別であり、後者は現行の生成スクリプトと実行結果で確認する。
 
 ## データを検証して読む
 
