@@ -56,11 +56,15 @@ data/ark-holdings/YYYY-MM-DD/<source-fingerprint>.json
 再生成:
 
 ```bash
-python -m pip install -r scripts/requirements-ark-views.txt
+uv pip install --group scripts/pyproject.toml:ark
 python scripts/build_ark_views.py
 ```
 
 raw snapshotから決定的に再生成します。Overlapの集計は[ARK overlapの定義とdbtモデル](docs/parquet-dbt.md#保有銘柄の重なり)を参照してください。文書は `docs/` に集約しています。
+
+## 設定
+
+独自の実行設定とPython依存関係は [`scripts/pyproject.toml`](scripts/pyproject.toml) のみを編集します。ARK公式CSVの対象・JPX監視条件・価格取得開始日を管理します。dbtとGitHub Actionsの必須設定、出典付きデータは別に保持します。
 
 ## 自動取得
 

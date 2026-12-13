@@ -40,7 +40,7 @@ Parquetの1行は「1観測日 × 1ファンド × 1保有銘柄」。最新の6
 ## 実行
 
 ```sh
-python -m pip install -r scripts/requirements-ark-views.txt
+uv pip install --group scripts/pyproject.toml:ark
 python scripts/build_ark_views.py
 python scripts/build_ark_parquet.py
 ```

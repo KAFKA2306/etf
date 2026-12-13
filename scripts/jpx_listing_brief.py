@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import argparse, hashlib, json
+import argparse, hashlib, json, tomllib
 from pathlib import Path
 
 FIELDS=("listing_date","code","fund_name","index_name","management_company","trading_unit","trust_fee_percent","indicative_nav","active_etf")
@@ -56,7 +56,9 @@ def markdown(brief):
     lines += ["","Note: REMOVED_FROM_CURRENT_SNAPSHOT means only that the code is absent from the later saved snapshot. It does not assert delisting.","",f'Source: {p["after"]["source_url"]}']
     return "\n".join(lines)+"\n"
 def main():
-    ap=argparse.ArgumentParser(); ap.add_argument("before"); ap.add_argument("after"); ap.add_argument("--watchlist",required=True); ap.add_argument("--out",required=True); a=ap.parse_args()
-    brief=build_brief(load_json(a.before),load_json(a.after),load_json(a.watchlist)); out=Path(a.out); out.mkdir(parents=True,exist_ok=True)
+    ap=argparse.ArgumentParser(); ap.add_argument("before"); ap.add_argument("after"); ap.add_argument("--watchlist"); ap.add_argument("--out",required=True); a=ap.parse_args()
+    with Path(__file__).with_name("pyproject.toml").open("rb") as handle:
+        watch = tomllib.load(handle)["tool"]["etf"]["jpx_watchlist"]
+    brief=build_brief(load_json(a.before),load_json(a.after),load_json(a.watchlist) if a.watchlist else watch); out=Path(a.out); out.mkdir(parents=True,exist_ok=True)
     (out/"brief.json").write_text(json.dumps(brief,ensure_ascii=False,indent=2)+"\n",encoding="utf-8"); (out/"brief.md").write_text(markdown(brief),encoding="utf-8")
 if __name__=="__main__": main()

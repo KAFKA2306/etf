@@ -7,21 +7,17 @@ import csv
 import hashlib
 import io
 import json
+import tomllib
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-ASSET_BASE = "https://assets.ark-funds.com/fund-documents/funds-etf-csv"
-FUNDS = ("ARKK", "ARKQ", "ARKW", "ARKG", "ARKF", "ARKX")
-CANDIDATE_FILES = {
-    "ARKK": ("ARK_INNOVATION_ETF_ARKK_HOLDINGS.csv",),
-    "ARKQ": ("ARK_AUTONOMOUS_TECH._&_ROBOTICS_ETF_ARKQ_HOLDINGS.csv",),
-    "ARKW": ("ARK_NEXT_GENERATION_TECHNOLOGY_ETF_ARKW_HOLDINGS.csv",),
-    "ARKG": ("ARK_GENOMIC_REVOLUTION_ETF_ARKG_HOLDINGS.csv",),
-    "ARKF": ("ARK_BLOCKCHAIN_&_FINTECH_INNOVATION_ETF_ARKF_HOLDINGS.csv",),
-    "ARKX": ("ARK_SPACE_&_DEFENSE_INNOVATION_ETF_ARKX_HOLDINGS.csv",),
-}
+with Path(__file__).with_name("pyproject.toml").open("rb") as handle:
+    ARK_CONFIG = tomllib.load(handle)["tool"]["etf"]["ark"]
+ASSET_BASE = ARK_CONFIG["asset_base"]
+CANDIDATE_FILES = ARK_CONFIG["files"]
+FUNDS = tuple(CANDIDATE_FILES)
 
 
 def fetch(url: str) -> bytes:
