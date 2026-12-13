@@ -7,3 +7,5 @@ sources:
       - name: funds
       - name: holdings
         description: One row per fund and normalized security identifier in the selected ARK snapshot.
+      - name: previous_holdings
+        description: Same normalized grain as holdings, from the preceding observed trading day (empty on the first day).
