@@ -120,7 +120,50 @@ jobs:
           uv pip install --system --group src/pyproject.toml:ark
           python src/collect_ark_holdings.py --output-dir /tmp/ark-holdings
           python src/build_ark_views.py --output-dir /tmp/ark-views
-          python src/build_ark_parquet.py --output-dir /tmp/ark-parquet
+      - name: Verify migration output parity
+        if: github.event_name == 'pull_request' && steps.plan.outputs.ark == 'true'
+        run: |
+          set -euo pipefail
+          old=$(mktemp -d "$RUNNER_TEMP/ark-baseline.XXXXXX")
+          git archive dd2ed35f84bca8377d014b7f4f7a1de245edcbac src | tar -xf - -C "$old"
+          mkdir -p "$old/data"
+          cp -R data/ark-holdings "$old/data/"
+          (cd "$old" && python src/build_ark_views.py --output-dir "$old/output" && python src/build_ark_parquet.py --output-dir "$old/output")
+          export OLD_OUTPUT="$old/output"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import duckdb
+
+          old, new = Path(os.environ["OLD_OUTPUT"]), Path("/tmp/ark-views")
+          for name in ("latest.json", "changes.json", "overlap.json", "readiness.json"):
+              assert json.loads((old / name).read_text()) == json.loads((new / name).read_text()), name
+          with duckdb.connect() as db:
+              def read(directory):
+                  path = str(directory / "holdings-latest.parquet")
+                  return (
+                      db.execute("describe select * from read_parquet(?)", [path]).fetchall(),
+                      db.execute("select * from read_parquet(?) order by fund, security", [path]).fetchall(),
+                  )
+              assert read(old) == read(new), "Parquet schema or values differ"
+          old_manifest, new_manifest = [
+              json.loads((directory / "holdings-latest.manifest.json").read_text())
+              for directory in (old, new)
+          ]
+          for key in ("schema_version", "source_snapshot", "source_snapshot_sha256", "record_count", "fund_count", "as_of"):
+              assert old_manifest[key] == new_manifest[key], key
+          import sys
+          sys.path.insert(0, "src")
+          from build_ark_parquet import snapshot_rows
+          payload = json.loads(Path(new_manifest["source_snapshot"]).read_text())
+          before = snapshot_rows(payload)
+          row = next(r for snap in payload["snapshots"] for r in snap["holdings"]
+                     if r.get("cusip") and r.get("ticker") and r["cusip"] != r["ticker"])
+          row["CUSIP"] = row.pop("cusip")
+          assert snapshot_rows(payload) == before, "CUSIP capitalization changed identity"
+          print("VERIFIED: same-input JSON, Parquet schema/values, source provenance and CUSIP identity parity")
+          PY
       - name: Verify Pages inputs
         if: github.event_name == 'pull_request' && (steps.plan.outputs.pages == 'true' || steps.plan.outputs.ark == 'true')
         run: &prepare |
@@ -202,7 +245,6 @@ jobs:
           uv pip install --system --group src/pyproject.toml:ark
           python src/collect_ark_holdings.py
           python src/build_ark_views.py
-          python src/build_ark_parquet.py
       - name: Persist changed holdings
         id: persist
         run: |

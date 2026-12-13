@@ -61,7 +61,6 @@ ARKの[公式CSV取得方法](https://helpcenter.ark-funds.com/where-can-i-downl
 ```sh
 uv pip install --group src/pyproject.toml:ark
 python src/build_ark_views.py
-python src/build_ark_parquet.py
 ```
 
 ## 開発・運用
