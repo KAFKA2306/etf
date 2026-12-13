@@ -146,14 +146,6 @@
     </details>
     
 
-    <details class="summary" aria-labelledby="scope-title">
-      <summary id="scope-title">収集範囲</summary>
-      <table class="facts"><tbody>
-        <tr><th scope="row">ARK</th><td>6ファンド・<a href="./data/latest.json">保有原本集計</a>・<a href="./data/changes.json">差分</a></td></tr>
-        <tr><th scope="row">JPX</th><td><a href="https://www.jpx.co.jp/equities/products/etfs/issues/index.html">公式銘柄一覧</a>・<a href="https://github.com/KAFKA2306/etf/blob/main/api/v1/manifest.json">収集範囲</a></td></tr>
-      </tbody></table>
-    </details>
-
     <details class="summary">
       <summary>教材：ポートフォリオ最適化（架空例）</summary>
     <section class="summary" aria-labelledby="diversification-title" id="diversification">
@@ -225,14 +217,14 @@
       </table></div>
       <table class="facts"><tbody>
         <tr><th scope="row">入力</th><td>単純収益率・税/追加費用0・期末観測</td></tr>
-        <tr><th scope="row">原典</th><td><a href="https://portfoliooptimizationbook.com/book/index.html">Palomar（2025）：平均分散法・推定誤差・バックテスト</a>・<a href="https://github.com/KAFKA2306/etf/issues/64">実データ検証 #64</a></td></tr>
+        <tr><th scope="row">原典</th><td><a href="https://portfoliooptimizationbook.com/book/index.html">Palomar（2025）：平均分散法・推定誤差・バックテスト</a></td></tr>
       </tbody></table>
     </section>
     </details>
 
     <nav aria-label="データと出典">
       <a href="https://github.com/KAFKA2306/etf">リポジトリ</a>
-      <a href="https://github.com/KAFKA2306/etf/issues/24">全ETF収集の進捗</a>
+      <a href="https://www.jpx.co.jp/equities/products/etfs/issues/index.html">JPX公式銘柄一覧</a>
       <a href="./data/latest.json">最新の保有銘柄集計</a>
       <a href="./data/changes.json">前回との差分データ</a>
       <a href="./data/holdings-latest.parquet" download>最新ARK保有銘柄（Parquet）</a>
@@ -503,9 +495,11 @@
             entries.some(([ticker]) => !['additions', 'removals', 'weight_changes'].every(key => Array.isArray(changes.funds?.[ticker]?.[key]))))) {
           throw new Error('incomplete comparison');
         }
-        document.getElementById('as-of').textContent = `基準日：${data.as_of ?? '不明'}`;
-        document.getElementById('change-period').textContent = `比較日：${changes.previous_as_of ?? '不明'}`;
-        document.getElementById('snapshot-count').textContent = `保存記録数：${data.snapshot_count ?? '不明'}`;
+        for (const [id, label, value] of [['as-of', '基準日', data.as_of], ['change-period', '比較日', changes.previous_as_of], ['snapshot-count', '保存記録数', data.snapshot_count]]) {
+          const chip = document.getElementById(id);
+          chip.hidden = value == null;
+          chip.textContent = value == null ? '' : `${label}：${value}`;
+        }
 
         const changeEntries = comparable ? Object.entries(changes.funds) : [];
         const totals = { additions: 0, removals: 0, weightChanges: 0 };
@@ -554,10 +548,8 @@
         cell.textContent = `取得失敗：${error.message}`;
         row.append(cell);
         funds.append(row);
-        document.getElementById('as-of').textContent = '基準日：取得失敗';
-        document.getElementById('change-period').textContent = '比較日：取得失敗';
-        document.getElementById('snapshot-count').textContent = '保存記録数：取得失敗';
-        document.getElementById('summary-copy').textContent = '前回差分：取得失敗';
+        for (const id of ['as-of', 'change-period', 'snapshot-count']) document.getElementById(id).hidden = true;
+        document.getElementById('summary-copy').textContent = '';
         document.getElementById('total-additions').textContent = '—';
         document.getElementById('total-removals').textContent = '—';
         document.getElementById('total-weight-changes').textContent = '—';
