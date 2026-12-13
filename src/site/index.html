@@ -37,6 +37,9 @@
     .table-scroll { overflow-x: auto; }
     #overlap-matrix th, #overlap-matrix td { text-align: center; }
     #overlap-matrix td { font-weight: 600; }
+    #overlap-matrix button { font: inherit; color: inherit; width: 100%; min-height: 36px; border: 0; background: transparent; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+    #overlap-matrix button:focus-visible { outline: 2px solid var(--accent); }
+    #shared-holdings { margin: 12px 0; }
     #overlap-matrix .diagonal { background: var(--bg); color: var(--muted); }
     table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
     th, td { padding: 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
@@ -95,6 +98,16 @@
       <div class="table-scroll">
         <table id="overlap-matrix" aria-label="2ファンド間の共通保有銘柄数ヒートマップ" hidden></table>
       </div>
+      <details id="shared-holdings">
+        <summary id="shared-title">共通保有銘柄</summary>
+        <div class="price-controls"><button id="shared-all" type="button">全銘柄</button></div>
+        <div class="table-scroll">
+          <table aria-labelledby="shared-title">
+            <thead><tr><th scope="col">銘柄ID</th><th scope="col">保有ETF</th><th scope="col">ETF数</th></tr></thead>
+            <tbody id="shared-rows"></tbody>
+          </table>
+        </div>
+      </details>
       <table class="facts"><tbody>
         <tr><th scope="row">観測日</th><td id="overlap-date"></td></tr>
         <tr><th scope="row">色の尺度</th><td id="overlap-scale"></td></tr>
@@ -276,7 +289,7 @@
     const latestView = loadArkView('latest');
 
     function drawOverlap(data) {
-      const {as_of, matrix} = data;
+      const {as_of, matrix, shared_holdings: shared} = data;
       const tickers = Object.keys(matrix ?? {}).sort();
       if (typeof as_of !== 'string' || !as_of || tickers.length !== 6 || tickers.some(a =>
         Object.keys(matrix[a] ?? {}).length !== tickers.length || tickers.some(b => {
@@ -292,6 +305,29 @@
         if (scope) el.scope = scope;
         return el;
       };
+      if (!Array.isArray(shared) || new Set(shared.map(row => row.security)).size !== shared.length ||
+          shared.some(row => typeof row.security !== 'string' || !row.security || !Array.isArray(row.funds) ||
+            row.fund_count !== row.funds.length || row.fund_count < 2 ||
+            new Set(row.funds).size !== row.funds.length || row.funds.some(ticker => !tickers.includes(ticker)))) {
+        throw new Error('共有銘柄の集計が不完全');
+      }
+      for (const a of tickers) for (const b of tickers) {
+        if (a !== b && shared.filter(row => row.funds.includes(a) && row.funds.includes(b)).length !== matrix[a][b]) {
+          throw new Error('共有銘柄と行列の件数が一致しません');
+        }
+      }
+      const details = document.getElementById('shared-holdings');
+      const renderShared = (a, b) => {
+        const rows = a && b ? shared.filter(row => row.funds.includes(a) && row.funds.includes(b)) : shared;
+        document.getElementById('shared-title').textContent = (a && b ? a + ' × ' + b : '共通保有銘柄') + '：' + rows.length + '銘柄';
+        document.getElementById('shared-rows').replaceChildren(...rows.map(row => {
+          const tr = document.createElement('tr');
+          tr.append(cell('th', row.security, 'row'), cell('td', row.funds.join('・')), cell('td', row.fund_count));
+          return tr;
+        }));
+      };
+      document.getElementById('shared-all').onclick = () => renderShared();
+      renderShared();
       const head = document.createElement('thead');
       const headings = document.createElement('tr');
       headings.append(cell('th', 'ETF', 'col'), ...tickers.map(ticker => cell('th', ticker, 'col')));
@@ -303,7 +339,15 @@
         for (const b of tickers) {
           const n = matrix[a][b], el = cell('td', n);
           if (a === b) el.className = 'diagonal';
-          else el.style.backgroundColor = 'rgba(37, 99, 235, ' + (max ? 0.28 * n / max : 0) + ')';
+          else {
+            el.style.backgroundColor = 'rgba(37, 99, 235, ' + (max ? 0.28 * n / max : 0) + ')';
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = n;
+            button.setAttribute('aria-label', a + 'と' + b + 'の共通保有銘柄 ' + n + '件');
+            button.onclick = () => { renderShared(a, b); details.open = true; };
+            el.replaceChildren(button);
+          }
           row.append(el);
         }
         body.append(row);
