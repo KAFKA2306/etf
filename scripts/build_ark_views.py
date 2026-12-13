@@ -83,36 +83,15 @@ def holdings_by_fund(payload: dict) -> dict[str, dict[str, dict[str, str]]]:
     return result
 
 
-def build_changes(previous: dict | None, current: dict) -> dict:
-    current_date = current["snapshots"][0]["as_of"]
-    result = {"as_of": current_date, "previous_as_of": None, "funds": {}}
-    current_funds = holdings_by_fund(current)
-    previous_funds = holdings_by_fund(previous) if previous else {}
-    if previous:
-        result["previous_as_of"] = previous["snapshots"][0]["as_of"]
-    for fund in FUNDS:
-        old = previous_funds.get(fund, {})
-        new = current_funds.get(fund, {})
-        additions = sorted(set(new) - set(old))
-        removals = sorted(set(old) - set(new))
-        changed = []
-        for key in sorted(set(old) & set(new)):
-            old_weight, new_weight = weight(old[key]), weight(new[key])
-            if old_weight != new_weight:
-                changed.append(
-                    {"security": key, "previous_weight": old_weight, "weight": new_weight}
-                )
-        result["funds"][fund] = {
-            "additions": additions,
-            "removals": removals,
-            "weight_changes": changed,
-        }
-    return result
+def holding_rows(payload: dict | None) -> list[tuple]:
+    return [
+        (fund, key, weight(row))
+        for fund, securities in holdings_by_fund(payload).items()
+        for key, row in securities.items()
+    ] if payload else []
 
 
-def build_overlap(current: dict) -> dict:
-    per_fund = holdings_by_fund(current)
-    holdings = [(fund, key) for fund, securities in per_fund.items() for key in securities]
+def build_comparisons(previous: dict | None, current: dict) -> tuple[dict, dict]:
     with TemporaryDirectory(prefix="ark-overlap-") as tmp:
         run_dir = Path(tmp)
         database = run_dir / "overlap.duckdb"
@@ -120,9 +99,11 @@ def build_overlap(current: dict) -> dict:
             db.execute("create schema raw")
             db.execute("create table raw.funds (fund varchar not null)")
             db.executemany("insert into raw.funds values (?)", [(fund,) for fund in FUNDS])
-            db.execute("create table raw.holdings (fund varchar not null, security varchar not null)")
-            if holdings:
-                db.executemany("insert into raw.holdings values (?, ?)", holdings)
+            for table, payload in (("holdings", current), ("previous_holdings", previous)):
+                db.execute(f"create table raw.{table} (fund varchar not null, security varchar not null, weight double)")
+                rows = holding_rows(payload)
+                if rows:
+                    db.executemany(f"insert into raw.{table} values (?, ?, ?)", rows)
 
         subprocess.run(
             [
@@ -142,6 +123,9 @@ def build_overlap(current: dict) -> dict:
             pair_rows = db.execute(
                 "select left_fund, right_fund, shared_count from main.ark_overlap_matrix"
             ).fetchall()
+            change_rows = db.execute(
+                "select fund, additions, removals, weight_changes from main.mart_ark_holding_changes"
+            ).fetchall()
 
     shared = [
         {"security": security, "funds": funds, "fund_count": count}
@@ -149,8 +133,17 @@ def build_overlap(current: dict) -> dict:
     ]
     pair_counts = {(left, right): count for left, right, count in pair_rows}
     matrix = {left: {right: pair_counts[left, right] for right in FUNDS} for left in FUNDS}
+    changes_by_fund = {
+        fund: {"additions": additions, "removals": removals, "weight_changes": weights}
+        for fund, additions, removals, weights in change_rows
+    }
+    as_of = current["snapshots"][0]["as_of"]
     return {
-        "as_of": current["snapshots"][0]["as_of"],
+        "as_of": as_of,
+        "previous_as_of": previous["snapshots"][0]["as_of"] if previous else None,
+        "funds": {fund: changes_by_fund[fund] for fund in FUNDS},
+    }, {
+        "as_of": as_of,
         "shared_holdings": shared,
         "matrix": matrix,
     }
@@ -234,10 +227,11 @@ def build(root: Path, output_dir: Path) -> None:
             for item in current["snapshots"]
         },
     }
+    changes, overlap = build_comparisons(previous, current)
     outputs = {
         "latest.json": latest,
-        "changes.json": build_changes(previous, current),
-        "overlap.json": build_overlap(current),
+        "changes.json": changes,
+        "overlap.json": overlap,
         "readiness.json": build_readiness(history),
     }
     for name, payload in outputs.items():
