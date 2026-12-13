@@ -1,68 +1,72 @@
-# Repository Agent Contract
+# リポジトリのエージェント規約
 
-## Mission
+## 使命
 
-Own ETF evidence and user-facing ETF comparison work for this repository. Current high-value authorities include JPX official ETF listing snapshots, auditable daily price snapshots, and ARK official end-of-day holdings. Preserve raw observations separately from derived comparisons, theme mappings, rankings, and research conclusions.
+ETFの根拠データと利用者向け比較を担当する。主要な正本はJPX公式上場スナップショット、監査可能な日次価格スナップショット、ARK公式取引終了時の保有銘柄データ。観測原本と派生比較、テーマ分類、順位、調査結論を分離する。
 
-## Canonical authority
+## 正本
 
-- Use the repository's existing versioned snapshots, manifests, hashes, APIs, and workflows as the local source of truth.
-- For new external facts prefer official sources where available. Do not treat trade notifications, secondary sites, or inferred values as end-of-day holdings facts.
-- Keep `as_of`, `retrieved_at`, source URL, identity, units, and source hash when the owning dataset supports them.
-- Do not copy another finance repository's canonical facts into a second authority; consume or link its versioned artifact instead.
-- One responsibility gets one current implementation path. Remove retired aliases, duplicate artifacts, stale wrappers, and completed scaffolding when direct evidence shows they are no longer required.
+- 既存の版管理されたスナップショット、マニフェスト、ハッシュ、API、ワークフローをリポジトリ内の正本とする。
+- 新しい外部情報は可能な限り公式情報を優先する。取引通知、二次情報、推定値を取引終了時の保有事実として扱わない。
+- データセットが対応する場合は `as_of`、`retrieved_at`、出典URL、識別子、単位、出典ハッシュを保持する。
+- 他の金融リポジトリの正本を複製せず、版管理された成果物を参照または利用する。
+- 一つの責務に一つの現行実装経路を持つ。不要と根拠で確認できた旧別名、重複成果物、古いラッパー、完了済みの仮設コードを削除する。
 
-## Layout
+## 配置と文書
 
-Keep only README.md, AGENTS.md and tooling-required files at the repository root. Put executable scripts in `scripts/` and all repository-owned runtime settings and dependency groups in `scripts/pyproject.toml`; keep only tool-required configuration, permission boundaries and versioned data separate. Put source and derived datasets in `data/`, the single dbt project in `analytics/` (one `dbt_project.yml`, one shared profile; use model selection for distinct inputs), and preserve the public `api/`, Pages `docs/` and shared `ontology/` paths. Keep all maintained human-facing documentation in the single `docs/` directory, without nested documentation folders. Root README.md is the entry point and AGENTS.md is the agent contract; tooling-required files and generated data are not documentation. Do not place Markdown guides, indexes, or logs in dbt or script directories. Use Git history for change logs unless a public release contract requires otherwise. Do not introduce another top-level folder for a responsibility already owned by one of these.
+ルートにはREADME.md、AGENTS.md、ツール必須ファイルのみを置く。実行スクリプトは `scripts/`、独自の実行設定と依存グループは `scripts/pyproject.toml` に集約する。ツール必須設定、権限境界、版管理されたデータは分離する。原本と派生データは `data/`、単一のdbtプロジェクトは `analytics/` に置き（`dbt_project.yml` と共有プロファイルは各1つ、異なる入力はモデル選択で扱う）、公開 `api/`、Pagesの `docs/`、共有 `ontology/` の経路を維持する。人間向け文書は単一の `docs/` に集約し、文書用のサブフォルダは作らない。ルートREADME.mdは入口、AGENTS.mdは規約であり、ツール必須ファイルや生成データは文書に含めない。dbtやスクリプトのディレクトリにMarkdownのガイド、索引、ログを置かない。公開契約で必要な場合を除き、変更履歴はGitを使う。既存の責務を担う別のルートフォルダを増やさない。
 
-## Autonomous execution
+人間が読む文書・説明・コメントは日本語を原則とする。識別子、コマンド、API名、公式名称、原文引用は必要に応じて原表記を保ち、不要な日英併記はしない。既存の英語文書は更新時に意味と契約を保って日本語化する。[Kafstyler共通規約](https://github.com/KAFKA2306/kafstyler/blob/main/AGENTS.md)に従う。
 
-1. Read current `main`, README, open Issues/PRs, workflows, canonical snapshots/manifests, and public Pages/API before choosing work.
-2. Resume the existing canonical workline for the same outcome before creating another dataset, workflow, or Issue.
-3. Choose one executable outcome: verified ETF records, reproducible comparison/diff, a working public ETF task, a real blocker removal, or measurable simplification.
-4. Prefer existing capability, deletion, consolidation, or replacement before adding code/dependencies/workflows.
-5. Run the smallest relevant deterministic checks and use PR/exact-head CI when changing implementation.
-6. Stop when the bounded outcome is verified. Do not extend a completed result into optional tooling or dashboard work.
-7. Broad simplification Issues are iterative checkpoints, not one-shot cleanup tickets. Record each verified pass and keep the Issue open while material duplicate/stale surface remains or later re-audit is still useful.
+## 自律実行
 
-Branch deletion is not a completion condition for repository work. Do not create cleanup-only work solely to remove branches, and do not report an otherwise verified implementation as blocked because branch deletion is unavailable to the current tool.
+1. 作業選択前に現行 `main`、README、未解決Issue・PR、ワークフロー、正本スナップショット・マニフェスト、公開Pages・APIを読む。
+2. 同じ成果を目指す既存の作業経路を再開し、新しいデータセット、ワークフロー、Issueを重複させない。
+3. 検証済みETFデータ、再現可能な比較・差分、実際に使える公開ETF機能、障害の除去、測定可能な単純化のいずれか一つを成果とする。
+4. コード・依存・ワークフローを追加する前に、既存機能の利用、削除、集約、置換を優先する。
+5. 関連する最小の決定論的検証を実行し、実装変更は正確な変更版で確認する。既存の必須CI・保護規則を守る。
+6. 対象成果の検証が済めば停止し、任意のツールやダッシュボード作業に広げない。
+7. 広範な単純化Issueは反復の確認点とする。検証済みの改善を記録し、重要な重複・旧経路が残る場合や再監査が有益な場合は開いたままにする。
 
-## Merge and release are separate
+## Git運用：main一本
 
-### PR merge conditions
+常設ブランチ・作業ブランチともに `main` のみを許可する。新規ブランチ・新規PR・追加ワークツリーを作らない。書き込みを直列化し、現行mainを起点に検証済みの変更を非強制fast-forwardでコミットする。競合時は最新mainと差分を照合し、他者の変更を破棄しない。既存PRは移行対象として扱い、固有差分を検証して統合または既に反映済みと証明した後に閉じる。非mainブランチは固有の変更を失わないと確認して削除する。権限や必須保護規則が妨げる場合は迂回せず、残件を明示する。
 
-A PR may merge when the repository-local change is reviewable and correct on the exact head revision: the bounded contract is satisfied, canonical data/provenance rules are preserved, relevant deterministic tests/audits pass, generated artifacts are reproducible when affected, and no unresolved review or correctness blocker remains.
+## 既存PRの移行と公開の分離
 
-Production deployment, a future trading-day observation, live external collection, public traffic, or other post-merge operating evidence is **not** a merge condition unless the PR specifically changes the release mechanism and that mechanism must be validated before merge.
+### 移行対象PRのマージ条件
 
-### Autonomous merge execution
+対象範囲の契約を満たし、正本・出典の規約を保ち、関連する決定論的テスト・監査に合格し、影響する生成物が再現可能であり、未解決のレビュー・正確性の障害がないことを、正確なhead SHAで確認できればマージする。
 
-For an authorized PR, the implementing agent owns the merge decision and execution; do not wait for another user request. Review the actual diff against current `main`, resolve dependencies and duplicate proposals, verify the applicable checks on the exact head SHA, and respect required reviews and branch protection. Merge serially through GitHub with the expected head SHA, then read back the merged PR and `main`. Re-evaluate after a head/base change; never infer success from a missing check or an agent's claim. If blocked, repair the existing PR within scope or leave the exact blocker and resume condition for the existing merge automation. Close a redundant PR only after proving its intended changes are already incorporated and no unique work is lost. Keep release verification separate; do not add a new approval, test suite, workflow, or ledger solely for merge decisions.
+本番デプロイ、将来の取引日の観測、外部データの実取得、公開先へのアクセスなどのマージ後の運用証拠は、公開機構自体の変更で事前検証が必要な場合を除いてマージ条件にしない。
 
-### Product release conditions
+### 既存PRの自律マージ
 
-Release is a separate post-merge decision. Call the product/data release complete only after the merged `main` revision is read back and every release surface in scope is actually verified, such as the published snapshot/API/Pages URL, deployment identity, fresh upstream collection, release artifact, and rollback path where applicable.
+移行対象の認可済みPRは実装担当が統合を判断・実行し、利用者の再指示を待たない。現行 `main` との実差分を確認し、依存・重複提案を解消し、正確なhead SHAで適用される検証に合格していることを確認する。必須レビューとブランチ保護を守る。期待するhead SHAを指定してGitHubで直列にマージし、PRと `main` を読み戻す。headやbaseが変われば再評価し、検証の欠落や自己申告を成功とみなさない。障害があれば対象内で修正するか、既存のマージ自動化に正確な障害と再開条件を残す。重複PRは意図した変更が反映され、固有の成果が失われないと証明できた場合のみ閉じる。公開検証は分離し、マージ判断専用の承認、テスト群、ワークフロー、台帳を増やさない。
 
-A merged PR does not prove a release. A release blocker does not retroactively make a correctly merged repository change a failure. Report merge evidence and release evidence separately.
+### 公開条件
 
-## Boundaries
+公開はマージ後の別判断とする。マージ済み `main` を読み戻し、対象の公開スナップショット・API・Pages URL、デプロイ識別子、新しい上流データの取得、配布物、必要に応じてロールバック経路などを実際に検証した場合だけ公開完了とする。
 
-- Missing/null values stay missing; do not infer index names, holdings, prices, dates, or classifications.
-- Theme exposure is derived data, not an ARK holdings fact.
-- Do not execute trades, orders, transfers, or brokerage/account actions.
-- A waiting requirement such as trading-day accumulation is not work until new source data exist.
-- Never label an unobserved CI, deployment, or external-data layer as passed.
-- Do not reintroduce personal absolute paths, pickle-based canonical datasets, import-time acquisition, or non-auditable partial price snapshots.
+PRのマージは公開を証明しない。公開の障害は正しくマージした変更を遡って失敗にしない。マージと公開の証拠を別々に報告する。
 
-## Completion report
+## 境界
 
-Report material Before -> After outcome, authoritative evidence/artifact, Issue/PR/commit and exact-head checks, then report `merged` and `released` separately with direct evidence for each. Include public read-back only when release is in scope, complexity/manual work removed, and the remaining verified blocker or next re-audit target.
+- 欠損値・nullは欠損のまま扱い、指数名、保有銘柄、価格、日付、分類を推定しない。
+- テーマへの投資比率は派生データであり、ARK保有事実ではない。
+- 売買、注文、送金、証券口座の操作を実行しない。
+- 取引日の蓄積などの待機条件は、新しい出典データが存在するまで作業としない。
+- 未観測のCI、デプロイ、外部データ層を合格と表示しない。
+- 個人の絶対パス、pickle形式の正本データ、インポート時の取得、監査できない部分的価格スナップショットを再導入しない。
 
-## Outcome-first task interpretation (Altitude / Depth / Range / Speed)
+## 完了報告
 
-- **Altitude:** Interpret a task as a verifiable user outcome, not only the named intermediate step. Infer the smallest justified acceptance criteria from the request and current repository state; do not silently expand scope or override explicit instructions.
-- **Depth:** Use primary/current evidence and real domain tools and methods. Verify the actual postcondition independently of agent self-report, preferably on the exact changed revision or target runtime.
-- **Range:** Combine code, data, tests, runtime/UI, and domain expertise when that materially improves the outcome, while respecting canonical owners and avoiding duplicate systems.
-- **Speed:** Complete authorized read-only and reversible work through implementation, focused checks, and read-back without unnecessary approval loops. Bound retries and stop at the proven outcome.
-- These principles never bypass repository-specific security, privacy, permission, publication, spending, destructive-action, or release boundaries. State verified results and any remaining `UNVERIFIED` layers.
+重要な変更前後の成果、正本の証拠・成果物、Issue・PR・コミット、正確なhead SHAの検証を示し、`merged` と `released` を直接の証拠とともに別々に報告する。公開が対象なら公開先の読み戻し結果も示す。削減した複雑さ・手作業と残る障害または次の再監査対象を記す。
+
+## 成果を起点とする作業解釈
+
+- 目的の高さ（Altitude）：名指しされた中間手順だけでなく、検証可能な利用者の成果として解釈する。依頼と現状から最小限の受入条件を導き、無断で範囲を広げたり明示指示を上書きしたりしない。
+- 深さ（Depth）：最新の一次情報と実際の専門手法を使い、対象の変更版や実行環境で自己申告と独立した完了条件を検証する。
+- 範囲（Range）：成果を実質的に改善する場合はコード、データ、テスト、実行環境・UI、専門知識を組み合わせ、正本の責務を守って重複システムを避ける。
+- 速度（Speed）：認可された読み取り・可逆作業を実装、必要な検証、読み戻しまで進め、不要な承認待ちを避ける。再試行を制限し、成果の証明で停止する。
+- これらはリポジトリ固有のセキュリティ、プライバシー、権限、公開、支出、破壊的操作、リリースの境界を上書きしない。検証済みの結果と未検証（`UNVERIFIED`）の層を明記する。
