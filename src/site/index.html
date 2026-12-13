@@ -71,11 +71,10 @@
     <header>
       <div class="eyebrow">KAFKA2306 / ETF</div>
       <h1>ポートフォリオ研究</h1>
-      <a href="https://github.com/KAFKA2306/etf/issues/64">投信の期間外評価・効率的フロンティア：実データ検証中、未公開</a>
     </header>
 
     <section class="summary" aria-labelledby="price-title" id="prices">
-      <h2 id="price-title">ETF観測：価格推移（起点＝100）</h2>
+      <h2 id="price-title">ETF未調整終値（起点＝100）</h2>
 
       <div class="price-controls">
         <button id="price-load" type="button">価格データを再取得</button>
@@ -92,14 +91,11 @@
       </div>
       <dl class="legend" id="price-period"></dl>
       <table class="facts"><tbody>
-        <tr><th scope="row">基準</th><td>共通観測日の初日＝100・暦日間隔</td></tr>
-        <tr><th scope="row">価格</th><td>未調整終値（分配金・為替・分割調整なし）</td></tr>
-        <tr><th scope="row">通貨</th><td>未確認</td></tr>
         <tr><th scope="row">出典</th><td><a href="https://github.com/KAFKA2306/etf/blob/main/data/prices/current.json">価格原本・取得日時</a></td></tr>
       </tbody></table>
     </section>
 
-    <section class="summary" aria-labelledby="overlap-title" id="overlap">
+    <section class="summary" aria-labelledby="overlap-title" id="overlap" hidden>
       <h2 id="overlap-title">ARKの共通保有銘柄数</h2>
       <div id="overlap-status" role="status">読み込み中</div>
       <div class="table-scroll">
@@ -108,8 +104,6 @@
       <table class="facts"><tbody>
         <tr><th scope="row">観測日</th><td id="overlap-date">—</td></tr>
         <tr><th scope="row">色の尺度</th><td id="overlap-scale">—</td></tr>
-        <tr><th scope="row">対角線</th><td>各ファンドの保有銘柄数</td></tr>
-        <tr><th scope="row">指標</th><td>銘柄IDの一致数（構成比・相関ではない）</td></tr>
         <tr><th scope="row">出典</th><td><a href="./data/overlap.json">共通保有銘柄の集計</a></td></tr>
       </tbody></table>
     </section>
@@ -129,7 +123,7 @@
             <tbody id="weight-plot"></tbody>
           </table>
         </div>
-        <figcaption class="legend">構成比の差（ポイント）・全ETF共通尺度・売買量ではない・<a href="./data/changes.json">出典</a></figcaption>
+        <figcaption><a href="./data/changes.json">出典</a></figcaption>
       </figure>
       <div id="weight-status" role="status"></div>
 
@@ -149,31 +143,23 @@
           <tbody id="funds" aria-live="polite"></tbody>
         </table>
       </div>
-      <table class="facts"><tbody>
-        <tr><th scope="row">構成比</th><td>保有資産全体に占める割合</td></tr>
-        <tr><th scope="row">売買の判定</th><td>不可（価格変動でも構成比は変化）</td></tr>
-        <tr><th scope="row">棒の尺度</th><td>全ファンド・全変化項目で共通</td></tr>
-        <tr><th scope="row">欠損</th><td>—（ゼロとは区別）</td></tr>
-      </tbody></table>
     </details>
     
 
     <details class="summary" aria-labelledby="scope-title">
-      <summary id="scope-title">収集範囲・研究状況</summary>
+      <summary id="scope-title">収集範囲</summary>
       <table class="facts"><tbody>
         <tr><th scope="row">ARK</th><td>6ファンド・<a href="./data/latest.json">保有原本集計</a>・<a href="./data/changes.json">差分</a></td></tr>
         <tr><th scope="row">JPX</th><td><a href="https://www.jpx.co.jp/equities/products/etfs/issues/index.html">公式銘柄一覧</a>・<a href="https://github.com/KAFKA2306/etf/blob/main/api/v1/manifest.json">収集範囲</a></td></tr>
-        <tr><th scope="row">世界全ETF</th><td>網羅率未確認</td></tr>
       </tbody></table>
     </details>
 
     <details class="summary">
       <summary>教材：ポートフォリオ最適化（架空例）</summary>
     <section class="summary" aria-labelledby="diversification-title" id="diversification">
-      <h2 id="diversification-title">相関と分散効果（理論例）</h2>
+      <h2 id="diversification-title">相関と分散効果</h2>
       <table class="facts"><tbody>
-        <tr><th scope="row">理論例の仮定</th><td>架空の投信A・B：期待年率収益各6%、年率変動率各20%、配分各50%</td></tr>
-        <tr><th scope="row">相関係数</th><td>+1：完全に同方向、0：無相関、−1：完全に逆方向の線形関係</td></tr>
+        <tr><th scope="row">A・B各</th><td>年率収益6%・変動率20%・配分50%</td></tr>
       </tbody></table>
       <div class="table-scroll">
         <table>
@@ -189,13 +175,12 @@
       </div>
       <table class="facts"><tbody>
         <tr><th scope="row">計算</th><td>合成年率変動率 = 20% × √((1 + 相関係数) / 2)</td></tr>
-        <tr><th scope="row">原理</th><td>同じ2本・同じ配分でも共分散でリスクが変わる。−1は理論上の境界値。</td></tr>
         <tr><th scope="row">出典</th><td><a href="https://portfoliooptimizationbook.com/book/index.html">Palomar（2025）第7章：平均分散法</a></td></tr>
       </tbody></table>
     </section>
 
     <section class="summary" aria-labelledby="frontier-lesson-title" id="frontier-lesson">
-      <h2 id="frontier-lesson-title">効率的フロンティア：同じリスクなら期待収益が高い配分</h2>
+      <h2 id="frontier-lesson-title">効率的フロンティア</h2>
       <figure style="margin:0">
         <svg viewBox="0 0 600 285" width="100%" role="img" aria-label="架空2投信の効率的フロンティア。Bの配分20%で年率変動率が最小。青実線が効率的な範囲。" font-size="12" fill="currentColor">
           <text x="50" y="254" text-anchor="middle">8</text><text x="136" y="254" text-anchor="middle">10</text><text x="222" y="254" text-anchor="middle">12</text><text x="308" y="254" text-anchor="middle">14</text><text x="394" y="254" text-anchor="middle">16</text><text x="480" y="254" text-anchor="middle">18</text><text x="566" y="254" text-anchor="middle">20</text><path d="M50 235H566" stroke="#D9D6CE"/><text x="43" y="239" text-anchor="end">4</text><path d="M50 171H566" stroke="#D9D6CE"/><text x="43" y="175" text-anchor="end">6</text><path d="M50 107H566" stroke="#D9D6CE"/><text x="43" y="111" text-anchor="end">8</text><path d="M50 43H566" stroke="#D9D6CE"/><text x="43" y="47" text-anchor="end">10</text><path d="M50 30V235H566" fill="none" stroke="currentColor"/>
@@ -204,7 +189,7 @@
           <polyline points="90.60,196.60 91.08,192.76 92.52,188.92 94.91,185.08 98.22,181.24 102.44,177.40 107.54,173.56 113.48,169.72 120.23,165.88 127.75,162.04 136.00,158.20 144.94,154.36 154.52,150.52 164.71,146.68 175.47,142.84 186.75,139.00 198.53,135.16 210.77,131.32 223.43,127.48 236.49,123.64 249.91,119.80 263.68,115.96 277.75,112.12 292.13,108.28 306.77,104.44 321.67,100.60 336.80,96.76 352.15,92.92 367.70,89.08 383.44,85.24 399.35,81.40 415.43,77.56 431.67,73.72 448.05,69.88 464.56,66.04 481.19,62.20 497.95,58.36 514.81,54.52 531.78,50.68 548.84,46.84 566.00,43.00" stroke="#2563EB" stroke-width="3" fill="none"/>
           <circle cx="136" cy="235" r="4" fill="#9A3412"/><text x="144" y="225" text-anchor="start">B 0%</text><circle cx="90.60369212996385" cy="196.6" r="4" fill="#2563EB"/><text x="98.60369212996385" y="188.6" text-anchor="start">B 20%</text><circle cx="186.7546151624548" cy="139" r="4" fill="#2563EB"/><text x="194.7546151624548" y="155" text-anchor="start">B 50%</text><circle cx="566" cy="43" r="4" fill="#2563EB"/><text x="558" y="59" text-anchor="end">B 100%</text>
         </svg>
-        <figcaption>教材用の架空投信：Aの期待年率収益4%・変動率10%、Bは10%・20%、相関0。青実線：効率的な配分。茶破線：より有利な配分が存在。</figcaption>
+        <figcaption>A：4%・10% ／ B：10%・20% ／ 相関0 ／ 青：効率的 ／ 茶：非効率</figcaption>
       </figure>
       <div class="table-scroll"><table>
         <thead><tr><th scope="col">Bの配分</th><th scope="col">期待年率収益</th><th scope="col">年率変動率</th><th scope="col">判定</th></tr></thead>
@@ -212,37 +197,34 @@
       </table></div>
       <table class="facts"><tbody>
         <tr><th scope="row">計算（w＝Bの比率）</th><td>期待収益＝4＋6w (%)、変動率＝√(100(1−w)²＋400w²) (%)、0≤w≤1</td></tr>
-        <tr><th scope="row">反例</th><td>AだけよりBを20%混ぜる方が、期待収益が高く変動率も低い。</td></tr>
       </tbody></table>
     </section>
     <section class="summary" aria-labelledby="sensitivity-title" id="sensitivity-lesson">
-      <h2 id="sensitivity-title">推定誤差：小さな期待収益の差で最適配分が大きく変わる</h2>
+      <h2 id="sensitivity-title">推定誤差と最適配分</h2>
       <div class="table-scroll"><table>
         <thead><tr><th scope="col">Aの期待収益</th><th scope="col">Bの期待収益</th><th scope="col">最大SharpeのA配分</th></tr></thead>
         <tbody><tr><th scope="row">5.9%</th><td>6.1%</td><td><meter min="0" max="100" value="17.5">17.5%</meter> 17.5%</td></tr><tr><th scope="row">6.0%</th><td>6.0%</td><td><meter min="0" max="100" value="50.0">50.0%</meter> 50.0%</td></tr><tr><th scope="row">6.1%</th><td>5.9%</td><td><meter min="0" max="100" value="82.5">82.5%</meter> 82.5%</td></tr></tbody>
       </table></div>
       <table class="facts"><tbody>
-        <tr><th scope="row">架空の仮定</th><td>年率変動率各20%、相関0.95、無リスク金利0%、非負・合計100%。</td></tr>
-        <tr><th scope="row">原理</th><td>値動きが似た資産では小さな期待収益差が配分を左右する。推定値を変え、配分と期間外成績を再比較する。</td></tr>
+        <tr><th scope="row">入力</th><td>変動率各20%・相関0.95・無リスク金利0%・非負・合計100%</td></tr>
       </tbody></table>
     </section>
     <section class="summary" aria-labelledby="holdout-title" id="holdout-lesson">
-      <h2 id="holdout-title">期間外検証：学習期間の勝者が次も勝つとは限らない</h2>
+      <h2 id="holdout-title">期間外検証</h2>
       <figure style="margin:0">
         <svg viewBox="0 0 600 275" width="100%" role="img" aria-label="架空の評価期間の資産推移。学習期間の勝者Aは88、Bは110.25、均等配分は99.44。" font-size="12" fill="currentColor">
           <path d="M60 200H550" stroke="#D9D6CE"/><text x="53" y="204" text-anchor="end">80</text><path d="M60 150H550" stroke="#D9D6CE"/><text x="53" y="154" text-anchor="end">90</text><path d="M60 100H550" stroke="#D9D6CE"/><text x="53" y="104" text-anchor="end">100</text><path d="M60 50H550" stroke="#D9D6CE"/><text x="53" y="54" text-anchor="end">110</text><path d="M60 25V225H550" fill="none" stroke="currentColor"/>
           <text x="60" y="16">資産額（開始時＝100）</text><text x="60" y="245" text-anchor="middle">評価開始</text><text x="305" y="245" text-anchor="middle">第1期</text><text x="550" y="245" text-anchor="middle">第2期</text>
           <polyline points="60,100 305,200 550,160" stroke="#9A3412" stroke-width="2.5"  fill="none"/><text x="545" y="153" text-anchor="end">A 88.00</text><polyline points="60,100 305,75 550,48.75" stroke="#2563EB" stroke-width="2.5" stroke-dasharray="7 3" fill="none"/><text x="545" y="41.75" text-anchor="end">B 110.25</text><polyline points="60,100 305,137.5 550,102.8125" stroke="#667085" stroke-width="2.5" stroke-dasharray="2 3" fill="none"/><text x="545" y="95.8125" text-anchor="end">均等配分 99.44</text>
         </svg>
-        <figcaption>架空の2期間ずつの例。学習時の騰落率が高いAを選択し、評価開始時に配分を固定。均等配分は各期初に50%へ戻す。</figcaption>
+        <figcaption>A・B：固定配分 ／ 均等配分：各期50%</figcaption>
       </figure>
       <div class="table-scroll"><table>
         <thead><tr><th scope="col">配分</th><th scope="col">学習1期</th><th scope="col">学習2期</th><th scope="col">評価1期</th><th scope="col">評価2期</th><th scope="col">評価累積</th><th scope="col">評価最大下落率</th></tr></thead>
         <tbody><tr><th scope="row">A</th><td>10%</td><td>10%</td><td>-20.0%</td><td>10.0%</td><td>-12.00%</td><td>-20.00%</td></tr><tr><th scope="row">B</th><td>5%</td><td>5%</td><td>5.0%</td><td>5.0%</td><td>10.25%</td><td>0.00%</td></tr><tr><th scope="row">均等配分</th><td>7.5%</td><td>7.5%</td><td>-7.5%</td><td>7.5%</td><td>-0.56%</td><td>-7.50%</td></tr></tbody>
       </table></div>
       <table class="facts"><tbody>
-        <tr><th scope="row">手順</th><td>過去で推定・配分決定 → 次の期間で評価 → 単一投信・等配分と比較。評価後に選び直さない。</td></tr>
-        <tr><th scope="row">条件</th><td>教材の単純収益率。税・追加売買費用なし。最大下落率は各期末と開始時の観測のみ。実際の最適化成績ではない。</td></tr>
+        <tr><th scope="row">入力</th><td>単純収益率・税/追加費用0・期末観測</td></tr>
         <tr><th scope="row">原典</th><td><a href="https://portfoliooptimizationbook.com/book/index.html">Palomar（2025）：平均分散法・推定誤差・バックテスト</a>・<a href="https://github.com/KAFKA2306/etf/issues/64">実データ検証 #64</a></td></tr>
       </tbody></table>
     </section>
@@ -443,9 +425,10 @@
         }
         drawOverlap(data);
         document.getElementById('overlap-status').textContent = '';
+        document.getElementById('overlap').hidden = false;
       })
       .catch(error => {
-        document.getElementById('overlap-status').textContent = '取得失敗：' + error.message;
+        console.warn('ARK共通保有銘柄:', error);
       });
 
     const funds = document.getElementById('funds');
