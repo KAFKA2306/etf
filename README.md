@@ -51,7 +51,7 @@ ETF観測の収集目標は世界中の全ETFですが、投信配分研究の�
 | データ | 出典・原本 | 再生成・利用方法 |
 | --- | --- | --- |
 | ARK保有銘柄 | [ARK公式ETF一覧](https://www.ark-funds.com/our-etfs)・[観測原本](data/ark-holdings/) | [Parquet・dbt](docs/parquet-dbt.md) |
-| JPX新規上場 | [JPX公式一覧](https://www.jpx.co.jp/english/equities/products/etfs/issues/index.html)・[観測原本](data/official/jpx-etf-new-listings-2026.json) | [API仕様](docs/data-api.md)・[上場差分](docs/jpx-listing-brief.md) |
+| JPX新規上場 | [JPX公式一覧](https://www.jpx.co.jp/english/equities/products/etfs/issues/index.html)・[観測原本](data/official/jpx-etf-new-listings-2026.json) | [API仕様・上場差分](docs/data-api.md) |
 | 日次価格 | [取得対象](data/ticker-universe.json)・[取得実装](src/fetch.py) | [実行設定](src/pyproject.toml) |
 
 ARKの[公式CSV取得方法](https://helpcenter.ark-funds.com/where-can-i-download-the-latest-etf-holdings)と[日付の定義](https://helpcenter.ark-funds.com/can-you-explain-the-date-listed-on-the-ark-etf-holdings-documents)に従い、観測日と取得日時を区別します。同一内容は重複保存せず、訂正は追記し、6ファンドの観測日が一致しない場合は保存を拒否します。観測原本とテーマ分類・推定・比較結果を分離します。
