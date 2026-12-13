@@ -126,7 +126,7 @@ def build_overlap(current: dict) -> dict:
 
         subprocess.run(
             [
-                "dbt", "--log-path", str(run_dir / "logs"), "--no-use-colors", "build",
+                "dbt", "--log-path", str(run_dir / "logs"), "--no-use-colors", "run",
                 "--project-dir", str(OVERLAP_PROJECT), "--profiles-dir", str(OVERLAP_PROJECT),
                 "--target-path", str(run_dir / "target"),
             ],

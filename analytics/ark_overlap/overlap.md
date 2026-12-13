@@ -31,7 +31,7 @@ ARK公式の保有銘柄データを保存した最新スナップショット�
 - [共有銘柄一覧](models/ark_shared_holdings.sql)は、複数ファンドに共通する銘柄につき1行を返します。[^shared-model]
 - [重なり行列](models/ark_overlap_matrix.sql)は、6本の対象ファンドの組につき1行を返します。重なりは銘柄数で表し、共通銘柄がなければ0、対角セルはそのファンドの銘柄数です。[^matrix-model]
 
-リポジトリのルートで `python build_ark_views.py` を実行すると、一時DuckDBで `dbt build` が走り、集計結果を `data/ark-views/overlap.json` に出力します。
+リポジトリのルートで `python build_ark_views.py` を実行すると、一時DuckDBで `dbt run` が走り、集計結果を `data/ark-views/overlap.json` に出力します。
 
 [^ark-funds]: ARK公式のETF一覧。
 [^holdings-source]: dbtが参照する正規化済み入力。

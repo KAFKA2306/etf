@@ -51,7 +51,7 @@ data/ark-holdings/YYYY-MM-DD/<source-fingerprint>.json
 - [`data/ark-views/latest.json`](data/ark-views/latest.json): 最新snapshotとsource metadata
 - [`data/ark-views/changes.json`](data/ark-views/changes.json): 前回比の追加・削除・weight変化
 - [`data/ark-views/overlap.json`](data/ark-views/overlap.json): 複数fundに共通するholding
-- [Parquet + dbt](docs/parquet-dbt.md): 同じraw snapshotの最新6ファンドをZSTD圧縮し、dbtのSQL/テストで再現・検証する（`data/ark-views/holdings-latest.parquet`）。取得できない属性を補完しない
+- [Parquet + dbt](docs/parquet-dbt.md): 同じraw snapshotの最新6ファンドをZSTD圧縮し、dbtのSQLで再現する（`data/ark-views/holdings-latest.parquet`）。取得できない属性を補完しない
 
 再生成:
 
@@ -83,11 +83,10 @@ official ARK CSV
 上記の依存パッケージをインストールしてから実行します。
 
 ```bash
-python -m unittest -v test_ark_holdings.py
 python collect_ark_holdings.py --output-dir /tmp/ark-holdings
 ```
 
-unit testsはparser、現行ARKX file名、append-only保存、changes/overlap再生成を検証します。Pull Requestではさらに6 fundの公式CSVを実取得してsource driftを検出します。
+Pull Requestでは6 fundの公式CSVを実取得し、派生データを再生成します。
 
 ## 取得日付の不一致と完了判定
 

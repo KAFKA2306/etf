@@ -130,7 +130,7 @@ def snapshot_rows(payload: dict) -> list[tuple]:
 
 
 def build(source_dir: Path, output_dir: Path, *, force: bool = False) -> dict:
-    import duckdb  # CI's pinned existing requirements; tests can import without deps.
+    import duckdb  # Pinned existing requirements; import only when building.
 
     source_path, payload = select_current(source_dir)
     rows = snapshot_rows(payload)
@@ -174,7 +174,7 @@ def build(source_dir: Path, output_dir: Path, *, force: bool = False) -> dict:
             }
             subprocess.run([
                 "dbt", "--no-use-colors", "--log-path", str(scratch / "logs"),
-                "build", "--project-dir", str(MODEL_DIR),
+                "run", "--project-dir", str(MODEL_DIR),
                 "--profiles-dir", str(MODEL_DIR),
                 "--target-path", str(scratch / "target"),
                 "--select", "ark_holdings_latest",
