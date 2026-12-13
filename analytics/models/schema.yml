@@ -1,9 +1,13 @@
 version: 2
 
 sources:
-  - name: ark_latest
+  - name: ark_snapshot
     schema: raw
     tables:
       - name: funds
       - name: holdings
         description: One row per fund and normalized security identifier in the selected ARK snapshot.
+
+models:
+  - name: ark_holdings_latest
+    description: Derived, compressed latest holdings view; not a replacement for append-only raw snapshots.

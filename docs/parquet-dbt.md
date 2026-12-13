@@ -12,7 +12,7 @@ tags:
 ## 正本と派生データ
 
 - 正本: `data/ark-holdings/YYYY-MM-DD/<fingerprint>.json`（訂正を含め追記保存）
-- 変換: `analytics/ark_parquet/models/`（dbt-duckdbで列型を変換し、生成処理で入力と出力を検証）
+- 変換: `analytics/models/`（dbt-duckdbで列型を変換し、生成処理で入力と出力を検証）
 - 派生: `data/ark-views/holdings-latest.parquet`（ZSTD圧縮、最新時点の1ファイル）
 - 配布記録: `data/ark-views/holdings-latest.manifest.json`（観測日、原本SHA-256、変換コードSHA-256、出典URL、件数、バイナリSHA-256）
 - 公開: `https://kafka2306.github.io/etf/data/holdings-latest.parquet`（Pagesに配布された場合）
@@ -22,6 +22,8 @@ Parquetの1行は「1観測日 × 1ファンド × 1保有銘柄」。最新の6
 **実測（2026-11-20観測分）**: 6ファンド・232行・9,030バイト。対応する原本スナップショットは78,609バイト。Parquetは保有銘柄の表示用列へ絞っているため、これは圧縮率ではなく配布バイト数の比較。GitHubへの反映は [Parquet派生データ](../data/ark-views/holdings-latest.manifest.json) のSHA-256で確認する。元ファイルが変わらなければ生成・コミットを省略する。
 
 ## 実行
+
+分析処理は `analytics/dbt_project.yml` の単一dbtプロジェクトに集約する。共通プロファイル `etf` と `ARK_DB` を使用し、用途別のモデルだけを `--select` で実行する。取得・配布は既存のスクリプトが担い、公開データのパスは変えない。
 
 ```sh
 uv pip install --group scripts/pyproject.toml:ark
@@ -73,12 +75,12 @@ GitHub Actionsの`GITHUB_TOKEN`でコミットした更新は、別ワークフ�
 
 ARK公式の保有銘柄データを保存した最新スナップショットから、複数のファンドが保有する銘柄と、ファンド同士で重なる銘柄数を集計します。入力はファンドと銘柄IDの組につき1行です。[^ark-funds][^holdings-source]
 
-- [共有銘柄一覧](../analytics/ark_overlap/models/ark_shared_holdings.sql)は、複数ファンドに共通する銘柄につき1行を返します。[^shared-model]
-- [重なり行列](../analytics/ark_overlap/models/ark_overlap_matrix.sql)は、6本の対象ファンドの組につき1行を返します。重なりは銘柄数で表し、共通銘柄がなければ0、対角セルはそのファンドの銘柄数です。[^matrix-model]
+- [共有銘柄一覧](../analytics/models/marts/ark_shared_holdings.sql)は、複数ファンドに共通する銘柄につき1行を返します。[^shared-model]
+- [重なり行列](../analytics/models/marts/ark_overlap_matrix.sql)は、6本の対象ファンドの組につき1行を返します。重なりは銘柄数で表し、共通銘柄がなければ0、対角セルはそのファンドの銘柄数です。[^matrix-model]
 
 リポジトリのルートで `python scripts/build_ark_views.py` を実行すると、一時DuckDBで `dbt run` が走り、集計結果を `data/ark-views/overlap.json` に出力します。
 
 [^ark-funds]: [ARK公式のETF一覧](https://www.ark-funds.com/our-etfs)。
-[^holdings-source]: [dbtが参照する正規化済み入力](../analytics/ark_overlap/models/sources.yml)。
+[^holdings-source]: [dbtが参照する正規化済み入力](../analytics/models/schema.yml)。
 [^shared-model]: 銘柄ごとにファンドを数え、2本以上の行を残します。
 [^matrix-model]: 共通の銘柄IDでファンドの組を数えます。

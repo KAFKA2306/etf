@@ -6,8 +6,7 @@ on:
     paths:
       - 'scripts/collect_ark_holdings.py'
       - 'scripts/build_ark_views.py'
-      - 'analytics/ark_overlap/**'
-      - 'analytics/ark_parquet/**'
+      - 'analytics/**'
       - 'scripts/pyproject.toml'
       - 'scripts/build_ark_parquet.py'
       - 'docs/index.html'
@@ -16,8 +15,7 @@ on:
     paths:
       - 'scripts/collect_ark_holdings.py'
       - 'scripts/build_ark_views.py'
-      - 'analytics/ark_overlap/**'
-      - 'analytics/ark_parquet/**'
+      - 'analytics/**'
       - 'scripts/pyproject.toml'
       - 'scripts/build_ark_parquet.py'
       - 'docs/index.html'
