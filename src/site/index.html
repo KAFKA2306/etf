@@ -269,17 +269,14 @@
         document.getElementById('snapshot-count').textContent = `snapshots: ${data.snapshot_count ?? 'unknown'}`;
 
         const changeEntries = comparable ? Object.entries(changes.funds) : [];
-        const totals = changeEntries.reduce((acc, [, change]) => ({
-          additions: acc.additions + (change?.additions?.length ?? 0),
-          removals: acc.removals + (change?.removals?.length ?? 0),
-          weightChanges: acc.weightChanges + (change?.weight_changes?.length ?? 0)
-        }), { additions: 0, removals: 0, weightChanges: 0 });
-        const ranked = changeEntries
-          .map(([ticker, change]) => ({
-            ticker,
-            count: (change?.additions?.length ?? 0) + (change?.removals?.length ?? 0) + (change?.weight_changes?.length ?? 0)
-          }))
-          .sort((a, b) => b.count - a.count || a.ticker.localeCompare(b.ticker));
+        const totals = { additions: 0, removals: 0, weightChanges: 0 };
+        const ranked = changeEntries.map(([ticker, change]) => {
+          const { additions, removals, weight_changes } = change;
+          totals.additions += additions.length;
+          totals.removals += removals.length;
+          totals.weightChanges += weight_changes.length;
+          return { ticker, count: additions.length + removals.length + weight_changes.length };
+        }).sort((a, b) => b.count - a.count || a.ticker.localeCompare(b.ticker));
 
         const mostChanged = ranked[0];
         document.getElementById('total-additions').textContent = comparable ? totals.additions : '—';

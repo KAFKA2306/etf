@@ -4,23 +4,21 @@ on:
   push:
     branches: [main]
     paths:
-      - 'scripts/collect_ark_holdings.py'
-      - 'scripts/build_ark_views.py'
-      - 'analytics/ark_overlap/**'
-      - 'analytics/ark_parquet/**'
-      - 'scripts/pyproject.toml'
-      - 'scripts/build_ark_parquet.py'
-      - 'docs/index.html'
+      - 'src/collect_ark_holdings.py'
+      - 'src/build_ark_views.py'
+      - 'src/dbt/**'
+      - 'src/pyproject.toml'
+      - 'src/build_ark_parquet.py'
+      - 'src/site/index.html'
       - '.github/workflows/ark-holdings-source.yml'
   pull_request:
     paths:
-      - 'scripts/collect_ark_holdings.py'
-      - 'scripts/build_ark_views.py'
-      - 'analytics/ark_overlap/**'
-      - 'analytics/ark_parquet/**'
-      - 'scripts/pyproject.toml'
-      - 'scripts/build_ark_parquet.py'
-      - 'docs/index.html'
+      - 'src/collect_ark_holdings.py'
+      - 'src/build_ark_views.py'
+      - 'src/dbt/**'
+      - 'src/pyproject.toml'
+      - 'src/build_ark_parquet.py'
+      - 'src/site/index.html'
       - '.github/workflows/ark-holdings-source.yml'
   schedule:
     - cron: '30 10 * * 2-6'
@@ -45,21 +43,21 @@ jobs:
           require-checksums: true
           enable-cache: false
       - name: Install ARK view dependencies
-        run: uv pip install --system --group scripts/pyproject.toml:ark
+        run: uv pip install --system --group src/pyproject.toml:ark
       - name: Verify official ARK sources
         if: github.event_name == 'pull_request'
-        run: python scripts/collect_ark_holdings.py --output-dir /tmp/ark-holdings
+        run: python src/collect_ark_holdings.py --output-dir /tmp/ark-holdings
       - name: Build derived views on pull requests
         if: github.event_name == 'pull_request'
         run: |
-          python scripts/build_ark_views.py --output-dir /tmp/ark-views
-          python scripts/build_ark_parquet.py --output-dir /tmp/ark-parquet
+          python src/build_ark_views.py --output-dir /tmp/ark-views
+          python src/build_ark_parquet.py --output-dir /tmp/ark-parquet
       - name: Store official holdings and build views
         if: github.event_name != 'pull_request'
         run: |
-          python scripts/collect_ark_holdings.py
-          python scripts/build_ark_views.py
-          python scripts/build_ark_parquet.py
+          python src/collect_ark_holdings.py
+          python src/build_ark_views.py
+          python src/build_ark_parquet.py
       - name: Commit new snapshot
         id: persist
         if: github.event_name != 'pull_request'

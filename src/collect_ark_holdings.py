@@ -16,8 +16,8 @@ from urllib.request import Request, urlopen
 with Path(__file__).with_name("pyproject.toml").open("rb") as handle:
     ARK_CONFIG = tomllib.load(handle)["tool"]["etf"]["ark"]
 ASSET_BASE = ARK_CONFIG["asset_base"]
-CANDIDATE_FILES = ARK_CONFIG["files"]
-FUNDS = tuple(CANDIDATE_FILES)
+OFFICIAL_FILES = ARK_CONFIG["files"]
+FUNDS = tuple(OFFICIAL_FILES)
 
 
 def fetch(url: str) -> bytes:
@@ -130,21 +130,19 @@ def source_url(filename: str) -> str:
 
 
 def fetch_fund(ticker: str) -> tuple[str, bytes, list[dict[str, str]], str | None]:
-    errors: list[str] = []
-    for filename in CANDIDATE_FILES[ticker]:
-        url = source_url(filename)
-        try:
-            raw = fetch(url)
-            as_of, rows = parse_csv(raw)
-        except (HTTPError, URLError, UnicodeError, ValueError, csv.Error) as exc:
-            errors.append(f"{url}: {exc}")
-            continue
-        identified = identify_ticker(rows)
-        if identified != ticker:
-            errors.append(f"{url}: CSV identified as {identified!r}, expected {ticker}")
-            continue
-        return url, raw, rows, as_of
-    raise RuntimeError(f"no verified official holdings CSV for {ticker}: {'; '.join(errors)}")
+    url = source_url(OFFICIAL_FILES[ticker])
+    try:
+        raw = fetch(url)
+        as_of, rows = parse_csv(raw)
+    except (HTTPError, URLError, UnicodeError, ValueError, csv.Error) as exc:
+        raise RuntimeError(f"no verified official holdings CSV for {ticker}: {url}: {exc}") from exc
+    identified = identify_ticker(rows)
+    if identified != ticker:
+        raise RuntimeError(
+            f"no verified official holdings CSV for {ticker}: {url}: "
+            f"CSV identified as {identified!r}, expected {ticker}"
+        )
+    return url, raw, rows, as_of
 
 
 def collect(tickers: tuple[str, ...] = FUNDS) -> dict[str, object]:
