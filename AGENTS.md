@@ -36,6 +36,10 @@ A PR may merge when the repository-local change is reviewable and correct on the
 
 Production deployment, a future trading-day observation, live external collection, public traffic, or other post-merge operating evidence is **not** a merge condition unless the PR specifically changes the release mechanism and that mechanism must be validated before merge.
 
+### Autonomous merge execution
+
+For an authorized PR, the implementing agent owns the merge decision and execution; do not wait for another user request. Review the actual diff against current `main`, resolve dependencies and duplicate proposals, verify the applicable checks on the exact head SHA, and respect required reviews and branch protection. Merge serially through GitHub with the expected head SHA, then read back the merged PR and `main`. Re-evaluate after a head/base change; never infer success from a missing check or an agent's claim. If blocked, repair the existing PR within scope or leave the exact blocker and resume condition for the existing merge automation. Close a redundant PR only after proving its intended changes are already incorporated and no unique work is lost. Keep release verification separate; do not add a new approval, test suite, workflow, or ledger solely for merge decisions.
+
 ### Product release conditions
 
 Release is a separate post-merge decision. Call the product/data release complete only after the merged `main` revision is read back and every release surface in scope is actually verified, such as the published snapshot/API/Pages URL, deployment identity, fresh upstream collection, release artifact, and rollback path where applicable.
