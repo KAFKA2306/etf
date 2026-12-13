@@ -1,7 +1,7 @@
 {{
     config(
         materialized='external',
-        location=env_var('ARK_PARQUET_OUT'),
+        location=env_var('ARK_PARQUET_OUT', 'target/holdings-latest.parquet'),
         format='parquet',
         options={'compression': 'zstd', 'row_group_size': 100000}
     )

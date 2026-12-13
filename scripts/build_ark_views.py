@@ -10,9 +10,8 @@ from tempfile import TemporaryDirectory
 
 import duckdb
 
-from collect_ark_holdings import parse_date
+from collect_ark_holdings import FUNDS, parse_date
 
-FUNDS = ("ARKK", "ARKQ", "ARKW", "ARKG", "ARKF", "ARKX")
 OVERLAP_PROJECT = Path(__file__).resolve().parents[1] / "analytics"
 
 
@@ -132,7 +131,7 @@ def build_overlap(current: dict) -> dict:
                 "--select", "ark_shared_holdings", "ark_overlap_matrix",
             ],
             check=True,
-            env={**os.environ, "ARK_DB": str(database), "ARK_PARQUET_OUT": str(run_dir / "unused.parquet"), "DBT_SEND_ANONYMOUS_USAGE_STATS": "false"},
+            env={**os.environ, "ARK_DB": str(database), "DBT_SEND_ANONYMOUS_USAGE_STATS": "false"},
         )
 
         with duckdb.connect(str(database), read_only=True) as db:
