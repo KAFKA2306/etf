@@ -10,5 +10,5 @@
 select
     as_of, fund, security, ticker, company, shares,
     market_value_usd, weight_pct, source_sha256, source_csv_url
-from {{ ref('stg_ark_holdings') }}
+from {{ ref('stg_ark__holdings') }}
 order by fund, weight_pct desc, security

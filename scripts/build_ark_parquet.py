@@ -20,7 +20,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 FUNDS = {"ARKK", "ARKQ", "ARKW", "ARKG", "ARKF", "ARKX"}
 MAX_GIT_BLOB_BYTES = 1_000_000
-MODEL_DIR = ROOT / "analytics/ark_parquet"
+MODEL_DIR = ROOT / "analytics"
 NAME = "holdings-latest.parquet"
 MANIFEST = "holdings-latest.manifest.json"
 
@@ -168,7 +168,7 @@ def build(source_dir: Path, output_dir: Path, *, force: bool = False) -> dict:
                 )
             env = {
                 **os.environ,
-                "ARK_PARQUET_DB": str(database),
+                "ARK_DB": str(database),
                 "ARK_PARQUET_OUT": str(pending),
                 "DBT_SEND_ANONYMOUS_USAGE_STATS": "false",
             }

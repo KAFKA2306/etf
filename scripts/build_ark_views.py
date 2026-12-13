@@ -13,7 +13,7 @@ import duckdb
 from collect_ark_holdings import parse_date
 
 FUNDS = ("ARKK", "ARKQ", "ARKW", "ARKG", "ARKF", "ARKX")
-OVERLAP_PROJECT = Path(__file__).resolve().parents[1] / "analytics" / "ark_overlap"
+OVERLAP_PROJECT = Path(__file__).resolve().parents[1] / "analytics"
 
 
 def field(row: dict[str, str], *names: str) -> str:
@@ -129,9 +129,10 @@ def build_overlap(current: dict) -> dict:
                 "dbt", "--log-path", str(run_dir / "logs"), "--no-use-colors", "run",
                 "--project-dir", str(OVERLAP_PROJECT), "--profiles-dir", str(OVERLAP_PROJECT),
                 "--target-path", str(run_dir / "target"),
+                "--select", "ark_shared_holdings", "ark_overlap_matrix",
             ],
             check=True,
-            env={**os.environ, "ARK_OVERLAP_DB": str(database), "DBT_SEND_ANONYMOUS_USAGE_STATS": "false"},
+            env={**os.environ, "ARK_DB": str(database), "ARK_PARQUET_OUT": str(run_dir / "unused.parquet"), "DBT_SEND_ANONYMOUS_USAGE_STATS": "false"},
         )
 
         with duckdb.connect(str(database), read_only=True) as db:
