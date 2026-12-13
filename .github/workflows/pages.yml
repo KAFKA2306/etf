@@ -6,7 +6,7 @@ on:
       - main
     paths:
       - "docs/**"
-      - "site/**"
+      - "src/site/**"
       - "data/ark-views/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -39,7 +39,7 @@ jobs:
           site="$RUNNER_TEMP/etf-pages"
           mkdir -p "$site/data"
           cp -R docs/. "$site/"
-          cp -R site/. "$site/"
+          cp -R src/site/. "$site/"
           cp data/ark-views/latest.json "$site/data/latest.json"
           cp data/ark-views/changes.json "$site/data/changes.json"
           # Both artifacts are required. Never report a successful Pages release

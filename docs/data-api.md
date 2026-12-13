@@ -14,7 +14,7 @@
 - JPX Listed Issues - ETFs: https://www.jpx.co.jp/english/equities/products/etfs/issues/index.html
 - JPX Terms of Use: https://www.jpx.co.jp/english/terms-of-use/index.html
 
-正本は [`data/official/jpx-etf-new-listings-2026.json`](../data/official/jpx-etf-new-listings-2026.json) です。取得時点と原本のSHA-256はマニフェストに保存します。過去の観測は保持し、配布物は `python scripts/build_jpx_api.py` で再生成します。
+正本は [`data/official/jpx-etf-new-listings-2026.json`](../data/official/jpx-etf-new-listings-2026.json) です。取得時点と原本のSHA-256はマニフェストに保存します。過去の観測は保持し、配布物は `python src/build_jpx_api.py` で再生成します。
 
 ## 欠損値
 

@@ -26,21 +26,20 @@
 | --- | --- | --- |
 | ARK保有銘柄 | [ARK公式ETF一覧](https://www.ark-funds.com/our-etfs)・[観測原本](data/ark-holdings/) | [Parquet・dbt](docs/parquet-dbt.md) |
 | JPX新規上場 | [JPX公式一覧](https://www.jpx.co.jp/english/equities/products/etfs/issues/index.html)・[観測原本](data/official/jpx-etf-new-listings-2026.json) | [API仕様](docs/data-api.md)・[上場差分](docs/jpx-listing-brief.md) |
-| 日次価格 | [取得対象](data/ticker-universe.json)・[取得実装](scripts/fetch.py) | [実行設定](scripts/pyproject.toml) |
+| 日次価格 | [取得対象](data/ticker-universe.json)・[取得実装](src/fetch.py) | [実行設定](src/pyproject.toml) |
 
 ARKの[公式CSV取得方法](https://helpcenter.ark-funds.com/where-can-i-download-the-latest-etf-holdings)と[日付の定義](https://helpcenter.ark-funds.com/can-you-explain-the-date-listed-on-the-ark-etf-holdings-documents)に従い、観測日と取得日時を区別します。同一内容は重複保存せず、訂正は追記し、6ファンドの観測日が一致しない場合は保存を拒否します。観測原本とテーマ分類・推定・比較結果を分離します。
 
 保存済みARK原本から比較データを再生成するには、リポジトリのルートで実行します。
 
 ```sh
-uv pip install --group scripts/pyproject.toml:ark
-python scripts/build_ark_views.py
-python scripts/build_ark_parquet.py
+uv pip install --group src/pyproject.toml:ark
+python src/build_ark_views.py
+python src/build_ark_parquet.py
 ```
 
 ## 開発・運用
 
-- [分析モデル](analytics/)：単一のdbtプロジェクト
-- [取得・配布処理と設定](scripts/)：外部データの取得、成果物の生成・配布
+- [ソースコード](src/)：取得・配布処理、画面、実行設定、[単一のdbtプロジェクト](src/dbt/)
 - [自動更新と検証](https://github.com/KAFKA2306/etf/actions)：実際の実行結果
 - [開発規約](AGENTS.md)・[データの概念と制約](ontology/project.yaml)
