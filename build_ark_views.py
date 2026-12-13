@@ -13,7 +13,7 @@ import duckdb
 from collect_ark_holdings import parse_date
 
 FUNDS = ("ARKK", "ARKQ", "ARKW", "ARKG", "ARKF", "ARKX")
-OVERLAP_PROJECT = Path(__file__).resolve().parent / "analytics" / "ark_overlap"
+DBT_PROJECT = Path(__file__).resolve().parent / "analytics"
 
 
 def field(row: dict[str, str], *names: str) -> str:
@@ -83,77 +83,67 @@ def holdings_by_fund(payload: dict) -> dict[str, dict[str, dict[str, str]]]:
     return result
 
 
-def build_changes(previous: dict | None, current: dict) -> dict:
-    current_date = current["snapshots"][0]["as_of"]
-    result = {"as_of": current_date, "previous_as_of": None, "funds": {}}
-    current_funds = holdings_by_fund(current)
-    previous_funds = holdings_by_fund(previous) if previous else {}
-    if previous:
-        result["previous_as_of"] = previous["snapshots"][0]["as_of"]
-    for fund in FUNDS:
-        old = previous_funds.get(fund, {})
-        new = current_funds.get(fund, {})
-        additions = sorted(set(new) - set(old))
-        removals = sorted(set(old) - set(new))
-        changed = []
-        for key in sorted(set(old) & set(new)):
-            old_weight, new_weight = weight(old[key]), weight(new[key])
-            if old_weight != new_weight:
-                changed.append(
-                    {"security": key, "previous_weight": old_weight, "weight": new_weight}
-                )
-        result["funds"][fund] = {
-            "additions": additions,
-            "removals": removals,
-            "weight_changes": changed,
-        }
-    return result
+def build_comparisons(previous: dict | None, current: dict) -> tuple[dict, dict]:
+    def rows(payload):
+        return [
+            (fund, key, weight(row))
+            for fund, securities in holdings_by_fund(payload).items()
+            for key, row in securities.items()
+        ] if payload else []
 
-
-def build_overlap(current: dict) -> dict:
-    per_fund = holdings_by_fund(current)
-    holdings = [(fund, key) for fund, securities in per_fund.items() for key in securities]
-    with TemporaryDirectory(prefix="ark-overlap-") as tmp:
+    with TemporaryDirectory(prefix="etf-dbt-") as tmp:
         run_dir = Path(tmp)
-        database = run_dir / "overlap.duckdb"
+        database = run_dir / "etf.duckdb"
         with duckdb.connect(str(database)) as db:
             db.execute("create schema raw")
             db.execute("create table raw.funds (fund varchar not null)")
             db.executemany("insert into raw.funds values (?)", [(fund,) for fund in FUNDS])
-            db.execute("create table raw.holdings (fund varchar not null, security varchar not null)")
-            if holdings:
-                db.executemany("insert into raw.holdings values (?, ?)", holdings)
-
+            for table, payload in (("holdings", current), ("previous_holdings", previous)):
+                db.execute(f"create table raw.{table} (fund varchar not null, security varchar not null, weight_pct double)")
+                if records := rows(payload):
+                    db.executemany(f"insert into raw.{table} values (?, ?, ?)", records)
         subprocess.run(
-            [
-                "dbt", "--log-path", str(run_dir / "logs"), "--no-use-colors", "run",
-                "--project-dir", str(OVERLAP_PROJECT), "--profiles-dir", str(OVERLAP_PROJECT),
-                "--target-path", str(run_dir / "target"),
-            ],
+            ["dbt", "--log-path", str(run_dir / "logs"), "--no-use-colors", "run",
+             "--project-dir", str(DBT_PROJECT), "--profiles-dir", str(DBT_PROJECT),
+             "--target-path", str(run_dir / "target"), "--select",
+             "+ark_shared_holdings", "+ark_overlap_matrix", "+ark_holding_changes"],
             check=True,
-            env={**os.environ, "ARK_OVERLAP_DB": str(database), "DBT_SEND_ANONYMOUS_USAGE_STATS": "false"},
+            env={**os.environ, "ETF_DBT_DB": str(database), "DBT_SEND_ANONYMOUS_USAGE_STATS": "false"},
         )
-
         with duckdb.connect(str(database), read_only=True) as db:
             shared_rows = db.execute(
-                "select security, funds, fund_count from main.ark_shared_holdings "
-                "order by fund_count desc, security"
+                "select security, funds, fund_count from main.ark_shared_holdings order by fund_count desc, security"
             ).fetchall()
-            pair_rows = db.execute(
-                "select left_fund, right_fund, shared_count from main.ark_overlap_matrix"
+            pair_rows = db.execute("select left_fund, right_fund, shared_count from main.ark_overlap_matrix").fetchall()
+            change_rows = db.execute(
+                "select fund, security, change_type, previous_weight, weight from main.ark_holding_changes order by fund, security"
             ).fetchall()
 
-    shared = [
-        {"security": security, "funds": funds, "fund_count": count}
-        for security, funds, count in shared_rows
-    ]
-    pair_counts = {(left, right): count for left, right, count in pair_rows}
-    matrix = {left: {right: pair_counts[left, right] for right in FUNDS} for left in FUNDS}
-    return {
-        "as_of": current["snapshots"][0]["as_of"],
-        "shared_holdings": shared,
-        "matrix": matrix,
+    as_of = current["snapshots"][0]["as_of"]
+    changes = {
+        "as_of": as_of,
+        "previous_as_of": previous["snapshots"][0]["as_of"] if previous else None,
+        "funds": {fund: {"additions": [], "removals": [], "weight_changes": []} for fund in FUNDS},
     }
+    for fund, security, kind, old, new in change_rows:
+        result = changes["funds"][fund]
+        if kind == "addition":
+            result["additions"].append(security)
+        elif kind == "removal":
+            result["removals"].append(security)
+        else:
+            result["weight_changes"].append({"security": security, "previous_weight": old, "weight": new})
+
+    pair_counts = {(left, right): count for left, right, count in pair_rows}
+    overlap = {
+        "as_of": as_of,
+        "shared_holdings": [
+            {"security": security, "funds": funds, "fund_count": count}
+            for security, funds, count in shared_rows
+        ],
+        "matrix": {left: {right: pair_counts[left, right] for right in FUNDS} for left in FUNDS},
+    }
+    return changes, overlap
 
 
 def snapshot_provenance_complete(snapshot: dict) -> bool:
@@ -234,10 +224,11 @@ def build(root: Path, output_dir: Path) -> None:
             for item in current["snapshots"]
         },
     }
+    changes, overlap = build_comparisons(previous, current)
     outputs = {
         "latest.json": latest,
-        "changes.json": build_changes(previous, current),
-        "overlap.json": build_overlap(current),
+        "changes.json": changes,
+        "overlap.json": overlap,
         "readiness.json": build_readiness(history),
     }
     for name, payload in outputs.items():

@@ -1,0 +1,11 @@
+etf:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('ETF_DBT_DB') }}"
+      schema: main
+      threads: 1
+      settings:
+        threads: 1
+        TimeZone: UTC

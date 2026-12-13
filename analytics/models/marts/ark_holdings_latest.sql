@@ -1,7 +1,7 @@
 {{
     config(
         materialized='external',
-        location=env_var('ARK_PARQUET_OUT'),
+        location=env_var('ARK_PARQUET_OUT', 'holdings-latest.parquet'),
         format='parquet',
         options={'compression': 'zstd', 'row_group_size': 100000}
     )
@@ -10,5 +10,5 @@
 select
     as_of, fund, security, ticker, company, shares,
     market_value_usd, weight_pct, source_sha256, source_csv_url
-from {{ ref('stg_ark_holdings') }}
+from {{ ref('stg_ark__holdings') }}
 order by fund, weight_pct desc, security

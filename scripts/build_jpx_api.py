@@ -3,7 +3,11 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
-from collections import Counter
+import os
+import subprocess
+from tempfile import TemporaryDirectory
+
+import duckdb
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,12 +54,31 @@ def build() -> dict[str, object]:
         writer.writeheader()
         writer.writerows(records)
 
-    facets = {
-        "management_company": dict(sorted(Counter(row["management_company"] for row in records).items())),
-        "listing_month": dict(sorted(Counter(row["listing_date"][:7] for row in records).items())),
-        "active_etf": {"false": sum(not row["active_etf"] for row in records), "true": sum(row["active_etf"] for row in records)},
-        "indicative_nav": {"false": sum(not row["indicative_nav"] for row in records), "true": sum(row["indicative_nav"] for row in records)},
-    }
+    with TemporaryDirectory(prefix="etf-jpx-") as tmp:
+        scratch = Path(tmp)
+        db_path = scratch / "etf.duckdb"
+        with duckdb.connect(str(db_path)) as db:
+            db.execute("create schema raw")
+            db.execute("""create table raw.listings (
+                management_company varchar, listing_date varchar,
+                active_etf boolean, indicative_nav boolean
+            )""")
+            db.executemany("insert into raw.listings values (?, ?, ?, ?)", [
+                (row["management_company"], row["listing_date"], row["active_etf"], row["indicative_nav"])
+                for row in records
+            ])
+        project = ROOT / "analytics"
+        subprocess.run([
+            "dbt", "--no-use-colors", "--log-path", str(scratch / "logs"),
+            "run", "--project-dir", str(project), "--profiles-dir", str(project),
+            "--target-path", str(scratch / "target"), "--select", "jpx_listing_facets",
+        ], check=True, env={**os.environ, "ETF_DBT_DB": str(db_path), "DBT_SEND_ANONYMOUS_USAGE_STATS": "false"})
+        with duckdb.connect(str(db_path), read_only=True) as db:
+            facet_rows = db.execute("select facet, value, count from main.jpx_listing_facets order by facet, value").fetchall()
+    facets = {"management_company": {}, "listing_month": {},
+              "active_etf": {"false": 0, "true": 0}, "indicative_nav": {"false": 0, "true": 0}}
+    for facet, value, count in facet_rows:
+        facets[facet][value] = count
     (OUT / "facets.json").write_bytes(canonical_bytes(facets))
 
     distributions = {}

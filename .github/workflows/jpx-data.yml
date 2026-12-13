@@ -19,6 +19,8 @@ jobs:
           python-version: '3.12'
       - name: Compile
         run: python -m compileall scripts
+      - name: Install dbt dependencies
+        run: python -m pip install -r requirements-ark-views.txt
       - name: Build API
         run: python scripts/build_jpx_api.py
       - uses: actions/upload-artifact@v4

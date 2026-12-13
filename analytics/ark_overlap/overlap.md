@@ -14,10 +14,10 @@ sources:
     resource: "/models/sources.yml"
     title: "dbtの入力定義"
   - id: "shared-model"
-    resource: "/models/ark_shared_holdings.sql"
+    resource: "/../models/marts/ark_shared_holdings.sql"
     title: "共有銘柄モデル"
   - id: "matrix-model"
-    resource: "/models/ark_overlap_matrix.sql"
+    resource: "/../models/marts/ark_overlap_matrix.sql"
     title: "重なり行列モデル"
 generated:
   by: "codex/gpt-6"
@@ -28,8 +28,8 @@ generated:
 
 ARK公式の保有銘柄データを保存した最新スナップショットから、複数のファンドが保有する銘柄と、ファンド同士で重なる銘柄数を集計します。入力はファンドと銘柄IDの組につき1行です。[^ark-funds][^holdings-source]
 
-- [共有銘柄一覧](models/ark_shared_holdings.sql)は、複数ファンドに共通する銘柄につき1行を返します。[^shared-model]
-- [重なり行列](models/ark_overlap_matrix.sql)は、6本の対象ファンドの組につき1行を返します。重なりは銘柄数で表し、共通銘柄がなければ0、対角セルはそのファンドの銘柄数です。[^matrix-model]
+- [共有銘柄一覧](../models/marts/ark_shared_holdings.sql)は、複数ファンドに共通する銘柄につき1行を返します。[^shared-model]
+- [重なり行列](../models/marts/ark_overlap_matrix.sql)は、6本の対象ファンドの組につき1行を返します。重なりは銘柄数で表し、共通銘柄がなければ0、対角セルはそのファンドの銘柄数です。[^matrix-model]
 
 リポジトリのルートで `python build_ark_views.py` を実行すると、一時DuckDBで `dbt run` が走り、集計結果を `data/ark-views/overlap.json` に出力します。
 

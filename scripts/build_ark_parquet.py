@@ -20,7 +20,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 FUNDS = {"ARKK", "ARKQ", "ARKW", "ARKG", "ARKF", "ARKX"}
 MAX_GIT_BLOB_BYTES = 1_000_000
-MODEL_DIR = ROOT / "analytics/ark_parquet"
+MODEL_DIR = ROOT / "analytics"
 NAME = "holdings-latest.parquet"
 MANIFEST = "holdings-latest.manifest.json"
 
@@ -168,7 +168,7 @@ def build(source_dir: Path, output_dir: Path, *, force: bool = False) -> dict:
                 )
             env = {
                 **os.environ,
-                "ARK_PARQUET_DB": str(database),
+                "ETF_DBT_DB": str(database),
                 "ARK_PARQUET_OUT": str(pending),
                 "DBT_SEND_ANONYMOUS_USAGE_STATS": "false",
             }
@@ -177,7 +177,7 @@ def build(source_dir: Path, output_dir: Path, *, force: bool = False) -> dict:
                 "run", "--project-dir", str(MODEL_DIR),
                 "--profiles-dir", str(MODEL_DIR),
                 "--target-path", str(scratch / "target"),
-                "--select", "ark_holdings_latest",
+                "--select", "+ark_holdings_latest",
             ], check=True, cwd=str(ROOT), env=env)
             with duckdb.connect() as db:
                 count, distinct_count, min_date, max_date = db.execute(

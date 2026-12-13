@@ -1,9 +1,0 @@
-version: 2
-
-sources:
-  - name: ark_latest
-    schema: raw
-    tables:
-      - name: funds
-      - name: holdings
-        description: One row per fund and normalized security identifier in the selected ARK snapshot.
