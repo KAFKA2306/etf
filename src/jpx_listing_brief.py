@@ -12,16 +12,17 @@ def manifest_hash(snapshot):
 def validate_snapshot(snapshot):
     for key in ("schema_version","source_url","retrieved_at","records"):
         if key not in snapshot: raise ValueError(f"snapshot missing {key}")
-    seen=set()
+    records = {}
     for row in snapshot["records"]:
         missing=[f for f in FIELDS if f not in row]
         if missing: raise ValueError(f"record {row.get('code','?')} missing {','.join(missing)}")
         code=str(row["code"])
-        if code in seen: raise ValueError(f"duplicate code {code}")
-        seen.add(code)
+        if code in records: raise ValueError(f"duplicate code {code}")
+        records[code] = row
+    return records
 def diff_snapshots(before,after):
-    validate_snapshot(before); validate_snapshot(after)
-    old={str(r["code"]):r for r in before["records"]}; new={str(r["code"]):r for r in after["records"]}; out=[]
+    old, new = validate_snapshot(before), validate_snapshot(after)
+    out = []
     for code in sorted(old.keys()|new.keys()):
         before_row, after_row = old.get(code, {}), new.get(code, {})
         changes = {
@@ -48,7 +49,18 @@ def watch_match(item,watch):
 def build_brief(before,after,watch):
     if watch.get("schema_version")!="1.0.0": raise ValueError("unsupported watchlist schema_version")
     items=[x for x in diff_snapshots(before,after) if watch_match(x,watch)]
-    return {"schema_version":"1.0.0","watchlist":{"id":watch["id"],"label":watch.get("label",watch["id"])},"provenance":{"before":{"source_url":before["source_url"],"retrieved_at":before["retrieved_at"],"manifest_sha256":manifest_hash(before)},"after":{"source_url":after["source_url"],"retrieved_at":after["retrieved_at"],"manifest_sha256":manifest_hash(after)}},"summary":{s:sum(i["state"]==s for i in items) for s in STATES},"items":items}
+    provenance = {
+        name: {"source_url": snapshot["source_url"], "retrieved_at": snapshot["retrieved_at"],
+               "manifest_sha256": manifest_hash(snapshot)}
+        for name, snapshot in (("before", before), ("after", after))
+    }
+    return {
+        "schema_version": "1.0.0",
+        "watchlist": {"id": watch["id"], "label": watch.get("label", watch["id"])},
+        "provenance": provenance,
+        "summary": {s: sum(i["state"] == s for i in items) for s in STATES},
+        "items": items,
+    }
 def markdown(brief):
     p=brief["provenance"]
     lines=[f'# JPX ETF listing brief: {brief["watchlist"]["label"]}',"",f'Before: {p["before"]["retrieved_at"]} ({p["before"]["manifest_sha256"]})',f'After: {p["after"]["retrieved_at"]} ({p["after"]["manifest_sha256"]})',"","| State | Code | Fund |","|---|---|---|"]
