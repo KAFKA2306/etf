@@ -28,6 +28,18 @@ ETFの根拠データと利用者向け比較を担当する。主要な正本�
 
 人間が読む文書・説明・コメントは日本語を原則とする。識別子、コマンド、API名、公式名称、原文引用は必要に応じて原表記を保ち、不要な日英併記はしない。既存の英語文書は更新時に意味と契約を保って日本語化する。[Kafstyler共通規約](https://github.com/KAFKA2306/kafstyler/blob/main/AGENTS.md)に従う。
 
+## ポートフォリオ最適化の実装契約
+
+主教材は Daniel P. Palomar, [Portfolio Optimization: Theory and Application](https://doi.org/10.1017/9781009428095)（Cambridge University Press, 2025）。理論の原典は Harry Markowitz, [Portfolio Selection: Efficient Diversification of Investments](https://www.jstor.org/stable/j.ctt1bh4c8h)（1959）。教科書の全手法を実装することではなく、再現可能な投信配分と期間外比較を成果とする。
+
+- [第6章：ポートフォリオの基礎](https://portfoliooptimizationbook.com/book/6-portfolio-101.html)：公式の円建て分配金再投資基準価額から同じ評価日の単純収益率を生成する。運用費用を二重控除しない。配分は非負・合計1を基本とし、制約、リバランス、配分ドリフト、回転率、取引費用・税の扱いを明記する。
+- [第7章：現代ポートフォリオ理論](https://portfoliooptimizationbook.com/book/7-MPT.html)：学習期間の平均ベクトル μ と共分散行列 Σ から、期待収益率 wᵀμ、分散 wᵀΣw を評価する。最小分散、最大Sharpe（円建て無リスク金利とゼロ分散時の扱いを明示）、リスク制約付き最大期待収益率、効率的フロンティアを比較する。連続問題は適切な凸最適化手法と解の実行可能性・数値許容誤差を確認する。格子探索は刻み付き近似と明記し、連続問題の厳密解と呼ばない。
+- [第3章6節：縮小推定](https://portfoliooptimizationbook.com/book/3.6-prior-information-shrinkage-factor-models-and-blacklitterman.html)・[第14章：頑健な配分](https://portfoliooptimizationbook.com/book/14-robust-portfolios.html)：標本平均・共分散の推定誤差を扱う。標本共分散と縮小推定等を同じデータ・制約で比較し、配分の安定性と期間外成績で採否を決める。推定法の設定も評価期間から逆算しない。
+- [第8章：バックテスト](https://portfoliooptimizationbook.com/book/8-backtesting.html)：銘柄の購入可能性と情報の公表時点を各判断時点で固定し、学習・設定選択・期間外評価を時系列で分離する。固定配分の期間外評価とウォークフォワード再最適化を区別する。単独投信・厳密な1/N・事前固定の広域指数投信と同じ期間・費用条件で比較し、年率平均収益率、CAGR、年率変動率、Sharpe、最大ドローダウン、回転率、費用を示す。期間外結果を見て候補や設定を再選択しない。
+- CVaR・リスクパリティ・頑健最適化等は基本モデルとの期間外比較で目的に寄与する場合に限り採用する。データ変換・評価は既存の `src/dbt/` に集約し、連続最適化をSQLで安全に解けない場合だけ標準ソルバーを薄い計算境界として利用する。別dbt・別CI・重複評価器を増やさない。入力版、学習・評価期間、推定法、制約、解法、比較対象を出力し、未実行・欠損・失敗を実績に変えない。
+
+実装と残る検証は [Issue #64](https://github.com/KAFKA2306/etf/issues/64) に集約する。
+
 ## 自律実行
 
 1. 作業選択前に現行 `main`、README、未解決Issue・PR、ワークフロー、正本スナップショット・マニフェスト、公開Pages・APIを読む。
