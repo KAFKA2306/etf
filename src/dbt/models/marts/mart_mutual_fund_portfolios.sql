@@ -2,7 +2,7 @@
 -- 対象は国内公募の非上場投資信託。公式の円建て分配金再投資基準価額を版付き月次表として入力する。
 -- 各ファンド・各月につき1行とし、全ファンドで同じ月末評価日を使う。
 -- CSVの列: fund_id,valuation_date,total_return_nav_jpy,source_url,source_sha256,retrieved_at
--- 学習期間の終了時点で利用可能だった情報から対象ファンドを選ぶ。
+-- 対象ファンドIDは学習終了時点の情報から事前に固定し、portfolio_fund_idsで指定する。
 -- このモデルはデータの取得・購入可否の推定を行わず、時点整合性を自動保証しない。
 -- 基準価額には運用費用が反映済みのため、信託報酬や為替を二重調整しない。
 -- 月次リバランス、非負・合計100%の配分。税金・売買費用は含めない。
@@ -11,7 +11,7 @@
 -- 比較基準は刻みとは独立した厳密な1/Nと各単一投信。学習後に選んだ配分と比較基準だけを期間外評価する。
 -- ARK用のdbt依存を導入し、リポジトリのルートから実行する:
 -- ARK_DB=/tmp/etf-portfolio.duckdb dbt run --project-dir src/dbt --profiles-dir src/dbt \
---   --select mart_mutual_fund_portfolios --vars '{"portfolio_enabled":true,"portfolio_nav_csv":"/absolute/panel.csv","portfolio_start":"2020-12-01","portfolio_train_end":"2024-12-01","portfolio_end":"2025-12-01"}'
+--   --select mart_mutual_fund_portfolios --vars '{"portfolio_enabled":true,"portfolio_fund_ids":["投信ID1","投信ID2"],"portfolio_nav_csv":"/absolute/panel.csv","portfolio_start":"2020-12-01","portfolio_train_end":"2024-12-01","portfolio_end":"2025-12-01"}'
 -- 基準価額の定義: https://faq1.am.mufg.jp/answer/660f62c3b2e2fad884e65f5c/
 -- 投信の母集団: https://www.imaj.or.jp/find/
 -- 公式時系列データの取得候補（CSVの実物・利用条件は別途検証）:
@@ -51,7 +51,11 @@ panel as (
 ),
 funds as (
     select fund_id, row_number() over (order by fund_id) as fund_index
-    from (select distinct fund_id from panel)
+    from (select unnest([
+        {% for fund_id in var('portfolio_fund_ids', []) %}
+        '{{ fund_id | replace("'", "''") }}'{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ]::varchar[]) as fund_id)
 ),
 quality as (
     select
@@ -73,6 +77,11 @@ month_quality as (
 validated as (
     select parameters.*,
         case when n_funds between 2 and 8
+            and n_funds = (select count(*) from funds)
+            and n_funds = (select count(distinct fund_id) from funds)
+            and not exists (select 1 from panel p where not exists (
+                select 1 from funds f where f.fund_id = p.fund_id
+            ))
             and grid_units in (5, 10)
             and date_diff('month', start_month, train_end) >= 24
             and date_diff('month', train_end, end_month) >= 12
@@ -83,7 +92,7 @@ validated as (
             and not exists (
                 select 1 from month_quality where dates <> 1 or n <> n_funds
             )
-        then n_funds else error('投信2～8本、欠損・日付欠落のない共通月次基準価額、出典、学習24か月以上、期間外12か月以上、配分刻み5または10が必要です')
+        then n_funds else error('事前指定の投信ID2～8本と一致する、欠損・日付欠落のない共通月次基準価額、出典、学習24か月以上、期間外12か月以上、配分刻み5または10が必要です')
         end as n_funds
     from parameters cross join quality
 ),
