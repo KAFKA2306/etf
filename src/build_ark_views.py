@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+from itertools import groupby
 from pathlib import Path
+from typing import Iterator
 from collect_ark_holdings import FUNDS, holding_identity as security_key, parse_date
 
 from build_ark_parquet import build as build_models
@@ -41,21 +43,18 @@ def audit_snapshot(snapshot: dict) -> dict[str, float | int]:
     }
 
 
-def load_history(root: Path) -> tuple[list[dict], Path]:
-    by_date: dict[str, tuple[str, Path, dict]] = {}
-    for path in sorted(root.glob("*/*.json")):
-        payload = json.loads(path.read_text(encoding="utf-8"))
-        dates = {parse_date(str(s["as_of"])) for s in payload["snapshots"]}
-        if len(dates) != 1:
-            raise ValueError(f"{path}: inconsistent as-of dates")
-        key = next(iter(dates))
-        retrieved = max(str(s["retrieved_at"]) for s in payload["snapshots"])
-        if key not in by_date or retrieved > by_date[key][0]:
-            by_date[key] = (retrieved, path, payload)
-    if not by_date:
-        raise ValueError("no ARK holdings snapshots found")
-    ordered = [by_date[k] for k in sorted(by_date)]
-    return [item[2] for item in ordered], ordered[-1][1]
+def load_history(root: Path) -> Iterator[tuple[Path, dict]]:
+    for day, paths in groupby(sorted(root.glob("*/*.json")), key=lambda path: path.parent.name):
+        latest = None
+        for path in paths:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            dates = {parse_date(str(s["as_of"])) for s in payload["snapshots"]}
+            if dates != {day}:
+                raise ValueError(f"{path}: inconsistent as-of dates or snapshot path")
+            retrieved = max(str(s["retrieved_at"]) for s in payload["snapshots"])
+            if latest is None or retrieved > latest[0]:
+                latest = (retrieved, path, payload)
+        yield latest[1], latest[2]
 
 
 def holdings_by_fund(payload: dict) -> dict[str, dict[str, dict[str, str]]]:
@@ -121,11 +120,14 @@ def snapshot_audit_clean(snapshot: dict) -> bool:
     )
 
 
-def build_readiness(history: list[dict]) -> dict:
-    daily_sets_complete = 0
+def build_readiness(history: Iterator[tuple[Path, dict]]) -> tuple[dict, Path, dict, dict | None]:
+    daily_sets_complete = observed = 0
     provenance_complete = True
     audit_clean = True
-    for payload in history:
+    previous = current = None
+    for source_path, payload in history:
+        previous, current = current, payload
+        observed += 1
         snapshots = payload["snapshots"]
         funds = {snapshot.get("fund") for snapshot in snapshots}
         if funds == set(FUNDS) and len(snapshots) == len(FUNDS):
@@ -137,8 +139,8 @@ def build_readiness(history: list[dict]) -> dict:
             snapshot_audit_clean(snapshot) for snapshot in snapshots
         )
 
-    observed = len(history)
-    current = history[-1]
+    if current is None:
+        raise ValueError("no ARK holdings snapshots found")
     current_funds = sorted(snapshot["fund"] for snapshot in current["snapshots"])
     checks = {
         "all_daily_sets_have_six_funds": daily_sets_complete == observed,
@@ -154,17 +156,15 @@ def build_readiness(history: list[dict]) -> dict:
         "checks": checks,
         "complete": all(checks.values()),
         "completion_rule": "Complete when every stored official ARK holdings daily set contains all six thematic ETFs with complete provenance and clean identity/weight audits. Observed trading-day count is informational only.",
-    }
+    }, source_path, current, previous
 
 
 def build(root: Path, output_dir: Path, *, force: bool = False) -> None:
-    history, source_path = load_history(root)
+    readiness, source_path, current, previous = build_readiness(load_history(root))
     output_dir.mkdir(parents=True, exist_ok=True)
-    current = history[-1]
-    previous = history[-2] if len(history) > 1 else None
     latest = {
         "as_of": current["snapshots"][0]["as_of"],
-        "snapshot_count": len(history),
+        "snapshot_count": readiness["observed_trading_days"],
         "funds": {
             item["fund"]: {
                 "row_count": item["row_count"],
@@ -180,7 +180,7 @@ def build(root: Path, output_dir: Path, *, force: bool = False) -> None:
         "latest.json": latest,
         "changes.json": changes_view(previous, current, changes),
         "overlap.json": overlap_view(current, shared, pairs),
-        "readiness.json": build_readiness(history),
+        "readiness.json": readiness,
     }
     for name, payload in outputs.items():
         (output_dir / name).write_text(
