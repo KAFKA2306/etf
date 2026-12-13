@@ -60,7 +60,7 @@ python -m pip install -r scripts/requirements-ark-views.txt
 python scripts/build_ark_views.py
 ```
 
-raw snapshotから決定的に再生成します。Overlapの集計は[ARK overlapの定義とdbtモデル](analytics/ark_overlap/index.md)を参照してください。このフォルダはObsidianでVaultとして開けます。
+raw snapshotから決定的に再生成します。Overlapの集計は[ARK overlapの定義とdbtモデル](docs/parquet-dbt.md#保有銘柄の重なり)を参照してください。文書は `docs/` に集約しています。
 
 ## 自動取得
 
