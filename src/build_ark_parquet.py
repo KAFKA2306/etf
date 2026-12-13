@@ -17,6 +17,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from collect_ark_holdings import FUNDS as ARK_FUNDS
+from collect_ark_holdings import holding_identity
 
 ROOT = Path(__file__).resolve().parents[1]
 FUNDS = set(ARK_FUNDS)
@@ -92,7 +93,7 @@ def snapshot_rows(payload: dict) -> list[tuple]:
             row_date = row.get("date") or row.get("Date")
             if row_date and snapshot_date(str(row_date)) != as_of:
                 raise ValueError(f"{fund}: mixed as_of in holding row ({row_date})")
-            security = (row.get("cusip") or row.get("ticker") or row.get("company") or "").strip()
+            security = holding_identity(row)
             company = (row.get("company") or "").strip()
             if not security or not company or security in seen:
                 raise ValueError(f"{fund}: missing or duplicate holding identity")

@@ -153,7 +153,16 @@ jobs:
           ]
           for key in ("schema_version", "source_snapshot", "source_snapshot_sha256", "record_count", "fund_count", "as_of"):
               assert old_manifest[key] == new_manifest[key], key
-          print("VERIFIED: same-input JSON, Parquet schema/values and source provenance parity")
+          import sys
+          sys.path.insert(0, "src")
+          from build_ark_parquet import snapshot_rows
+          payload = json.loads(Path(new_manifest["source_snapshot"]).read_text())
+          before = snapshot_rows(payload)
+          row = next(r for snap in payload["snapshots"] for r in snap["holdings"]
+                     if r.get("cusip") and r.get("ticker") and r["cusip"] != r["ticker"])
+          row["CUSIP"] = row.pop("cusip")
+          assert snapshot_rows(payload) == before, "CUSIP capitalization changed identity"
+          print("VERIFIED: same-input JSON, Parquet schema/values, source provenance and CUSIP identity parity")
           PY
       - name: Verify Pages inputs
         if: github.event_name == 'pull_request' && (steps.plan.outputs.pages == 'true' || steps.plan.outputs.ark == 'true')

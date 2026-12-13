@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from collect_ark_holdings import FUNDS, parse_date
+from collect_ark_holdings import FUNDS, holding_identity as security_key, parse_date
 
 from build_ark_parquet import build as build_models
 
@@ -15,14 +15,6 @@ def field(row: dict[str, str], *names: str) -> str:
         if value:
             return str(value).strip()
     return ""
-
-
-def security_key(row: dict[str, str]) -> str:
-    return (
-        field(row, "cusip", "CUSIP")
-        or field(row, "ticker", "Ticker")
-        or field(row, "company", "Company", "company_name", "Company Name")
-    )
 
 
 def weight(row: dict[str, str]) -> float | None:
