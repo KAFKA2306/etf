@@ -98,7 +98,7 @@ def build_comparisons(previous: dict | None, current: dict) -> tuple[dict, dict]
             db.execute("create schema raw")
             db.execute("create table raw.funds (fund varchar not null)")
             db.executemany("insert into raw.funds values (?)", [(fund,) for fund in FUNDS])
-            for table, payload in (("holdings", current), ("previous_holdings", previous)):
+            for table, payload in (("comparison_holdings", current), ("previous_holdings", previous)):
                 db.execute(f"create table raw.{table} (fund varchar not null, security varchar not null, weight_pct double)")
                 if records := rows(payload):
                     db.executemany(f"insert into raw.{table} values (?, ?, ?)", records)

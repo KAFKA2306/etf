@@ -9,7 +9,7 @@ select
     end as change_type,
     p.weight_pct as previous_weight,
     c.weight_pct as weight
-from {{ source('ark_snapshot', 'holdings') }} c
-full outer join {{ source('ark_snapshot', 'previous_holdings') }} p
+from {{ source('ark_comparison', 'comparison_holdings') }} c
+full outer join {{ source('ark_comparison', 'previous_holdings') }} p
     on c.fund = p.fund and c.security = p.security
 where p.security is null or c.security is null or c.weight_pct is distinct from p.weight_pct

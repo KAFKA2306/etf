@@ -1,11 +1,16 @@
 version: 2
 
 sources:
-  - name: ark_snapshot
+  - name: ark_comparison
     schema: raw
     tables:
       - name: funds
       - name: previous_holdings
+      - name: comparison_holdings
+
+  - name: ark_snapshot
+    schema: raw
+    tables:
       - name: holdings
         description: "Rows selected from the latest complete six-fund ARK source snapshot."
 

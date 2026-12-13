@@ -34,26 +34,6 @@ def build() -> dict[str, object]:
     if records != sorted(records, key=lambda row: (row["listing_date"], row["code"])):
         raise ValueError("records must be sorted by listing_date and code")
 
-    OUT.mkdir(parents=True, exist_ok=True)
-    listings = {
-        "schema_version": "1.0.0",
-        "publisher": source["publisher"],
-        "source_url": source["source_url"],
-        "retrieved_at": source["retrieved_at"],
-        "count": len(records),
-        "records": records,
-    }
-    (OUT / "listings.json").write_bytes(canonical_bytes(listings))
-
-    fields = [
-        "listing_date", "code", "fund_name", "index_name", "management_company",
-        "trading_unit", "trust_fee_percent", "indicative_nav", "active_etf",
-    ]
-    with (OUT / "listings.csv").open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields)
-        writer.writeheader()
-        writer.writerows(records)
-
     with TemporaryDirectory(prefix="etf-jpx-") as tmp:
         scratch = Path(tmp)
         db_path = scratch / "etf.duckdb"
@@ -79,6 +59,26 @@ def build() -> dict[str, object]:
               "active_etf": {"false": 0, "true": 0}, "indicative_nav": {"false": 0, "true": 0}}
     for facet, value, count in facet_rows:
         facets[facet][value] = count
+    OUT.mkdir(parents=True, exist_ok=True)
+    listings = {
+        "schema_version": "1.0.0",
+        "publisher": source["publisher"],
+        "source_url": source["source_url"],
+        "retrieved_at": source["retrieved_at"],
+        "count": len(records),
+        "records": records,
+    }
+    (OUT / "listings.json").write_bytes(canonical_bytes(listings))
+
+    fields = [
+        "listing_date", "code", "fund_name", "index_name", "management_company",
+        "trading_unit", "trust_fee_percent", "indicative_nav", "active_etf",
+    ]
+    with (OUT / "listings.csv").open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(records)
+
     (OUT / "facets.json").write_bytes(canonical_bytes(facets))
 
     distributions = {}
