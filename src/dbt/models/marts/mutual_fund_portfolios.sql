@@ -4,7 +4,7 @@
 -- 翌月適用の月次評価。税・約定時差は対象外。候補集合による近似であり連続解ではない。
 -- vars: portfolio_fund_ids, portfolio_nav_csv, portfolio_start, portfolio_train_end, portfolio_end,
 -- portfolio_risk_free_annual, portfolio_risk_cap, portfolio_fixed_weights (ID昇順), portfolio_turnover_cost.
--- optional: portfolio_grid_units=5 (5/10), portfolio_shrinkage=0.1.
+-- optional: portfolio_grid_units=5 (5/10), portfolio_shrinkage=0.1, portfolio_mean_shrinkage=0.5, portfolio_max_weight=1.0.
 with recursive
 parameters as (
     select
@@ -16,6 +16,8 @@ parameters as (
         {{ var('portfolio_risk_cap', -1) | float }}::double as risk_cap,
         {{ var('portfolio_turnover_cost', -1) | float }}::double as turnover_cost,
         {{ var('portfolio_shrinkage', 0.1) | float }}::double as shrinkage,
+        {{ var('portfolio_mean_shrinkage', 0.5) | float }}::double as mean_shrinkage,
+        {{ var('portfolio_max_weight', 1.0) | float }}::double as max_weight,
         [{% for w in var('portfolio_fixed_weights', []) %}{{ w | float }}{% if not loop.last %},{% endif %}{% endfor %}]::double[] as fixed_weights
 ),
 raw as (
@@ -75,6 +77,8 @@ validated as (
             and isfinite(risk_cap) and risk_cap>0
             and isfinite(turnover_cost) and turnover_cost between 0 and 0.1
             and shrinkage between 0 and 1
+            and mean_shrinkage between 0 and 1
+            and max_weight between 1.0/n_funds and 1
             and len(fixed_weights)=n_funds and abs(list_sum(fixed_weights)-1)<1e-9
             and list_min(fixed_weights)>=0 and list_max(fixed_weights)<=1
         then n_funds else error('投信・日次NAV・公表日・購入可能日・共通月末・36学習/12評価月・リスク/費用/固定配分の入力契約違反')
@@ -97,7 +101,7 @@ decisions as (
     cross join (values (0),(1)) s(sample)
     where r.month>v.train_end and date_diff('month',v.start_month,v.train_end)>=w.lookback
 ),
-moments as (
+sample_moments as (
     select d.evaluation_month,d.lookback,d.shrink,a.fund_index as i,b.fund_index as j,
         avg(a.monthly_return)*12 as mu,
         covar_samp(a.monthly_return,b.monthly_return)*12 *
@@ -107,6 +111,11 @@ moments as (
     join fund_returns b on b.month=a.month
     group by d.evaluation_month,d.lookback,d.shrink,a.fund_index,b.fund_index
     having count(a.monthly_return)=d.lookback and count(b.monthly_return)=d.lookback
+),
+moments as (
+    select m.* replace (case when m.shrink=0 then m.mu else
+        (1-v.mean_shrinkage)*m.mu+v.mean_shrinkage*avg(m.mu) over (partition by m.evaluation_month,m.lookback,m.shrink,m.j) end as mu)
+    from sample_moments m cross join validated v
 ),
 allocations(i,remaining,units) as (
     select 0::bigint,grid_units::bigint,[]::integer[] from validated
@@ -122,7 +131,7 @@ grid as (
     select list_transform(range(1,n_funds+1),lambda i: 1.0/n_funds) from validated
 ),
 candidates as (
-    select 'candidate' as role,weights from grid
+    select 'candidate' as role,weights from grid cross join validated where list_max(weights)<=max_weight+1e-12
     union all select 'equal_weight',list_transform(range(1,n_funds+1),lambda i: 1.0/n_funds) from validated
     union all select 'fixed',fixed_weights from validated
     union all select 'single:'||f.fund_id,list_transform(range(1,n_funds+1),lambda i: (i=f.fund_index)::double)
@@ -206,6 +215,6 @@ select evaluation_month,(evaluation_month-lookback*interval '1 month')::date as 
     to_json(map(fund_ids,weights)) as allocation,
     annual_mean as train_annual_mean,annual_volatility as train_annual_volatility,train_sharpe,
     monthly_return,cumulative_wealth,drawdown,turnover,cagr,sharpe,rolling_sharpe,annual_turnover,max_drawdown,
-    grid_units,risk_free_annual,risk_cap,turnover_cost,source_sha256s
+    grid_units,case when shrink=0 then 0.0 else mean_shrinkage end as mean_shrinkage,max_weight,risk_free_annual,risk_cap,turnover_cost,source_sha256s
 from series cross join identities cross join provenance cross join validated
 order by evaluation_month,training_months,covariance_shrinkage,strategy_id,train_annual_volatility,allocation
