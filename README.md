@@ -60,10 +60,10 @@ print(duckdb.connect().execute(
 
 ```sh
 python scripts/build_jpx_api.py
-python scripts/jpx_listing_brief.py BEFORE.json AFTER.json --watchlist config/jpx-watchlist.json --out build/jpx-brief
+python scripts/jpx_listing_brief.py BEFORE.json AFTER.json --watchlist scripts/jpx-watchlist.json --out build/jpx-brief
 ```
 
-上場差分はコードと正準項目で比較し、出典・取得時刻・原本SHA-256付きのbrief.jsonとbrief.mdを生成する。[watchlist](config/jpx-watchlist.json)は完全一致 `values` または大文字小文字を区別しない `contains` を使い、空のrulesは全件を選ぶ。必須項目が欠ければ失敗する。状態はADDED、CHANGED、UNCHANGED、REMOVED_FROM_CURRENT_SNAPSHOT。最後は後のスナップショットにないことを示し、上場廃止とは同義でない。UIにCTAを設ける場合は `jpx_brief_open` / `jpx_brief_source_open` に `schema_version: 1`、`watchlist_id`、`synthetic: false` を付け、テストは `synthetic: true` とする。
+上場差分はコードと正準項目で比較し、出典・取得時刻・原本SHA-256付きのbrief.jsonとbrief.mdを生成する。[watchlist](scripts/jpx-watchlist.json)は完全一致 `values` または大文字小文字を区別しない `contains` を使い、空のrulesは全件を選ぶ。必須項目が欠ければ失敗する。状態はADDED、CHANGED、UNCHANGED、REMOVED_FROM_CURRENT_SNAPSHOT。最後は後のスナップショットにないことを示し、上場廃止とは同義でない。UIにCTAを設ける場合は `jpx_brief_open` / `jpx_brief_source_open` に `schema_version: 1`、`watchlist_id`、`synthetic: false` を付け、テストは `synthetic: true` とする。
 
 ## 開発
 
