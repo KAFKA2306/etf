@@ -54,5 +54,5 @@ python src/build_ark_parquet.py
 ## 開発・運用
 
 - [ソースコード](src/)：取得・配布処理、画面、実行設定、[単一のdbtプロジェクト](src/dbt/)
-- [自動更新と検証](https://github.com/KAFKA2306/etf/actions)：実際の実行結果
+- [自動更新と検証](https://github.com/KAFKA2306/etf/actions/workflows/ci.yml)：実際の実行結果
 - [開発規約](AGENTS.md)・[データの概念と制約](ontology/project.yaml)
