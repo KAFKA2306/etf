@@ -23,19 +23,27 @@ def diff_snapshots(before,after):
     validate_snapshot(before); validate_snapshot(after)
     old={str(r["code"]):r for r in before["records"]}; new={str(r["code"]):r for r in after["records"]}; out=[]
     for code in sorted(old.keys()|new.keys()):
-        if code not in old: state="ADDED"
-        elif code not in new: state="REMOVED_FROM_CURRENT_SNAPSHOT"
-        else: state="UNCHANGED" if all(old[code][f]==new[code][f] for f in FIELDS) else "CHANGED"
-        changes={f:{"before":old.get(code,{}).get(f),"after":new.get(code,{}).get(f)} for f in FIELDS if old.get(code,{}).get(f)!=new.get(code,{}).get(f)}
-        out.append({"code":code,"state":state,"record":new.get(code) or old.get(code),"changes":changes})
+        before_row, after_row = old.get(code, {}), new.get(code, {})
+        changes = {
+            field: {"before": before_row.get(field), "after": after_row.get(field)}
+            for field in FIELDS
+            if before_row.get(field) != after_row.get(field)
+        }
+        if not before_row: state = "ADDED"
+        elif not after_row: state = "REMOVED_FROM_CURRENT_SNAPSHOT"
+        else: state = "CHANGED" if changes else "UNCHANGED"
+        out.append({"code": code, "state": state, "record": after_row or before_row, "changes": changes})
     return out
 def watch_match(item,watch):
-    if not watch.get("rules"): return True
-    row=item["record"]
-    for rule in watch["rules"]:
-        value=row.get(rule["field"])
-        if value in rule.get("values",[]): return True
-        if isinstance(value,str) and any(x.lower() in value.lower() for x in rule.get("contains",[])): return True
+    rules = watch.get("rules")
+    if not rules: return True
+    row = item["record"]
+    for rule in rules:
+        value = row.get(rule["field"])
+        if value in rule.get("values", []) or (
+            isinstance(value, str) and any(x.lower() in value.lower() for x in rule.get("contains", []))
+        ):
+            return True
     return False
 def build_brief(before,after,watch):
     if watch.get("schema_version")!="1.0.0": raise ValueError("unsupported watchlist schema_version")
