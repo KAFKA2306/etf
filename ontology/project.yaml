@@ -83,6 +83,18 @@ provenance:
   generated_artifacts: ["data/ark-holdings/","data/ark-views/","api/v1/","data/prices/current.json"]
   agents: ["existing repository scripts","GitHub Actions","human reviewer"]
   lineage: "Source observation -> versioned canonical entity -> validation -> decision -> published result."
+  price_lineage:
+    universe: "data/ticker-universe.json"
+    writer: "src/fetch.py"
+    canonical_snapshot: "data/prices/current.json"
+    consumer: "src/site/index.html"
+    schema: "etf.daily-prices.v1"
+    grain: "取得対象のsymbolと観測日につき未調整終値1件。取引所・通貨の未確認属性は補完しない。"
+    acceptance: "全要求銘柄の取得成功とsnapshot_sha256の検証後に正本を置換する。"
+    legacy_price_artifact:
+      path: "data/prices/chart.csv"
+      preserved_at: "https://github.com/KAFKA2306/etf/blob/a73c00b1128cc2685b4388030d5d69776258f1de/data/prices/chart.csv"
+      status: "履歴資料。2019-03-04から2024-02-26の週次形式261行。現行価格・投信総収益・最適化の正本ではなく、出典・調整条件を確認せず接続しない。"
 
 validation:
   structural: "Canonical record identity, source metadata and artifact signatures must validate."
