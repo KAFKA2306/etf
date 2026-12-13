@@ -12,7 +12,7 @@ tags:
 ## 正本と派生データ
 
 - 正本: `data/ark-holdings/YYYY-MM-DD/<fingerprint>.json`（訂正を含め追記保存）
-- 変換: `analytics/ark_parquet/models/`（dbt-duckdbで列型、重複、欠損、日付を検証）
+- 変換: `analytics/ark_parquet/models/`（dbt-duckdbで列型を変換し、生成処理で入力と出力を検証）
 - 派生: `data/ark-views/holdings-latest.parquet`（ZSTD圧縮、最新時点の1ファイル）
 - 配布記録: `data/ark-views/holdings-latest.manifest.json`（観測日、原本SHA-256、変換コードSHA-256、出典URL、件数、バイナリSHA-256）
 - 公開: `https://kafka2306.github.io/etf/data/holdings-latest.parquet`（Pagesに配布された場合）
@@ -25,7 +25,6 @@ Parquetの1行は「1観測日 × 1ファンド × 1保有銘柄」。最新の6
 
 ```sh
 python -m pip install -r requirements-ark-views.txt
-python -m unittest -v tests.test_ark_parquet
 python scripts/build_ark_parquet.py
 ```
 
