@@ -1,13 +1,26 @@
-# ETF・投資信託のポートフォリオ研究
+# ポートフォリオ最適化研究
 
-ETFと国内公募の非上場インデックス投資信託について、保有銘柄・価格・配分を出典と観測時点に戻って比較し、資産配分のリスクとリターンを検証するデータ基盤です。
+国内公募の非上場インデックス投資信託を組み合わせ、どの配分がどの条件で有効かを、出典のある円建て総収益と期間外評価から検証します。ETFの上場・価格・保有銘柄の観測は、比較と分散の理解を支えるデータ基盤です。
 
-**[ETFの保有銘柄・変化を見る](https://kafka2306.github.io/etf/)**
+[公開サイト（現在はETF観測・価格比較）](https://kafka2306.github.io/etf/) · [投信最適化の実装状況 #64](https://github.com/KAFKA2306/etf/issues/64)
 
-ポートフォリオ最適化は Daniel P. Palomar 著 [Portfolio Optimization: Theory and Application](https://portfoliooptimizationbook.com/book/index.html)（2025年）を主教材とし、平均分散法、均等配分との比較、期間外検証、推定誤差の検証を[実装契約](AGENTS.md#ポートフォリオ最適化の準拠基準)に従って進めます。投信の公式再投資基準価額による最適化は [#64](https://github.com/KAFKA2306/etf/issues/64)・[#65](https://github.com/KAFKA2306/etf/pull/65) で開発中であり、実データで検証した配分はまだ公開していません。
+## 何を判断するか
 
+最適化の採否は、学習時の最適解ではなく、同じ条件での期間外比較から判断します。単純な配分を上回らない場合も結果として示します。公開画面はこの比較図を起点とし、配分・推定条件・出典をたどれる構成を目指します。実データが未検証の間は結果を表示しません。
 
-## 知りたいことから探す
+| 問い | 判断に使う図表 | 現在の状態 |
+| --- | --- | --- |
+| 最適化は単純な配分より有効か | 期間外の累積総収益・下落率・単一投信・等配分・固定配分との比較 | 開発中 |
+| リスクに対してどの配分が効率的か | 学習期間の効率的フロンティア（横軸：年率リスク、縦軸：推定年率収益） | 開発中 |
+| 各配分に何が含まれるか | 投信別の配分比率・集中度の比較表 | 開発中 |
+| 推定条件を変えても有効か | 配分・期間外成績の感度比較 | 開発中 |
+| ETFの中身は重複しているか | [保有銘柄の重なり](data/ark-views/overlap.json) | 観測済み範囲で利用可能 |
+
+主教材は Daniel P. Palomar 著 [Portfolio Optimization: Theory and Application](https://portfoliooptimizationbook.com/book/index.html)（2025年）。手法、仮定、制約、検証の正本は[実装契約](AGENTS.md#ポートフォリオ最適化の準拠基準)です。
+
+公式再投資基準価額 → 時点整合した総収益 → 単一dbtでの推定・評価 → 図表で比較、の順で実装します。最適化は既存 [#64](https://github.com/KAFKA2306/etf/issues/64)・[#65](https://github.com/KAFKA2306/etf/pull/65) に集約します。実データで検証した最適配分は未公開です。未調整のETF終値は投信の総収益に代用しません。
+
+## 利用できるETF観測データ
 
 | 知りたいこと | 現在使えるデータ |
 | --- | --- |
@@ -29,7 +42,7 @@ ETFと国内公募の非上場インデックス投資信託について、保�
 
 ## 収集範囲
 
-目標は世界中の全ETF。現行の収集範囲はARKの6ファンド（ARKK、ARKQ、ARKW、ARKG、ARKF、ARKX）、JPXの新規上場スナップショット、[暫定の価格取得銘柄リスト](data/ticker-universe.json)です。全世界の網羅率は未確認です。
+ETF観測の収集目標は世界中の全ETFですが、投信配分研究の開始条件ではありません。現行の収集範囲はARKの6ファンド（ARKK、ARKQ、ARKW、ARKG、ARKF、ARKX）、JPXの新規上場スナップショット、[暫定の価格取得銘柄リスト](data/ticker-universe.json)です。全世界の網羅率は未確認です。
 
 価格はyfinanceの未調整終値であり、配当再投資リターンではありません。通貨・取引所などの未確認属性は補完しません。組入比率の変化だけでは売買を特定できません。全市場の比較・配分判断に必要な条件は [データ基盤 #24](https://github.com/KAFKA2306/etf/issues/24) と [比較画面 #5](https://github.com/KAFKA2306/etf/issues/5) に記録しています。
 
@@ -38,7 +51,7 @@ ETFと国内公募の非上場インデックス投資信託について、保�
 | データ | 出典・原本 | 再生成・利用方法 |
 | --- | --- | --- |
 | ARK保有銘柄 | [ARK公式ETF一覧](https://www.ark-funds.com/our-etfs)・[観測原本](data/ark-holdings/) | [Parquet・dbt](docs/parquet-dbt.md) |
-| JPX新規上場 | [JPX公式一覧](https://www.jpx.co.jp/english/equities/products/etfs/issues/index.html)・[観測原本](data/official/jpx-etf-new-listings-2026.json) | [API仕様](docs/data-api.md)・[上場差分](docs/jpx-listing-brief.md) |
+| JPX新規上場 | [JPX公式一覧](https://www.jpx.co.jp/english/equities/products/etfs/issues/index.html)・[観測原本](data/official/jpx-etf-new-listings-2026.json) | [API仕様・上場差分](docs/data-api.md) |
 | 日次価格 | [取得対象](data/ticker-universe.json)・[取得実装](src/fetch.py) | [実行設定](src/pyproject.toml) |
 
 ARKの[公式CSV取得方法](https://helpcenter.ark-funds.com/where-can-i-download-the-latest-etf-holdings)と[日付の定義](https://helpcenter.ark-funds.com/can-you-explain-the-date-listed-on-the-ark-etf-holdings-documents)に従い、観測日と取得日時を区別します。同一内容は重複保存せず、訂正は追記し、6ファンドの観測日が一致しない場合は保存を拒否します。観測原本とテーマ分類・推定・比較結果を分離します。

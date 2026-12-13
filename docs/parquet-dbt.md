@@ -30,7 +30,7 @@ uv pip install --group src/pyproject.toml:ark
 python src/build_ark_views.py
 ```
 
-新しい依存パッケージや日次ジョブは作らない。既存の `ci.yml` のARKジョブが取得・検証・Parquet化・変更分のみコミットを一度に実行する。
+自動更新の正本は [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) のARK取得・生成ジョブとPages公開ジョブ。取得・検証・Parquet化・変更分のみのコミットを既存経路で実行する。新しい依存パッケージや日次ジョブは作らない。
 
 ## データを検証して読む
 
