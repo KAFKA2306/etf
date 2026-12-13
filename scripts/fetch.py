@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import tempfile
+import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
@@ -180,7 +181,9 @@ def write_snapshot_atomic(payload: dict[str, Any], output: Path) -> None:
 
 def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(description="Fetch an explicit, fail-closed ETF daily raw-close snapshot")
-    result.add_argument("--start", type=dt.date.fromisoformat, required=True)
+    with Path(__file__).with_name("pyproject.toml").open("rb") as handle:
+        default_start = tomllib.load(handle)["tool"]["etf"]["prices"]["start"]
+    result.add_argument("--start", type=dt.date.fromisoformat, default=default_start)
     result.add_argument("--end", type=dt.date.fromisoformat, required=True)
     result.add_argument("--universe", type=Path, default=DEFAULT_UNIVERSE)
     result.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)

@@ -25,14 +25,19 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.9"
+          require-checksums: true
+          enable-cache: false
       - name: Install price provider
-        run: python -m pip install yfinance==1.5.2
+        run: uv pip install --system --group scripts/pyproject.toml:prices
       - name: Fetch complete daily price snapshot
         shell: bash
         run: |
           set -euo pipefail
           today="$(TZ=Asia/Tokyo date +%F)"
-          python scripts/fetch.py --start 2024-01-01 --end "$today"
+          python scripts/fetch.py --end "$today"
       - name: Commit snapshot
         shell: bash
         run: |

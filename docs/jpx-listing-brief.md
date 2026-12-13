@@ -5,10 +5,10 @@
 Run:
 
 ```text
-python scripts/jpx_listing_brief.py BEFORE.json AFTER.json --watchlist scripts/jpx-watchlist.json --out build/jpx-brief
+python scripts/jpx_listing_brief.py BEFORE.json AFTER.json --out build/jpx-brief
 ```
 
-Watchlists are versioned JSON and can match exact `values` or case-insensitive `contains` values for a record field. An empty `rules` list selects all records. Missing canonical fields fail instead of being inferred.
+The default watchlist is in `scripts/pyproject.toml`. An optional `--watchlist` accepts a versioned JSON file. Watchlists can match exact `values` or case-insensitive `contains` values for a record field. An empty `rules` list selects all records. Missing canonical fields fail instead of being inferred.
 
 States are `ADDED`, `CHANGED`, `UNCHANGED`, and `REMOVED_FROM_CURRENT_SNAPSHOT`. The last state only means the code is absent from the later saved snapshot. It must not be presented as proof of delisting.
 

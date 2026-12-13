@@ -10,9 +10,8 @@ from tempfile import TemporaryDirectory
 
 import duckdb
 
-from collect_ark_holdings import parse_date
+from collect_ark_holdings import FUNDS, parse_date
 
-FUNDS = ("ARKK", "ARKQ", "ARKW", "ARKG", "ARKF", "ARKX")
 OVERLAP_PROJECT = Path(__file__).resolve().parents[1] / "analytics" / "ark_overlap"
 
 
