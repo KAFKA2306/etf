@@ -6,8 +6,7 @@ on:
     paths:
       - 'scripts/collect_ark_holdings.py'
       - 'scripts/build_ark_views.py'
-      - 'analytics/ark_overlap/**'
-      - 'analytics/ark_parquet/**'
+      - 'analytics/**'
       - 'scripts/pyproject.toml'
       - 'scripts/build_ark_parquet.py'
       - 'docs/index.html'
@@ -16,8 +15,7 @@ on:
     paths:
       - 'scripts/collect_ark_holdings.py'
       - 'scripts/build_ark_views.py'
-      - 'analytics/ark_overlap/**'
-      - 'analytics/ark_parquet/**'
+      - 'analytics/**'
       - 'scripts/pyproject.toml'
       - 'scripts/build_ark_parquet.py'
       - 'docs/index.html'
@@ -29,7 +27,6 @@ on:
 permissions:
   actions: write
   contents: write
-  issues: write
 
 jobs:
   collect:
@@ -54,13 +51,11 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           python scripts/build_ark_views.py --output-dir /tmp/ark-views
-          python scripts/build_ark_parquet.py --output-dir /tmp/ark-parquet
       - name: Store official holdings and build views
         if: github.event_name != 'pull_request'
         run: |
           python scripts/collect_ark_holdings.py
           python scripts/build_ark_views.py
-          python scripts/build_ark_parquet.py
       - name: Commit new snapshot
         id: persist
         if: github.event_name != 'pull_request'
@@ -83,25 +78,3 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run pages.yml --ref main
-
-      - name: Close Issue 9 after deterministic machine acceptance
-        if: github.event_name != 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          complete=$(python - <<'PY'
-          import json
-          from pathlib import Path
-          print(str(json.loads(Path('data/ark-views/readiness.json').read_text())['complete']).lower())
-          PY
-          )
-          if [ "$complete" != 'true' ]; then
-            echo 'Stored ARK holdings do not satisfy the machine acceptance contract.'
-            exit 0
-          fi
-          state=$(gh issue view 9 --repo "$GITHUB_REPOSITORY" --json state --jq .state)
-          if [ "$state" = 'OPEN' ]; then
-            gh issue close 9 --repo "$GITHUB_REPOSITORY" --reason completed --comment 'Automated machine acceptance passed: every stored official ARK holdings date contains all six thematic ETFs, provenance is complete, and identity/weight audits are clean. Observed trading-day count is informational only. See data/ark-views/readiness.json.'
-          else
-            echo 'Issue 9 is already closed.'
-          fi

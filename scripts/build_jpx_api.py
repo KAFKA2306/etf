@@ -46,7 +46,7 @@ def build() -> dict[str, object]:
         "trading_unit", "trust_fee_percent", "indicative_nav", "active_etf",
     ]
     with (OUT / "listings.csv").open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer = csv.DictWriter(handle, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
         writer.writerows(records)
 

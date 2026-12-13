@@ -4,6 +4,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import math
 import os
 import tempfile
 import tomllib
@@ -65,8 +66,8 @@ class YFinanceProvider:
                 raise FetchError(f"ambiguous Close field for {symbol}")
         records: list[dict[str, Any]] = []
         for index, value in close.items():
-            if value is None or value != value:
-                raise FetchError(f"null/NaN raw close for {symbol} at {index}")
+            if value is None or not math.isfinite(value) or value <= 0:
+                raise FetchError(f"invalid raw close for {symbol} at {index}: {value}")
             date_value = index.date() if hasattr(index, "date") else dt.date.fromisoformat(str(index)[:10])
             if date_value < start or date_value > end:
                 continue
@@ -123,13 +124,13 @@ def build_snapshot(
     if end < start:
         raise FetchError("end date must be on or after start date")
     series: list[dict[str, Any]] = []
-    failures: list[dict[str, str]] = []
     for ticker in tickers:
         try:
             records = provider.daily_prices(ticker.symbol, start, end)
         except Exception as exc:
-            failures.append({"symbol": ticker.symbol, "reason": f"{type(exc).__name__}: {exc}"})
-            continue
+            raise FetchError(
+                f"partial fetch rejected; current snapshot was not replaced: {ticker.symbol}: {type(exc).__name__}: {exc}"
+            ) from exc
         series.append(
             {
                 "symbol": ticker.symbol,
@@ -144,9 +145,6 @@ def build_snapshot(
                 "records": records,
             }
         )
-    if failures:
-        detail = "; ".join(f"{row['symbol']}: {row['reason']}" for row in failures)
-        raise FetchError("partial fetch rejected; current snapshot was not replaced: " + detail)
     payload: dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,
         "provider": provider.name,
