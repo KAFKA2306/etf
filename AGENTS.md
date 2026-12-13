@@ -30,6 +30,15 @@ ETFと国内公募の非上場インデックス投資信託を対象に、出�
 
 人間が読む文書・説明・コメントは日本語を原則とする。識別子、コマンド、API名、公式名称、原文引用は必要に応じて原表記を保ち、不要な日英併記はしない。既存の英語文書は更新時に意味と契約を保って日本語化する。[Kafstyler共通規約](https://github.com/KAFKA2306/kafstyler/blob/main/AGENTS.md)に従う。
 
+## dbtの命名・配置
+
+[dbt公式のプロジェクト構成](https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview)に従う。フォルダとファイル名はデータの流れ・対象・粒度を示し、英語のsnake_caseで統一する。
+
+- [staging](https://docs.getdbt.com/best-practices/how-we-structure/2-staging): `models/staging/`。複数のデータ源がある場合はデータ源別に分け、`stg_<source>__<entities>.sql` とする。source定義は対象のstagingに `__sources.yml`、モデルのプロパティは対応するモデル名または対象を示すYAMLに置く。
+- [intermediate](https://docs.getdbt.com/best-practices/how-we-structure/3-intermediate): `models/intermediate/`。必要な場合だけ設け、`int_<entities>_<transformation>.sql` とする。
+- [marts](https://docs.getdbt.com/best-practices/how-we-structure/4-marts): `models/marts/`。利用者が扱う対象・粒度で命名し、冗長な `mart_` 接頭辞を付けない。小規模な間は平坦に保つ。
+- dbt所定の設定ファイル名・リソースフォルダ名を優先する。不要な空フォルダや独自階層は作らない。改名時は `ref()`、YAML、SQL参照、選択条件、生成物のハッシュ計算、文書を一緒に更新し、同一原本の出力一致と `dbt build` を検証する。公開契約は維持する。
+
 ## 公開サイトの可視化
 
 - 意思決定に最も重要なPlotからページを構成する。公式投信データで検証済みになった段階で、効率的フロンティア、期間外累積収益、ドローダウン、資産配分を優先する。公開サイトは検証済みの実データとその計算結果のみを表示する。架空例・教材・ダミーデータは掲載しない。
