@@ -9,6 +9,22 @@ tags:
 
 # ETFデータのParquetとdbt
 
+## データ処理をdbtに移行する方法
+
+データの取得・保存、表の変換、公開の3つを分ける。取得は公式原本をそのまま残す。変換・集計はdbtのSQLモデルに一度だけ書き、公開側は結果をJSON・Parquet・APIに整形する。Pythonは入出力、外部通信、出典・ハッシュの検証と実行制御を担当する。
+
+| 対象 | 変換の正本 | 出力 |
+| --- | --- | --- |
+| ARK保有銘柄の前回比 | [mart_ark_holding_changes.sql](../analytics/ark_overlap/models/marts/mart_ark_holding_changes.sql) | `changes.json` |
+| ARKファンド間の重なり | [ark_overlap_matrix.sql](../analytics/ark_overlap/models/ark_overlap_matrix.sql)・[ark_shared_holdings.sql](../analytics/ark_overlap/models/ark_shared_holdings.sql) | `overlap.json` |
+| ARK最新保有銘柄 | [ark_parquet](../analytics/ark_parquet/) | `holdings-latest.parquet` |
+
+前回比では、同じファンドと銘柄IDをキーに前回・今回を完全外部結合する。今回だけ存在する銘柄は追加、前回だけなら削除、両方に存在しweightが違えば変化。欠損は0に置き換えず、前回が存在しない初回は全銘柄を追加として扱う。これらと重なりは同じ一時DuckDB・同じdbt実行で生成する。
+
+次の移行では、残るPython集計（ARK監査・readiness、JPX APIのfacetsなど）の入力粒度・欠損・出力契約を確認し、既存dbtの `source()` / `ref()` で依存を明示する。同じ保存済み原本で旧出力との一致を確認してから呼び出し元を切り替え、旧集計を削除する。取得・公開処理をSQLへ無理に移さない。新規のスケジューラや重複する変換を作らない。
+
+構成の根拠: [dbt公式のモデル構成](https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview)。
+
 ## 正本と派生データ
 
 - 正本: `data/ark-holdings/YYYY-MM-DD/<fingerprint>.json`（訂正を含め追記保存）
@@ -25,6 +41,7 @@ Parquetの1行は「1観測日 × 1ファンド × 1保有銘柄」。最新の6
 
 ```sh
 python -m pip install -r scripts/requirements-ark-views.txt
+python scripts/build_ark_views.py
 python scripts/build_ark_parquet.py
 ```
 
