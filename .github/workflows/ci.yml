@@ -109,15 +109,19 @@ jobs:
           path: data/jpx_etf_listings/v1
           retention-days: 30
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
-        if: github.event_name == 'pull_request' && steps.plan.outputs.ark == 'true'
+        if: steps.plan.outputs.ark == 'true'
         with:
           version: '0.13.9'
           require-checksums: true
           enable-cache: false
+      - name: Verify fund scenario valuations
+        if: steps.plan.outputs.ark == 'true'
+        run: |
+          uv pip install --system --group src/pyproject.toml:ark
+          python src/verify_fund_scenario_valuations.py
       - name: Verify ARK sources and derived views
         if: github.event_name == 'pull_request' && steps.plan.outputs.ark == 'true'
         run: |
-          uv pip install --system --group src/pyproject.toml:ark
           python src/collect_ark_holdings.py --output-dir /tmp/ark-holdings
           python src/build_ark_views.py --output-dir /tmp/ark-views
       - name: Verify migration output parity
