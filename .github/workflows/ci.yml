@@ -59,7 +59,7 @@ jobs:
               paths=$(git diff --name-only "$BASE" HEAD)
             fi
             if grep -qE '^\.github/workflows/' <<<"$paths"; then workflow=true; fi
-            if $workflow || grep -qE '^(src/dbt/|src/(collect_ark_holdings|build_ark_views|build_ark_parquet)\.py$|src/pyproject\.toml$|src/site/index\.html$)' <<<"$paths"; then ark=true; fi
+            if $workflow || grep -qE '^(src/dbt/|src/(collect_ark_holdings|build_ark_views|build_ark_parquet|fetch_market_liquidity)\.py$|src/pyproject\.toml$|src/site/index\.html$)' <<<"$paths"; then ark=true; fi
             if $workflow; then prices=true; fi
             if $workflow || grep -qE '^(docs/|src/site/|data/ark-views/|data/jpx_etf_listings/)' <<<"$paths"; then pages=true; fi
             if $workflow || grep -qE '^(src/(fetch\.py|pyproject\.toml)$|data/ticker-universe\.json$|[^/]+\.pkl$)' <<<"$paths"; then price_check=true; fi
@@ -119,13 +119,18 @@ jobs:
         run: |
           uv pip install --system --group src/pyproject.toml:ark
           python src/verify_fund_scenario_valuations.py
-      - name: Verify daily price observations
+      - name: Verify daily market observations
         if: steps.plan.outputs.ark == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           python -c 'import sys,json; sys.path.insert(0,"src"); from fetch import verify_snapshot; verify_snapshot(json.load(open("data/prices/current.json")))'
           export ARK_DB="$RUNNER_TEMP/market-verify.duckdb"
           export ETF_PRICE_OUT="$RUNNER_TEMP/market-verify.parquet"
-          dbt build --project-dir src/dbt --profiles-dir src/dbt --select +etf_daily_market_observations --vars '{daily_prices_enabled: true}'
+          export ETF_LIQUIDITY_SNAPSHOT="$RUNNER_TEMP/liquidity.json"
+          export ETF_LIQUIDITY_OUT="$RUNNER_TEMP/etf_market_liquidity_observations.parquet"
+          python src/fetch_market_liquidity.py "$ETF_LIQUIDITY_SNAPSHOT"
+          dbt build --project-dir src/dbt --profiles-dir src/dbt --select +etf_daily_market_observations +etf_market_liquidity_observations --vars '{daily_prices_enabled: true}'
       - name: Verify ARK sources and derived views
         if: github.event_name == 'pull_request' && steps.plan.outputs.ark == 'true'
         run: |
@@ -280,6 +285,8 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
         with: *uv_settings
       - name: Collect and persist daily prices
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           uv pip install --system --group src/pyproject.toml:prices --group src/pyproject.toml:ark
           today=$(TZ=America/New_York date +%F)
@@ -289,7 +296,10 @@ jobs:
           python src/fetch.py --end "$today"
           export ARK_DB="$RUNNER_TEMP/market.duckdb"
           export ETF_PRICE_OUT="$RUNNER_TEMP/etf_daily_market_observations.parquet"
-          dbt build --project-dir src/dbt --profiles-dir src/dbt --select +etf_daily_market_observations --vars '{daily_prices_enabled: true}'
+          export ETF_LIQUIDITY_SNAPSHOT="$RUNNER_TEMP/liquidity.json"
+          export ETF_LIQUIDITY_OUT="$RUNNER_TEMP/etf_market_liquidity_observations.parquet"
+          python src/fetch_market_liquidity.py "$ETF_LIQUIDITY_SNAPSHOT"
+          dbt build --project-dir src/dbt --profiles-dir src/dbt --select +etf_daily_market_observations +etf_market_liquidity_observations --vars '{daily_prices_enabled: true}'
           git add data/prices/current.json
           if git diff --cached --quiet; then exit 0; fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "data: update ETF daily prices $today"
@@ -298,6 +308,12 @@ jobs:
         with:
           name: etf-daily-market-observations
           path: ${{ runner.temp }}/etf_daily_market_observations.parquet
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: etf-market-liquidity-observations
+          path: ${{ runner.temp }}/etf_market_liquidity_observations.parquet
           if-no-files-found: error
           retention-days: 30
 
