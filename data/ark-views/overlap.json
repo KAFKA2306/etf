@@ -1,5 +1,5 @@
 {
-  "as_of": "12/15/2026",
+  "as_of": "12/16/2026",
   "shared_holdings": [
     {
       "security": "03703U107",
@@ -273,6 +273,14 @@
       "fund_count": 3
     },
     {
+      "security": "00091E109",
+      "funds": [
+        "ARKG",
+        "ARKK"
+      ],
+      "fund_count": 2
+    },
+    {
       "security": "008073108",
       "funds": [
         "ARKQ",
@@ -539,10 +547,10 @@
   ],
   "matrix": {
     "ARKK": {
-      "ARKK": 43,
+      "ARKK": 44,
       "ARKQ": 15,
       "ARKW": 23,
-      "ARKG": 14,
+      "ARKG": 15,
       "ARKF": 20,
       "ARKX": 15
     },
@@ -563,7 +571,7 @@
       "ARKX": 10
     },
     "ARKG": {
-      "ARKK": 14,
+      "ARKK": 15,
       "ARKQ": 2,
       "ARKW": 1,
       "ARKG": 35,

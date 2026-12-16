@@ -1,13 +1,13 @@
 {
-  "as_of": "12/15/2026",
-  "snapshot_count": 54,
+  "as_of": "12/16/2026",
+  "snapshot_count": 55,
   "funds": {
     "ARKK": {
-      "row_count": 43,
+      "row_count": 44,
       "source_csv_url": "https://assets.ark-funds.com/fund-documents/funds-etf-csv/ARK_INNOVATION_ETF_ARKK_HOLDINGS.csv",
-      "source_sha256": "eab472fcc97ff1ea120d251cfbf1f3229b72e5cd1ed50095aa6835e4018fdc72",
+      "source_sha256": "8f9ea905d67cf0122e69d5cde3ef037bea333ed319a3bc8d23122a4bd4639806",
       "audit": {
-        "weight_total": 100.02,
+        "weight_total": 99.99,
         "duplicate_identity_count": 0,
         "missing_identity_count": 0,
         "missing_weight_count": 0
@@ -16,9 +16,9 @@
     "ARKQ": {
       "row_count": 37,
       "source_csv_url": "https://assets.ark-funds.com/fund-documents/funds-etf-csv/ARK_AUTONOMOUS_TECH._&_ROBOTICS_ETF_ARKQ_HOLDINGS.csv",
-      "source_sha256": "e336ef00d3aed6c93cb8b5a58ddf836af0e1ae6cc71b2a39c9aec12bafa8dca6",
+      "source_sha256": "084f6f8070394bc9873ff24b4d4c20282b114554c1115ae61ff8f37e3b8ea8f7",
       "audit": {
-        "weight_total": 99.99,
+        "weight_total": 100.01,
         "duplicate_identity_count": 0,
         "missing_identity_count": 0,
         "missing_weight_count": 0
@@ -27,9 +27,9 @@
     "ARKW": {
       "row_count": 41,
       "source_csv_url": "https://assets.ark-funds.com/fund-documents/funds-etf-csv/ARK_NEXT_GENERATION_TECHNOLOGY_ETF_ARKW_HOLDINGS.csv",
-      "source_sha256": "3e7c0a9cf35ddad7471fee92ee61dbcfb1a49f3c6b8d68d1674f04d78fb79f0d",
+      "source_sha256": "a6288927c910867aed7e5714fb29639ca037c2cdfc7673a963601cbffbe71f72",
       "audit": {
-        "weight_total": 99.98,
+        "weight_total": 100.01,
         "duplicate_identity_count": 0,
         "missing_identity_count": 0,
         "missing_weight_count": 0
@@ -38,9 +38,9 @@
     "ARKG": {
       "row_count": 35,
       "source_csv_url": "https://assets.ark-funds.com/fund-documents/funds-etf-csv/ARK_GENOMIC_REVOLUTION_ETF_ARKG_HOLDINGS.csv",
-      "source_sha256": "b8324d78067127041ce8dc0cfe248ba510a4103530f5f9be793df2d9fb52ed00",
+      "source_sha256": "bdec8d1a5b060c9a225cbadc388c7d4a8bb7bab7b1fc38a4044c4ca2f46377da",
       "audit": {
-        "weight_total": 100.0,
+        "weight_total": 100.03,
         "duplicate_identity_count": 0,
         "missing_identity_count": 0,
         "missing_weight_count": 0
@@ -49,9 +49,9 @@
     "ARKF": {
       "row_count": 40,
       "source_csv_url": "https://assets.ark-funds.com/fund-documents/funds-etf-csv/ARK_BLOCKCHAIN_&_FINTECH_INNOVATION_ETF_ARKF_HOLDINGS.csv",
-      "source_sha256": "e16f7ba464208bd083913b560e6187f84276d840462e18c67cfae86423043598",
+      "source_sha256": "a8d6d7001140cabcb01a560ee79942ea197afaa4f805536d8c53c122326041f2",
       "audit": {
-        "weight_total": 100.0,
+        "weight_total": 100.01,
         "duplicate_identity_count": 0,
         "missing_identity_count": 0,
         "missing_weight_count": 0
@@ -60,9 +60,9 @@
     "ARKX": {
       "row_count": 32,
       "source_csv_url": "https://assets.ark-funds.com/fund-documents/funds-etf-csv/ARK_SPACE_&_DEFENSE_INNOVATION_ETF_ARKX_HOLDINGS.csv",
-      "source_sha256": "06080ae096f0aec4130cce4575efddb9e5f2ea35c7706d14a8b568298341ee3e",
+      "source_sha256": "4864360ff716f31aa04928a2949f4e596acd24545f1b1f14016d2d724241ee5c",
       "audit": {
-        "weight_total": 100.03,
+        "weight_total": 100.01,
         "duplicate_identity_count": 0,
         "missing_identity_count": 0,
         "missing_weight_count": 0

@@ -1,46 +1,46 @@
 {
-  "as_of": "2026-12-15",
+  "as_of": "2026-12-16",
   "compression": "zstd",
   "fund_count": 6,
   "kind": "derived-not-authoritative",
   "parquet": "holdings-latest.parquet",
-  "parquet_bytes": 8867,
-  "parquet_sha256": "d4ac4394244fc1ae46ca6fc46ef0cd38d17782bdba24d04789c2868d2c73d794",
-  "record_count": 228,
+  "parquet_bytes": 8805,
+  "parquet_sha256": "07bbdef55f48dcb059293efc2bcf9d6e17933de92171d3f7feaff0cb834524ef",
+  "record_count": 229,
   "schema_version": "ark-holdings-parquet.v1",
   "source_funds": [
     {
       "fund": "ARKF",
       "source_csv_url": "https://assets.ark-funds.com/fund-documents/funds-etf-csv/ARK_BLOCKCHAIN_&_FINTECH_INNOVATION_ETF_ARKF_HOLDINGS.csv",
-      "source_sha256": "e16f7ba464208bd083913b560e6187f84276d840462e18c67cfae86423043598"
+      "source_sha256": "a8d6d7001140cabcb01a560ee79942ea197afaa4f805536d8c53c122326041f2"
     },
     {
       "fund": "ARKG",
       "source_csv_url": "https://assets.ark-funds.com/fund-documents/funds-etf-csv/ARK_GENOMIC_REVOLUTION_ETF_ARKG_HOLDINGS.csv",
-      "source_sha256": "b8324d78067127041ce8dc0cfe248ba510a4103530f5f9be793df2d9fb52ed00"
+      "source_sha256": "bdec8d1a5b060c9a225cbadc388c7d4a8bb7bab7b1fc38a4044c4ca2f46377da"
     },
     {
       "fund": "ARKK",
       "source_csv_url": "https://assets.ark-funds.com/fund-documents/funds-etf-csv/ARK_INNOVATION_ETF_ARKK_HOLDINGS.csv",
-      "source_sha256": "eab472fcc97ff1ea120d251cfbf1f3229b72e5cd1ed50095aa6835e4018fdc72"
+      "source_sha256": "8f9ea905d67cf0122e69d5cde3ef037bea333ed319a3bc8d23122a4bd4639806"
     },
     {
       "fund": "ARKQ",
       "source_csv_url": "https://assets.ark-funds.com/fund-documents/funds-etf-csv/ARK_AUTONOMOUS_TECH._&_ROBOTICS_ETF_ARKQ_HOLDINGS.csv",
-      "source_sha256": "e336ef00d3aed6c93cb8b5a58ddf836af0e1ae6cc71b2a39c9aec12bafa8dca6"
+      "source_sha256": "084f6f8070394bc9873ff24b4d4c20282b114554c1115ae61ff8f37e3b8ea8f7"
     },
     {
       "fund": "ARKW",
       "source_csv_url": "https://assets.ark-funds.com/fund-documents/funds-etf-csv/ARK_NEXT_GENERATION_TECHNOLOGY_ETF_ARKW_HOLDINGS.csv",
-      "source_sha256": "3e7c0a9cf35ddad7471fee92ee61dbcfb1a49f3c6b8d68d1674f04d78fb79f0d"
+      "source_sha256": "a6288927c910867aed7e5714fb29639ca037c2cdfc7673a963601cbffbe71f72"
     },
     {
       "fund": "ARKX",
       "source_csv_url": "https://assets.ark-funds.com/fund-documents/funds-etf-csv/ARK_SPACE_&_DEFENSE_INNOVATION_ETF_ARKX_HOLDINGS.csv",
-      "source_sha256": "06080ae096f0aec4130cce4575efddb9e5f2ea35c7706d14a8b568298341ee3e"
+      "source_sha256": "4864360ff716f31aa04928a2949f4e596acd24545f1b1f14016d2d724241ee5c"
     }
   ],
-  "source_snapshot": "data/ark-holdings/2026-12-15/84c52352aa856078.json",
-  "source_snapshot_sha256": "47e0bf1a18f9c565b556c2879dc88155b2c508eaef7831bd20f17f89aea71d6c",
+  "source_snapshot": "data/ark-holdings/2026-12-16/c19e9543c7da9bb1.json",
+  "source_snapshot_sha256": "580ad54d89d5eee84790c28bd239481bcf89db8bd2f14cc96f85702fc573fdf5",
   "transform_sha256": "35a166e009d9b1d1959dbcd2b9ef0f25918f489776d6cb91e2465a44e4af1655"
 }
