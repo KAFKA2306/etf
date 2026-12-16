@@ -21,9 +21,12 @@ with observations as (
     from observations
 ), risk as (
     select *, case when count(adjusted_return_1) over w = 20
-        then stddev_samp(adjusted_return_1) over w end as daily_volatility_20
+        then stddev_samp(adjusted_return_1) over w end as daily_volatility_20,
+        case when count(volume) over prior_volume = 30
+            then volume / nullif(avg(volume) over prior_volume, 0) end as volume_ratio_prior_30
     from returns
-    window w as (partition by symbol order by trade_date rows between 19 preceding and current row)
+    window w as (partition by symbol order by trade_date rows between 19 preceding and current row),
+        prior_volume as (partition by symbol order by trade_date rows between 30 preceding and 1 preceding)
 )
 select a.*,
     case when a.start_1 = b.start_1 then a.adjusted_return_1 - b.adjusted_return_1 end as excess_return_1,

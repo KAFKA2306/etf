@@ -26,6 +26,17 @@ ETFと国内公募の非上場インデックス投資信託を対象に、技�
 
 ### 市場参加者別需給と予測の評価
 
+観測対象を4層に統合する。各発信者の専門性は仮説生成に利用し、順位や肩書で予測を採用しない。
+
+| 観測層 | 研究・発信の参照 | 指標・取得境界 |
+| --- | --- | --- |
+| フロー・売買活動 | Rubner、Green、Gabaix・Koijen | SPY・QQQ・SMH・SOXX・XLKの出来高と直前30取引日の平均比、公式発行口数・純設定額。出来高は売買活動であり、回転率・純流入とは別。 |
+| ボラティリティ・オプション | Karsan、Kochuba、Nagel | CboeのVIX・VIX3Mと期間構造、取引所公表の満期日、建玉・出来高。ガンマ・バンナ・チャームのヘッジ方向は独自推定と分離し、満期後の方向を決め打ちしない。 |
+| ポジション・期待差 | Elliott、Donnelly、Marks、Campbell、MacKinlay | CFTC TFFの主体別ネット建玉・総建玉、同一時点の相対収益、企業IR・指標の公表前期待と実績、イベント後の正常収益との差。 |
+| 流動性・マクロ | Howell、Dale、Nagel | [econalertの流動性データ](https://github.com/KAFKA2306/econalert/blob/main/api/v1/liquidity/latest.json)のWALCL・WTREGEN・RRPONTSYD・HY/IG OAS、実質金利。残高の時点・単位・公表ラグを合わせ、中央銀行残高の差引は公式流動性指標ではなく独立した仮説として評価する。 |
+
+短期ではオプション・ポジション・期待差の観測を優先し、パッシブ構造は異なる時間軸として扱う。独自の機関投資家フローは参考情報とし、公開一次データで再現可能な特徴量を検証対象とする。出来高比、相対収益、VIX、決算日、満期日は観測変数であり、単独の売買ルールではない。過去に除外したアノマリー・業種先行性を復活させず、既存の期間外検証・費用・多重検定の採用条件を維持する。決算や満期のイベント日付は発行体・取引所の公表から取得し、反発の継続・失速を対称な仮説として検証する。
+
 発信者・仮説・事前判断の正本は [investor2](https://github.com/KAFKA2306/investor2/blob/main/AGENTS.md#市場参加者を俯瞰する自律研究)。ETFは既存dbtで測定・評価を担い、判断台帳や発信者名簿を複製しない。
 
 - 観測は既存 etf_daily_market_observations を拡張し、[CFTC TFF](https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm) の主体別先物建玉、[Cboe](https://www.cboe.com/markets/us/options/market-statistics/) のオプション出来高・建玉、[SEC EDGAR](https://www.sec.gov/edgar/search/) の開示、運用会社の発行口数・資金フロー、econalert の版付きマクロ系列を取得可能な範囲で接続する。各系列の対象・単位・観測時点・公表時点・取得時点・原本版を保持する。先物建玉は全保有資産ではなく、13Fは遅延した部分保有、オプション建玉はヘッジ方向ではない。推計値は観測と分離する。
