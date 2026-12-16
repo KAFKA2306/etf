@@ -119,6 +119,13 @@ jobs:
         run: |
           uv pip install --system --group src/pyproject.toml:ark
           python src/verify_fund_scenario_valuations.py
+      - name: Verify daily price observations
+        if: steps.plan.outputs.ark == 'true'
+        run: |
+          python -c 'import sys,json; sys.path.insert(0,"src"); from fetch import verify_snapshot; verify_snapshot(json.load(open("data/prices/current.json")))'
+          export ARK_DB="$RUNNER_TEMP/market-verify.duckdb"
+          export ETF_PRICE_OUT="$RUNNER_TEMP/market-verify.parquet"
+          dbt build --project-dir src/dbt --profiles-dir src/dbt --select +etf_daily_market_observations --vars '{daily_prices_enabled: true}'
       - name: Verify ARK sources and derived views
         if: github.event_name == 'pull_request' && steps.plan.outputs.ark == 'true'
         run: |
@@ -274,13 +281,25 @@ jobs:
         with: *uv_settings
       - name: Collect and persist daily prices
         run: |
-          uv pip install --system --group src/pyproject.toml:prices
-          today=$(TZ=Asia/Tokyo date +%F)
+          uv pip install --system --group src/pyproject.toml:prices --group src/pyproject.toml:ark
+          today=$(TZ=America/New_York date +%F)
+          if [[ $(TZ=America/New_York date +%H) -lt 18 ]]; then
+            today=$(TZ=America/New_York date -d yesterday +%F)
+          fi
           python src/fetch.py --end "$today"
+          export ARK_DB="$RUNNER_TEMP/market.duckdb"
+          export ETF_PRICE_OUT="$RUNNER_TEMP/etf_daily_market_observations.parquet"
+          dbt build --project-dir src/dbt --profiles-dir src/dbt --select +etf_daily_market_observations --vars '{daily_prices_enabled: true}'
           git add data/prices/current.json
           if git diff --cached --quiet; then exit 0; fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "data: update ETF daily prices $today"
           git push
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: etf-daily-market-observations
+          path: ${{ runner.temp }}/etf_daily_market_observations.parquet
+          if-no-files-found: error
+          retention-days: 30
 
   pages:
     needs: [validate, ark]

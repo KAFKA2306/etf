@@ -58,12 +58,15 @@ class YFinanceProvider:
         )
         if frame.empty:
             raise FetchError(f"provider returned no daily rows for {symbol}")
-        close = frame["Close"]
-        if getattr(close, "ndim", 1) != 1:
-            if symbol in getattr(close, "columns", []):
-                close = close[symbol]
-            else:
-                raise FetchError(f"ambiguous Close field for {symbol}")
+        def field(name: str):
+            values = frame[name]
+            if getattr(values, "ndim", 1) != 1:
+                if symbol not in getattr(values, "columns", []):
+                    raise FetchError(f"ambiguous {name} field for {symbol}")
+                values = values[symbol]
+            return values
+
+        close, adjusted, volume = (field(name) for name in ("Close", "Adj Close", "Volume"))
         records: list[dict[str, Any]] = []
         for index, value in close.items():
             if value is None or not math.isfinite(value) or value <= 0:
@@ -71,7 +74,13 @@ class YFinanceProvider:
             date_value = index.date() if hasattr(index, "date") else dt.date.fromisoformat(str(index)[:10])
             if date_value < start or date_value > end:
                 continue
-            records.append({"date": date_value.isoformat(), "raw_close": float(value)})
+            adj, vol = adjusted.loc[index], volume.loc[index]
+            records.append({
+                "date": date_value.isoformat(),
+                "raw_close": float(value),
+                "adjusted_close": float(adj) if adj is not None and math.isfinite(adj) and adj > 0 else None,
+                "volume": int(vol) if vol is not None and math.isfinite(vol) and vol >= 0 and float(vol).is_integer() else None,
+            })
         if not records:
             raise FetchError(f"no rows remained inside requested range for {symbol}")
         dates = [row["date"] for row in records]

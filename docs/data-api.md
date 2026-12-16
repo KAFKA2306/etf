@@ -62,7 +62,16 @@ print(duckdb.connect().execute("select fund, count(*), sum(weight_pct) from read
 
 ## 日次価格
 
-[取得対象](../data/ticker-universe.json) → [取得実装](../src/fetch.py) → [日次価格](../data/prices/current.json)。yfinanceの未調整終値を観測し、全要求銘柄が取得できた場合だけスナップショットを置換する。分配金再投資基準価額とは区別する。
+[取得対象](../data/ticker-universe.json) → [取得実装](../src/fetch.py) → [日次価格](../data/prices/current.json) → [日次市場観測mart](../src/dbt/models/marts/etf_daily_market_observations.sql)。終値に加えてyfinanceの調整済み終値・出来高を取得する。調整済み終値は提供元の調整系列であり、公式の分配金再投資基準価額とは区別する。旧版にない項目はnull。収集は米国東部18時以降の取引日までを対象にし、全要求銘柄の終値が取得できた場合だけ原本を置換する。
+
+martは銘柄・観測日ごとに調整済み1・5・20観測日の収益と20日の日次収益の標本標準偏差、SPYと通貨・開始日・終了日が一致する場合の収益差を出力する。起点日・原本ハッシュ・取得時刻を保持する。取引所の欠損日を補完しない。出来高は流動性の観測材料であり資金流入を示さない。取得時点の履歴であるため、過去の判断時点で利用可能だったデータを証明するものではない。既存の価格更新CIがParquetを生成・配布する。
+
+```sh
+uv pip install --group src/pyproject.toml:ark
+export ARK_DB=/tmp/etf-market.duckdb
+export ETF_PRICE_OUT=/tmp/etf_daily_market_observations.parquet
+dbt build --project-dir src/dbt --profiles-dir src/dbt --select +etf_daily_market_observations --vars '{daily_prices_enabled: true}'
+```
 
 ## 将来価値と生存条件
 

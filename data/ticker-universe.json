@@ -14,13 +14,16 @@
     {"symbol":"EMSF","exchange":null,"currency":null,"fund_name":null,"active_status":"unknown","source_url":"https://github.com/KAFKA2306/etf/blob/979733225fe961b56f408dc105a38908b38d760f/fetch.py","verified_at":null},
     {"symbol":"SOXQ","exchange":null,"currency":null,"fund_name":null,"active_status":"unknown","source_url":"https://github.com/KAFKA2306/etf/blob/979733225fe961b56f408dc105a38908b38d760f/fetch.py","verified_at":null},
     {"symbol":"SOXX","exchange":null,"currency":null,"fund_name":null,"active_status":"unknown","source_url":"https://github.com/KAFKA2306/etf/blob/979733225fe961b56f408dc105a38908b38d760f/fetch.py","verified_at":null},
-    {"symbol":"SMH","exchange":null,"currency":null,"fund_name":null,"active_status":"unknown","source_url":"https://github.com/KAFKA2306/etf/blob/979733225fe961b56f408dc105a38908b38d760f/fetch.py","verified_at":null},
+    {"symbol":"SMH","exchange":"NASDAQ","currency":"USD","fund_name":"VanEck Semiconductor ETF","active_status":"active","source_url":"https://www.vaneck.com/us/en/investments/semiconductor-etf-smh","verified_at":"2026-12-17"},
     {"symbol":"SEMI","exchange":null,"currency":null,"fund_name":null,"active_status":"unknown","source_url":"https://github.com/KAFKA2306/etf/blob/979733225fe961b56f408dc105a38908b38d760f/fetch.py","verified_at":null},
     {"symbol":"FFND","exchange":null,"currency":null,"fund_name":null,"active_status":"unknown","source_url":"https://github.com/KAFKA2306/etf/blob/979733225fe961b56f408dc105a38908b38d760f/fetch.py","verified_at":null},
     {"symbol":"IGPT","exchange":null,"currency":null,"fund_name":null,"active_status":"unknown","source_url":"https://github.com/KAFKA2306/etf/blob/979733225fe961b56f408dc105a38908b38d760f/fetch.py","verified_at":null},
     {"symbol":"XSD","exchange":null,"currency":null,"fund_name":null,"active_status":"unknown","source_url":"https://github.com/KAFKA2306/etf/blob/979733225fe961b56f408dc105a38908b38d760f/fetch.py","verified_at":null},
     {"symbol":"ARVR","exchange":null,"currency":null,"fund_name":null,"active_status":"unknown","source_url":"https://github.com/KAFKA2306/etf/blob/979733225fe961b56f408dc105a38908b38d760f/fetch.py","verified_at":null},
     {"symbol":"LOUP","exchange":null,"currency":null,"fund_name":null,"active_status":"unknown","source_url":"https://github.com/KAFKA2306/etf/blob/979733225fe961b56f408dc105a38908b38d760f/fetch.py","verified_at":null},
-    {"symbol":"XNTK","exchange":null,"currency":null,"fund_name":null,"active_status":"unknown","source_url":"https://github.com/KAFKA2306/etf/blob/979733225fe961b56f408dc105a38908b38d760f/fetch.py","verified_at":null}
+    {"symbol":"XNTK","exchange":null,"currency":null,"fund_name":null,"active_status":"unknown","source_url":"https://github.com/KAFKA2306/etf/blob/979733225fe961b56f408dc105a38908b38d760f/fetch.py","verified_at":null},
+    {"symbol":"SPY","exchange":"NYSE ARCA","currency":"USD","fund_name":"State Street SPDR S&P 500 ETF Trust","active_status":"active","source_url":"https://www.ssga.com/us/en/individual/etfs/state-street-spdr-sp-500-etf-trust-spy","verified_at":"2026-12-17"},
+    {"symbol":"XLK","exchange":"NYSE ARCA","currency":"USD","fund_name":"State Street Technology Select Sector SPDR ETF","active_status":"active","source_url":"https://www.ssga.com/jp/ja/individual/etfs/state-street-technology-select-sector-spdr-etf-xlk","verified_at":"2026-12-17"},
+    {"symbol":"QQQ","exchange":"NASDAQ","currency":"USD","fund_name":"Invesco QQQ","active_status":"active","source_url":"https://www.invesco.com/jp/ja/etf/qqq.html","verified_at":"2026-12-17"}
   ]
 }
