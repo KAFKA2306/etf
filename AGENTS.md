@@ -24,6 +24,15 @@ ETFと国内公募の非上場インデックス投資信託を対象に、技�
 
 現行の日次未調整終値は原本として保持し、分割・分配を調整した系列と確定取引時点を別途確認する。出来高・売買回転率・資金流入を区別し、日中速報と確定終値を分離する。既存dbt・CI・公開経路を再利用し、検証済みの実データと派生結果のみを公開する。短期の方向予測と5年の期待資産額を独立に評価する。
 
+### 市場参加者別需給と予測の評価
+
+発信者・仮説・事前判断の正本は [investor2](https://github.com/KAFKA2306/investor2/blob/main/AGENTS.md#市場参加者を俯瞰する自律研究)。ETFは既存dbtで測定・評価を担い、判断台帳や発信者名簿を複製しない。
+
+- 観測は既存 etf_daily_market_observations を拡張し、[CFTC TFF](https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm) の主体別先物建玉、[Cboe](https://www.cboe.com/markets/us/options/market-statistics/) のオプション出来高・建玉、[SEC EDGAR](https://www.sec.gov/edgar/search/) の開示、運用会社の発行口数・資金フロー、econalert の版付きマクロ系列を取得可能な範囲で接続する。各系列の対象・単位・観測時点・公表時点・取得時点・原本版を保持する。先物建玉は全保有資産ではなく、13Fは遅延した部分保有、オプション建玉はヘッジ方向ではない。推計値は観測と分離する。
+- 予測の評価は investor2 の変更不能な事前記録を参照し、予測時点に利用可能な入力のみと、次の実行可能時点からの1・5・20営業日の調整済み収益・費用・下落を対応付ける。ETFと非上場投信の注文締切・約定・通貨・基準価額を区別し、後日の調整済み価格を当時の特徴量に流用しない。未到来の結果は評価対象外とする。
+- 単純な過去平均・無条件上昇頻度・保有継続を事前指定の基準とし、確率はBrier score・校正、収益は誤差・基準との差・費用控除後リターン・下落リスク、発信者別は件数・期間・信頼区間と増分予測力を比較する。同じ対象・期間・費用で検証し、重複予測期間と多重検定を考慮する。学習・重み決定・期間外評価を分ける。未検証の予測を数値化して公開しない。
+- 取得は既存の取得経路と定期実行、変換・評価は src/dbt の単一DAG、公開は既存の版付き成果物を使用する。差分のない更新は推論を起動しない。個別投資判断と売買執行は扱わない。
+
 ## ポートフォリオ最適化の準拠基準
 
 主教材は Daniel P. Palomar, [Portfolio Optimization: Theory and Application](https://doi.org/10.1017/9781009428095)（Cambridge University Press, 2025、[著者公式教材・実装例](https://portfoliooptimizationbook.com/)）。理論の原典は Harry M. Markowitz, [Portfolio Selection](https://www.jstor.org/stable/j.ctt1bh4c8h)（1959）。推定誤差の原典は Attilio Meucci, [Risk and Asset Allocation](https://doi.org/10.1007/978-3-540-27904-4)（2005、推定リスクの部）と Richard O. Michaud・Robert O. Michaud, [Efficient Asset Management](https://doi.org/10.1093/oso/9780195331912.001.0001)（第2版、2008、第5〜8・12章）とする。数値解の検証には Boyd・Vandenberghe, [Convex Optimization](https://web.stanford.edu/~boyd/cvxbook/)（2004）を参照する。全手法の実装ではなく、数式・仮定・検証を対応付けた再現可能な投信配分を成果とする。
