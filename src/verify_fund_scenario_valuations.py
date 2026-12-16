@@ -59,7 +59,7 @@ with TemporaryDirectory() as temp:
                            [day, "F", "C", .1, .01, day + timedelta(days=1), url, digest])
     subprocess.run(["dbt", "--no-use-colors", "--log-path", str(Path(temp) / "logs"), "build",
                     "--project-dir", str(PROJECT), "--profiles-dir", str(PROJECT),
-                    "--target-path", str(Path(temp) / "target"), "--select", "fund_scenario_valuations",
+                    "--target-path", str(Path(temp) / "target"), "--select", "+fund_cash_frontier",
                     "--vars", '{fund_scenarios_enabled: true}'], check=True,
                    env={**os.environ, "ARK_DB": database, "DBT_SEND_ANONYMOUS_USAGE_STATS": "false"})
     with duckdb.connect(database, read_only=True) as db:
@@ -71,6 +71,13 @@ with TemporaryDirectory() as temp:
                 terminal_total_loss_possible, largest_holding_weight, effective_holding_count,
                 discounted_cash_recovery_year_2, net_distribution_only_multiple
             from main.fund_scenario_valuations
+        """).fetchall()}
+        frontier = {(d, round(b, 2)): (maximum, optimal, expected, worst, threshold)
+                    for d, b, maximum, optimal, expected, worst, threshold in db.execute("""
+            select decision_date, terminal_loss_budget, maximum_fund_weight, optimal_fund_weight,
+                expected_portfolio_multiple, worst_multiple_at_maximum_weight,
+                binary_upside_probability_to_beat_cash
+            from main.fund_cash_frontier
         """).fetchall()}
     growth = (25 + 16 * (1 - 1.1 ** -10) / .1 + 50 / 1.1 ** 10) / 100 * .99 ** 5
     erosion = .35 * .99 ** 5
@@ -108,4 +115,15 @@ with TemporaryDirectory() as temp:
     for index in (3, 4):
         assert isclose(rows[start + timedelta(days=index), "growth"][11], early_recovery)
     assert rows[start + timedelta(days=6), "erosion"][12] is None
-    print("VERIFIED: finite advantage, cash recovery, fees, probability, as-of, coverage, concentration, recovery and total-loss cases")
+    assert len(frontier) == 210
+    maximum = .2 / (1 - erosion)
+    row = frontier[start, .2]
+    assert all(isclose(a, b) for a, b in zip(row,
+        (maximum, maximum, 1 + maximum * (expected - 1), .8, (1 - erosion) / (growth - erosion))))
+    assert frontier[start, 0][0] == 0
+    assert frontier[start, 1][0] == 1
+    assert frontier[start + timedelta(days=3), .2][1] is None
+    assert frontier[start + timedelta(days=3), .2][4] is not None
+    assert frontier[start + timedelta(days=1), .2] == (None, None, None, None, None)
+    assert isclose(frontier[start + timedelta(days=8), .2][0], .2)
+    print("VERIFIED: finite advantage, cash recovery, as-of rejection, and constrained fund/cash allocation")
