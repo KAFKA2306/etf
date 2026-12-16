@@ -59,7 +59,7 @@ jobs:
               paths=$(git diff --name-only "$BASE" HEAD)
             fi
             if grep -qE '^\.github/workflows/' <<<"$paths"; then workflow=true; fi
-            if $workflow || grep -qE '^(src/dbt/|src/(collect_ark_holdings|build_ark_views|build_ark_parquet|fetch_market_liquidity)\.py$|src/pyproject\.toml$|src/site/index\.html$)' <<<"$paths"; then ark=true; fi
+            if $workflow || grep -qE '^(src/dbt/|src/(collect_ark_holdings|build_ark_views|build_ark_parquet|fetch_market_liquidity|fetch_futures_positioning)\.py$|src/pyproject\.toml$|src/site/index\.html$)' <<<"$paths"; then ark=true; fi
             if $workflow; then prices=true; fi
             if $workflow || grep -qE '^(docs/|src/site/|data/ark-views/|data/jpx_etf_listings/)' <<<"$paths"; then pages=true; fi
             if $workflow || grep -qE '^(src/(fetch\.py|pyproject\.toml)$|data/ticker-universe\.json$|[^/]+\.pkl$)' <<<"$paths"; then price_check=true; fi
@@ -130,7 +130,10 @@ jobs:
           export ETF_LIQUIDITY_SNAPSHOT="$RUNNER_TEMP/liquidity.json"
           export ETF_LIQUIDITY_OUT="$RUNNER_TEMP/etf_market_liquidity_observations.parquet"
           python src/fetch_market_liquidity.py "$ETF_LIQUIDITY_SNAPSHOT"
-          dbt build --project-dir src/dbt --profiles-dir src/dbt --select +etf_daily_market_observations +etf_market_liquidity_observations --vars '{daily_prices_enabled: true}'
+          export ETF_CFTC_SNAPSHOT="$RUNNER_TEMP/cftc.json"
+          export ETF_CFTC_OUT="$RUNNER_TEMP/etf_futures_positioning.parquet"
+          python src/fetch_futures_positioning.py "$ETF_CFTC_SNAPSHOT"
+          dbt build --project-dir src/dbt --profiles-dir src/dbt --select +etf_daily_market_observations +etf_market_liquidity_observations +etf_futures_positioning --vars '{daily_prices_enabled: true}'
       - name: Verify ARK sources and derived views
         if: github.event_name == 'pull_request' && steps.plan.outputs.ark == 'true'
         run: |
@@ -299,7 +302,10 @@ jobs:
           export ETF_LIQUIDITY_SNAPSHOT="$RUNNER_TEMP/liquidity.json"
           export ETF_LIQUIDITY_OUT="$RUNNER_TEMP/etf_market_liquidity_observations.parquet"
           python src/fetch_market_liquidity.py "$ETF_LIQUIDITY_SNAPSHOT"
-          dbt build --project-dir src/dbt --profiles-dir src/dbt --select +etf_daily_market_observations +etf_market_liquidity_observations --vars '{daily_prices_enabled: true}'
+          export ETF_CFTC_SNAPSHOT="$RUNNER_TEMP/cftc.json"
+          export ETF_CFTC_OUT="$RUNNER_TEMP/etf_futures_positioning.parquet"
+          python src/fetch_futures_positioning.py "$ETF_CFTC_SNAPSHOT"
+          dbt build --project-dir src/dbt --profiles-dir src/dbt --select +etf_daily_market_observations +etf_market_liquidity_observations +etf_futures_positioning --vars '{daily_prices_enabled: true}'
           git add data/prices/current.json
           if git diff --cached --quiet; then exit 0; fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "data: update ETF daily prices $today"
@@ -316,6 +322,14 @@ jobs:
           path: ${{ runner.temp }}/etf_market_liquidity_observations.parquet
           if-no-files-found: error
           retention-days: 30
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: etf-futures-positioning
+          path: |
+            ${{ runner.temp }}/cftc.json
+            ${{ runner.temp }}/etf_futures_positioning.parquet
+          if-no-files-found: error
+          retention-days: 90
 
   pages:
     needs: [validate, ark]
