@@ -1,8 +1,8 @@
-# ポートフォリオ最適化研究
+# 将来価値と資産配分の研究
 
-国内公募インデックス投信の配分を、円建て分配金再投資基準価額と期間外評価で比較する。ETFの価格・上場・保有銘柄の観測を比較の基盤とする。
+技術進歩、供給制約、利益の帰属、競争優位の寿命から企業価値を積み上げ、国内公募インデックス投信の5年後の円建て資産額と下落耐性を比較する。ETFの価格・上場・保有銘柄、公式再投資基準価額は観測と検証の基盤とする。
 
-[公開サイト](https://kafka2306.github.io/etf/) · [研究手法・検証基準](AGENTS.md#ポートフォリオ最適化の準拠基準) · [データ契約・再生成](docs/data-api.md)
+[公開サイト](https://kafka2306.github.io/etf/) · [将来価値の研究手法](AGENTS.md#ai超知能の将来シナリオの準拠資料) · [配分・検証基準](AGENTS.md#ポートフォリオ最適化の準拠基準) · [データ契約・再生成](docs/data-api.md)
 
 ## データ
 
@@ -14,7 +14,7 @@
 
 ## 研究
 
-[Palomar, Portfolio Optimization: Theory and Application](https://portfoliooptimizationbook.com/book/index.html) に従い、最適化と単一投信・等配分・固定配分を同条件で比較する。推定フロンティアと期間外の実現成績を区別する。
+[Situational Awareness](https://situational-awareness.ai/) を起点に、[半導体研究基盤](https://github.com/KAFKA2306/semiconductor-earnings-model) の企業別の証拠とシナリオを公式指数・投信情報へ接続する。根拠ある確率が揃えば期待資産額を比較し、揃わなければシナリオ感度を比較する。[Palomarの配分最適化](https://portfoliooptimizationbook.com/book/index.html) と単一投信・等配分・固定配分は期間外評価の基準とする。
 
 ## 開発
 
