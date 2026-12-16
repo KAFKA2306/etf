@@ -7,6 +7,8 @@ with cashflows as (
     select decision_date, scenario_id, security_id,
         max(opening_price_jpy) as opening_price,
         sum(fcfe_per_share_jpy / power(1 + discount_rate, year_no)) / max(opening_price_jpy) as cash_recovery,
+        sum(case when year_no <= 2 then fcfe_per_share_jpy / power(1 + discount_rate, year_no) else 0 end)
+            / max(opening_price_jpy) as cash_recovery_year_2,
         sum(distribution_future_value_jpy) as distributions,
         max(case when year_no = 5 then post_horizon_annual_fcfe_jpy end) as terminal_fcfe,
         max(case when year_no = 5 then remaining_advantage_years end) as remaining_years,
@@ -38,6 +40,8 @@ with cashflows as (
 ), returns as (
     select decision_date, scenario_id, security_id,
         case when isfinite(cash_recovery) then cash_recovery end as cash_recovery,
+        case when isfinite(cash_recovery_year_2) then cash_recovery_year_2 end as cash_recovery_year_2,
+        case when isfinite(distributions / opening_price) then distributions / opening_price end as distribution_multiple,
         case when isfinite(terminal_value) and isfinite(distributions)
             then (distributions + case when terminal_value > 0 then terminal_value else 0 end) / opening_price
         end as gross_multiple
@@ -81,7 +85,11 @@ with cashflows as (
         case when f.holdings_valid and s.scenario_valid and count(*) = sum(case when isfinite(r.gross_multiple) then 1 else 0 end)
             then sum(h.weight * r.gross_multiple) * power(1 - f.fee, 5) end as net_terminal_multiple,
         case when f.holdings_valid and s.scenario_valid and count(*) = count(r.cash_recovery)
-            then sum(h.weight * r.cash_recovery) end as discounted_cash_recovery
+            then sum(h.weight * r.cash_recovery) end as discounted_cash_recovery,
+        case when f.holdings_valid and s.scenario_valid and count(*) = count(r.cash_recovery_year_2)
+            then sum(h.weight * r.cash_recovery_year_2) end as discounted_cash_recovery_year_2,
+        case when f.holdings_valid and s.scenario_valid and count(*) = count(r.distribution_multiple)
+            then sum(h.weight * r.distribution_multiple) * power(1 - f.fee, 5) end as net_distribution_only_multiple
     from funds f join holdings h using (decision_date, fund_id)
     join scenarios s on s.decision_date = f.decision_date
     left join returns r on r.decision_date = h.decision_date and r.security_id = h.security_id
@@ -108,5 +116,6 @@ select decision_date, fund_id, scenario_id, probability, covered_weight,
     case when complete_scenarios = scenario_count and worst_multiple > 0 then
         case when worst_multiple < 1 then 1.0 / worst_multiple - 1 else 0 end end as worst_terminal_recovery_gain,
     case when complete_scenarios = scenario_count then worst_multiple = 0 end as terminal_total_loss_possible,
-    largest_holding_weight, effective_holding_count
+    largest_holding_weight, effective_holding_count,
+    discounted_cash_recovery_year_2, net_distribution_only_multiple
 from comparison
