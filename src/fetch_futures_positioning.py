@@ -53,7 +53,7 @@ def main() -> None:
         "source_url": url,
         "retrieved_at": retrieved.isoformat(),
         "source_sha256": hashlib.sha256(raw).hexdigest(),
-        "records": rows,
+        "raw_response": raw.decode("utf-8"),
     }
     Path(sys.argv[1]).write_text(json.dumps(payload), encoding="utf-8")
 

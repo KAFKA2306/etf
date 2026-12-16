@@ -19,3 +19,13 @@ union all
 select 'required_series_missing'
 where (select count(distinct series_id) from {{ ref('etf_market_liquidity_observations') }}
     where series_id in ('WALCL', 'WTREGEN', 'RRPONTSYD', 'BAMLH0A0HYM2', 'BAMLC0A0CM')) <> 5
+
+union all
+select a.series_id
+from {{ ref('etf_market_liquidity_observations') }} a
+left join {{ ref('etf_market_liquidity_observations') }} b
+    on b.series_id = 'VXVCLS' and a.observation_date = b.observation_date
+    and a.snapshot_sha256 = b.snapshot_sha256
+where a.series_id = 'VIXCLS'
+    and a.vix_vix3m_ratio is distinct from
+        case when a.stale = false and b.stale = false then a.value / nullif(b.value, 0) end
