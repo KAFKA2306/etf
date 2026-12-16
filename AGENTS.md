@@ -18,6 +18,12 @@ ETFと国内公募の非上場インデックス投資信託を対象に、技�
 - 原典の監査：[Refine（2026-11-28）](https://www.refine.ink/blog/situational-awareness-lp-q3-2026-letter) と [Compound（2026-11-30）](https://getcompound.ai/news/situational-awareness-lp-letter-review) の指摘を反証候補として使用する。原文の図表・数式・脚注を一次資料に突合し、観測と著者推計、基準期間、分母、単位、会計定義、確率分布、契約支払と資金繰りを検証する。第三者の指摘は独立に再現できた範囲で採用する。計画・宣言を実装済みの管理体制とみなさない。
 - 正本：企業・供給制約・利益の計算は [semiconductor-earnings-model](https://github.com/KAFKA2306/semiconductor-earnings-model) の版付き成果物を参照する。ETF側は公式指数・投信情報との接続、シナリオ別総収益、配分・リスク比較を既存dbtで担う。個別の投資仮説・判断記録は investor2 の責務。別の計算基盤を作らない。
 
+## 短期市場分析
+
+短期の原典・仮説・採否は [investor2の短期市場判断の準拠資料](https://github.com/KAFKA2306/investor2/blob/main/AGENTS.md#短期の市場判断の準拠資料) を正本とする。ETF側は既存dbtで同時点・同通貨の調整済み価格、相対株価、1・5・10・20営業日の収益、安値切り上げ・戻り高値突破、取得可能な出来高・回転率を計算し、期間外評価に必要な版付き観測と派生指標を提供する。まずSPY・XLK・QQQ・SMHを共通取引日で比較する。マクロ系列はeconalertを参照する。
+
+現行の日次未調整終値は原本として保持し、分割・分配を調整した系列と確定取引時点を別途確認する。保有口数を使う回転率と出来高を混同しない。日中速報は確定日次系列から分離する。各指標の利用可能時刻を保持し、将来の評価窓をシグナル計算に入れない。既存のdbt・CI・公開経路を再利用し、検証済み結果のみを公開する。長期の5年期待資産額とは独立した分析とする。
+
 ## ポートフォリオ最適化の準拠基準
 
 主教材は Daniel P. Palomar, [Portfolio Optimization: Theory and Application](https://doi.org/10.1017/9781009428095)（Cambridge University Press, 2025、[著者公式教材・実装例](https://portfoliooptimizationbook.com/)）。理論の原典は Harry M. Markowitz, [Portfolio Selection](https://www.jstor.org/stable/j.ctt1bh4c8h)（1959）。推定誤差の原典は Attilio Meucci, [Risk and Asset Allocation](https://doi.org/10.1007/978-3-540-27904-4)（2005、推定リスクの部）と Richard O. Michaud・Robert O. Michaud, [Efficient Asset Management](https://doi.org/10.1093/oso/9780195331912.001.0001)（第2版、2008、第5〜8・12章）とする。数値解の検証には Boyd・Vandenberghe, [Convex Optimization](https://web.stanford.edu/~boyd/cvxbook/)（2004）を参照する。全手法の実装ではなく、数式・仮定・検証を対応付けた再現可能な投信配分を成果とする。
