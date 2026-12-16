@@ -3,49 +3,45 @@
 -- 5年間の静的保有バスケット。予測は上流の正本から渡し、実績と混ぜない。
 with cashflows as (
     select * from {{ source('fund_scenarios', 'security_scenario_cashflows') }}
-), securities as (
-    select decision_date, scenario_id, security_id,
+), security_periods as (
+    select decision_date, scenario_id, security_id, horizon,
         max(opening_price_jpy) as opening_price,
-        sum(fcfe_per_share_jpy / power(1 + discount_rate, year_no)) / max(opening_price_jpy) as cash_recovery,
-        sum(case when year_no <= 2 then fcfe_per_share_jpy / power(1 + discount_rate, year_no) else 0 end)
-            / max(opening_price_jpy) as cash_recovery_year_2,
-        sum(distribution_future_value_jpy) as distributions,
-        max(case when year_no = 5 then post_horizon_annual_fcfe_jpy end) as terminal_fcfe,
-        max(case when year_no = 5 then remaining_advantage_years end) as remaining_years,
-        max(case when year_no = 5 then residual_equity_value_jpy end) as residual_value,
-        max(discount_rate) as rate
-    from cashflows
-    group by decision_date, scenario_id, security_id
-    having count(*) = 5 and count(distinct year_no) = 5
-        and min(year_no) = 1 and max(year_no) = 5
+        case when count(*) = sum(case when isfinite(fcfe_per_share_jpy) then 1 else 0 end)
+            then sum(fcfe_per_share_jpy / power(1 + discount_rate, year_no)) / max(opening_price_jpy) end as cash_recovery,
+        case when count(*) = sum(case when isfinite(distribution_future_value_jpy)
+            and distribution_future_value_jpy >= 0 then 1 else 0 end)
+            then sum(distribution_future_value_jpy) / max(opening_price_jpy) end as distribution_multiple,
+        max(case when year_no = 5 and isfinite(post_horizon_annual_fcfe_jpy)
+            and remaining_advantage_years >= 0 and isfinite(residual_equity_value_jpy)
+            and residual_equity_value_jpy >= 0 then
+            (post_horizon_annual_fcfe_jpy * (1 - power(1 + discount_rate, -remaining_advantage_years)) / discount_rate
+                + residual_equity_value_jpy / power(1 + discount_rate, remaining_advantage_years)) / opening_price_jpy
+        end) as terminal_multiple
+    from cashflows cross join (select 2 as horizon union all select 5) horizons
+    where horizon = 5 or year_no <= horizon
+    group by decision_date, scenario_id, security_id, horizon
+    having count(*) = horizon and count(distinct year_no) = horizon
+        and min(year_no) = 1 and max(year_no) = horizon
         and min(opening_price_jpy) = max(opening_price_jpy) and min(opening_price_jpy) > 0
         and min(discount_rate) = max(discount_rate) and min(discount_rate) > 0
         and count(*) = sum(case when available_at <= decision_date
             and isfinite(opening_price_jpy) and isfinite(discount_rate)
-            and isfinite(fcfe_per_share_jpy) and isfinite(distribution_future_value_jpy)
-            and distribution_future_value_jpy >= 0 and source_url like 'https://%'
-            and length(source_sha256) = 64 and forecast_version is not null then 1 else 0 end)
+            and source_url like 'https://%' and length(source_sha256) = 64
+            and forecast_version is not null then 1 else 0 end)
         and count(distinct forecast_version) = 1
-        and sum(case when year_no = 5 and isfinite(post_horizon_annual_fcfe_jpy)
-            and remaining_advantage_years >= 0 and isfinite(residual_equity_value_jpy)
-            and residual_equity_value_jpy >= 0 then 1 else 0 end) = 1
 ), prices as (
-    select decision_date, security_id from securities
+    select decision_date, security_id from security_periods
     group by decision_date, security_id
     having min(opening_price) = max(opening_price)
-), terminal_values as (
-    select s.*, terminal_fcfe * (1 - power(1 + rate, -remaining_years)) / rate
-        + residual_value / power(1 + rate, remaining_years) as terminal_value
-    from securities s join prices p using (decision_date, security_id)
 ), returns as (
     select decision_date, scenario_id, security_id,
-        case when isfinite(cash_recovery) then cash_recovery end as cash_recovery,
-        case when isfinite(cash_recovery_year_2) then cash_recovery_year_2 end as cash_recovery_year_2,
-        case when isfinite(distributions / opening_price) then distributions / opening_price end as distribution_multiple,
-        case when isfinite(terminal_value) and isfinite(distributions)
-            then (distributions + case when terminal_value > 0 then terminal_value else 0 end) / opening_price
-        end as gross_multiple
-    from terminal_values
+        max(case when horizon = 5 and isfinite(cash_recovery) then cash_recovery end) as cash_recovery,
+        max(case when horizon = 2 and isfinite(cash_recovery) then cash_recovery end) as cash_recovery_year_2,
+        max(case when horizon = 5 and isfinite(distribution_multiple) then distribution_multiple end) as distribution_multiple,
+        max(case when horizon = 5 and isfinite(terminal_multiple) and isfinite(distribution_multiple)
+            then distribution_multiple + greatest(terminal_multiple, 0) end) as gross_multiple
+    from security_periods join prices using (decision_date, security_id)
+    group by decision_date, scenario_id, security_id
 ), holdings as (
     select * from {{ source('fund_scenarios', 'fund_scenario_holdings') }}
 ), funds as (

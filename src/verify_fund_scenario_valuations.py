@@ -31,7 +31,7 @@ with TemporaryDirectory() as temp:
         )""")
         start = date(2026, 1, 1)
         url, digest = "https://example.invalid/fixture", "0" * 64
-        for index in range(10):
+        for index in range(15):
             day = start + timedelta(days=index)
             for scenario, prob, years, residual in (("growth", .75, 10, 50), ("erosion", .25, 0, 10)):
                 probability = None if index == 3 else .5 if index == 4 and scenario == "erosion" else 1.0 if index == 6 and scenario == "growth" else prob
@@ -48,6 +48,16 @@ with TemporaryDirectory() as temp:
                                   annual if end else None, years if end else None,
                                   (0 if index == 8 and scenario == "erosion" else residual) if end else None,
                                   .1, url, digest, "fixture"]
+                        if index == 10 and scenario == "growth" and security == "A" and year > 2:
+                            continue
+                        if index == 11 and scenario == "growth" and security == "A" and year == 5:
+                            record[10] = None
+                        if index == 12 and scenario == "growth" and security == "A" and year == 4:
+                            record[7] = None
+                        if index == 13 and scenario == "growth" and security == "A" and year == 4:
+                            record[6] = None
+                        if index == 14 and scenario == "erosion" and security == "A":
+                            record[5] = 101
                         db.execute("insert into raw.security_scenario_cashflows values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", record)
                         if index == 5 and (scenario, security, year) == ("growth", "A", 1):
                             db.execute("insert into raw.security_scenario_cashflows values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", record)
@@ -83,7 +93,7 @@ with TemporaryDirectory() as temp:
     erosion = .35 * .99 ** 5
     expected = .75 * growth + .25 * erosion
     recovery = sum(16 / 1.1 ** i for i in range(1, 6)) / 100
-    assert len(rows) == 20
+    assert len(rows) == 30
     assert all(isclose(a, b) for a, b in zip(rows[start, "growth"][:8],
         (1, growth, recovery, expected, erosion, .25, 1 - erosion, 1 / erosion - 1)))
     assert rows[start, "growth"][8] is False
@@ -115,7 +125,22 @@ with TemporaryDirectory() as temp:
     for index in (3, 4):
         assert isclose(rows[start + timedelta(days=index), "growth"][11], early_recovery)
     assert rows[start + timedelta(days=6), "erosion"][12] is None
-    assert len(frontier) == 210
+    for index in (10, 11, 12, 13):
+        assert isclose(rows[start + timedelta(days=index), "growth"][11], early_recovery)
+    for index in (10, 11, 12):
+        assert rows[start + timedelta(days=index), "growth"][1] is None
+    row = rows[start + timedelta(days=10), "growth"]
+    assert row[2] is None and row[12] is None
+    row = rows[start + timedelta(days=11), "growth"]
+    assert isclose(row[2], recovery) and isclose(row[12], .25 * .99 ** 5)
+    row = rows[start + timedelta(days=12), "growth"]
+    assert isclose(row[2], recovery) and row[12] is None
+    row = rows[start + timedelta(days=13), "growth"]
+    assert row[2] is None and isclose(row[1], growth) and isclose(row[12], .25 * .99 ** 5)
+    for scenario in ("growth", "erosion"):
+        row = rows[start + timedelta(days=14), scenario]
+        assert row[1] is None and row[11] is None
+    assert len(frontier) == 315
     maximum = .2 / (1 - erosion)
     row = frontier[start, .2]
     assert all(isclose(a, b) for a, b in zip(row,
@@ -126,4 +151,4 @@ with TemporaryDirectory() as temp:
     assert frontier[start + timedelta(days=3), .2][4] is not None
     assert frontier[start + timedelta(days=1), .2] == (None, None, None, None, None)
     assert isclose(frontier[start + timedelta(days=8), .2][0], .2)
-    print("VERIFIED: finite advantage, cash recovery, as-of rejection, and constrained fund/cash allocation")
+    print("VERIFIED: finite advantage, cash recovery, as-of rejection, independent horizons and missing metrics, and constrained fund/cash allocation")
