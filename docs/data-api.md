@@ -63,3 +63,9 @@ print(duckdb.connect().execute("select fund, count(*), sum(weight_pct) from read
 ## 日次価格
 
 [取得対象](../data/ticker-universe.json) → [取得実装](../src/fetch.py) → [日次価格](../data/prices/current.json)。yfinanceの未調整終値を観測し、全要求銘柄が取得できた場合だけスナップショットを置換する。分配金再投資基準価額とは区別する。
+
+## 将来価値と生存条件
+
+[シナリオ評価mart](../src/dbt/models/marts/fund_scenario_valuations.sql)は判断日時点の全保有・会社別FCFE・競争優位の残存年数・シナリオ定義から、5年後の円建て資産倍率、割引済み現金回収力、最悪終点損失、損失確率、元本回復に必要な収益率、最大保有比率、実効保有数を計算する。元本全損時の回復率はnull。確率の欠損・合計不一致は期待値と損失確率をnullにし、保有や将来情報が不整合なら該当する評価を拒否する。終点損失は途中の最大ドローダウンではない。期中評価には独立した価格経路が必要。
+
+入力は[ソース契約](../src/dbt/models/staging/fund_scenarios__sources.yml)の3表に統一する。借入・空売り・オプションを含む実効エクスポージャーを静的現物バスケットとして扱わない。公式指数の入替を反映しない比較は固定バスケットの感度分析とする。既存CIの `python src/verify_fund_scenario_valuations.py` は既知解と入力拒否を検証する。実データのFCFE・確率・保有が揃わない段階では実際の投信評価として公開しない。

@@ -2,7 +2,7 @@ version: 2
 sources:
   - name: fund_scenarios
     schema: raw
-    description: 判断日時点で利用可能な版付きシナリオ入力。金額は円・初期1株当たり。保有比率・確率・費用率は0〜1。
+    description: 判断日時点で利用可能な版付きシナリオ入力。金額は円・初期1株当たり。保有比率・確率・費用率は0〜1。判断日以降の利用可能日や重複を含む組は部分的に除外せず評価を拒否する。
     tables:
       - name: security_scenario_cashflows
         description: 会社別シナリオ年次予測。year_noは整数1〜5。FCFEは配当と別の回収力指標。残存競争優位年数は5年後からの整数年。残余価値はその期間終了時の株主価値。配当は終点までの再投資後価値。source_url、source_sha256、forecast_version、available_at必須。

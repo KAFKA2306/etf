@@ -31,48 +31,68 @@ with TemporaryDirectory() as temp:
         )""")
         start = date(2026, 1, 1)
         url, digest = "https://example.invalid/fixture", "0" * 64
-        for index in range(6):
+        for index in range(9):
             day = start + timedelta(days=index)
             for scenario, prob, years, residual in (("growth", .75, 10, 50), ("erosion", .25, 0, 10)):
-                probability = None if index == 3 else .5 if index == 4 and scenario == "erosion" else prob
+                probability = None if index == 3 else .5 if index == 4 and scenario == "erosion" else 1.0 if index == 6 and scenario == "growth" else prob
+                scenario_available = day + timedelta(days=1) if index == 6 and scenario == "erosion" else day
                 db.execute("insert into raw.scenario_probabilities values (?, ?, ?, ?, ?, ?)",
-                           [day, scenario, probability, day, url, digest])
+                           [day, scenario, probability, scenario_available, url, digest])
                 for security, annual in (("A", 20), ("B", 10)):
                     for year in range(1, 6):
                         available = day + timedelta(days=1) if index == 1 and (scenario, security, year) == ("growth", "A", 1) else day
                         end = year == 5
-                        record = [day, scenario, security, year, available, 100, annual, 5,
+                        record = [day, scenario, security, year, available, 100, annual,
+                                  0 if index == 8 and scenario == "erosion" else 5,
                                   annual if end else None, years if end else None,
-                                  residual if end else None, .1, url, digest, "fixture"]
+                                  (0 if index == 8 and scenario == "erosion" else residual) if end else None,
+                                  .1, url, digest, "fixture"]
                         db.execute("insert into raw.security_scenario_cashflows values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", record)
                         if index == 5 and (scenario, security, year) == ("growth", "A", 1):
                             db.execute("insert into raw.security_scenario_cashflows values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", record)
             db.executemany("insert into raw.fund_scenario_holdings values (?, ?, ?, ?, ?, ?, ?, ?)",
                            [[day, "F", "A", .6, .01, day, url, digest],
                             [day, "F", "B", .3 if index == 2 else .4, .01, day, url, digest]])
+            if index == 7:
+                db.execute("insert into raw.fund_scenario_holdings values (?, ?, ?, ?, ?, ?, ?, ?)",
+                           [day, "F", "C", .1, .01, day + timedelta(days=1), url, digest])
     subprocess.run(["dbt", "--no-use-colors", "--log-path", str(Path(temp) / "logs"), "build",
                     "--project-dir", str(PROJECT), "--profiles-dir", str(PROJECT),
                     "--target-path", str(Path(temp) / "target"), "--select", "fund_scenario_valuations",
                     "--vars", '{fund_scenarios_enabled: true}'], check=True,
                    env={**os.environ, "ARK_DB": database, "DBT_SEND_ANONYMOUS_USAGE_STATS": "false"})
     with duckdb.connect(database, read_only=True) as db:
-        rows = {(d, s): (coverage, value, recovery, expected, worst) for d, s, coverage, value, recovery, expected, worst in db.execute("""
+        rows = {(d, s): (coverage, value, recovery, expected, worst, loss_probability, loss, recovery_gain, total_loss, largest, effective)
+                for d, s, coverage, value, recovery, expected, worst, loss_probability, loss, recovery_gain, total_loss, largest, effective in db.execute("""
             select decision_date, scenario_id, covered_weight, net_terminal_multiple,
-                discounted_cash_recovery, expected_terminal_multiple, worst_terminal_multiple
+                discounted_cash_recovery, expected_terminal_multiple, worst_terminal_multiple,
+                terminal_loss_probability, worst_terminal_loss, worst_terminal_recovery_gain,
+                terminal_total_loss_possible, largest_holding_weight, effective_holding_count
             from main.fund_scenario_valuations
         """).fetchall()}
     growth = (25 + 16 * (1 - 1.1 ** -10) / .1 + 50 / 1.1 ** 10) / 100 * .99 ** 5
     erosion = .35 * .99 ** 5
     expected = .75 * growth + .25 * erosion
     recovery = sum(16 / 1.1 ** i for i in range(1, 6)) / 100
-    assert len(rows) == 12
-    assert all(isclose(a, b) for a, b in zip(rows[start, "growth"], (1, growth, recovery, expected, erosion)))
+    assert len(rows) == 18
+    assert all(isclose(a, b) for a, b in zip(rows[start, "growth"][:8],
+        (1, growth, recovery, expected, erosion, .25, 1 - erosion, 1 / erosion - 1)))
+    assert rows[start, "growth"][8] is False
+    assert isclose(rows[start, "growth"][9], .6)
+    assert isclose(rows[start, "growth"][10], 1 / (.6 ** 2 + .4 ** 2))
     assert isclose(rows[start, "erosion"][1], erosion)
-    for index in (1, 2, 5):
+    for index in (1, 2, 5, 6, 7):
         row = rows[start + timedelta(days=index), "growth"]
-        assert row[1] is None and row[3] is None and row[4] is None
+        assert row[3] is None and row[4] is None and row[5] is None
+        if index != 6:
+            assert row[1] is None
     assert isclose(rows[start + timedelta(days=1), "growth"][0], .4)
     for index in (3, 4):
         row = rows[start + timedelta(days=index), "growth"]
         assert isclose(row[1], growth) and row[3] is None and isclose(row[4], erosion)
-    print("VERIFIED: finite advantage, cash recovery, fee, probability, as-of, coverage and duplicate rejection")
+        assert row[5] is None and isclose(row[6], 1 - erosion)
+    assert rows[start + timedelta(days=6), "erosion"][1] is None
+    assert rows[start + timedelta(days=7), "growth"][0] is None
+    assert rows[start + timedelta(days=8), "growth"][8] is True
+    assert rows[start + timedelta(days=8), "growth"][7] is None
+    print("VERIFIED: finite advantage, cash recovery, fees, probability, as-of, coverage, concentration, recovery and total-loss cases")
