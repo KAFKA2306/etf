@@ -1,8 +1,20 @@
 {
-  "as_of": "12/16/2026",
+  "as_of": "12/17/2026",
   "shared_holdings": [
     {
       "security": "03703U107",
+      "funds": [
+        "ARKF",
+        "ARKG",
+        "ARKK",
+        "ARKQ",
+        "ARKW",
+        "ARKX"
+      ],
+      "fund_count": 6
+    },
+    {
+      "security": "X9USDGSFT",
       "funds": [
         "ARKF",
         "ARKG",
@@ -64,17 +76,6 @@
         "ARKK",
         "ARKQ",
         "ARKW",
-        "ARKX"
-      ],
-      "fund_count": 5
-    },
-    {
-      "security": "X9USDGSFT",
-      "funds": [
-        "ARKF",
-        "ARKG",
-        "ARKK",
-        "ARKQ",
         "ARKX"
       ],
       "fund_count": 5
@@ -549,7 +550,7 @@
     "ARKK": {
       "ARKK": 44,
       "ARKQ": 15,
-      "ARKW": 23,
+      "ARKW": 24,
       "ARKG": 15,
       "ARKF": 20,
       "ARKX": 15
@@ -557,23 +558,23 @@
     "ARKQ": {
       "ARKK": 15,
       "ARKQ": 37,
-      "ARKW": 11,
+      "ARKW": 12,
       "ARKG": 2,
       "ARKF": 8,
       "ARKX": 25
     },
     "ARKW": {
-      "ARKK": 23,
-      "ARKQ": 11,
-      "ARKW": 41,
-      "ARKG": 1,
-      "ARKF": 27,
-      "ARKX": 10
+      "ARKK": 24,
+      "ARKQ": 12,
+      "ARKW": 42,
+      "ARKG": 2,
+      "ARKF": 28,
+      "ARKX": 11
     },
     "ARKG": {
       "ARKK": 15,
       "ARKQ": 2,
-      "ARKW": 1,
+      "ARKW": 2,
       "ARKG": 35,
       "ARKF": 2,
       "ARKX": 2
@@ -581,7 +582,7 @@
     "ARKF": {
       "ARKK": 20,
       "ARKQ": 8,
-      "ARKW": 27,
+      "ARKW": 28,
       "ARKG": 2,
       "ARKF": 40,
       "ARKX": 8
@@ -589,7 +590,7 @@
     "ARKX": {
       "ARKK": 15,
       "ARKQ": 25,
-      "ARKW": 10,
+      "ARKW": 11,
       "ARKG": 2,
       "ARKF": 8,
       "ARKX": 32
