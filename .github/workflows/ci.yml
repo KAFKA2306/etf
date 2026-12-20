@@ -95,6 +95,7 @@ jobs:
           assert symbols and len(symbols) == len(set(symbols))
           assert all(row['active_status'] in {'active', 'delisted', 'unknown'} for row in payload['tickers'])
           PY
+          python -m unittest discover -s src -p test_fetch.py -v
       - name: Remove compilation caches and verify clean checkout
         if: steps.plan.outputs.price_check == 'true'
         shell: bash

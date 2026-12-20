@@ -72,10 +72,17 @@ with cashflows as (
     from definitions
 ), baskets as (
     select f.decision_date, f.fund_id, s.scenario_id,
-        case when s.scenario_valid then s.probability end as probability,
+        case when s.scenario_valid and isfinite(s.probability) and s.probability between 0 and 1
+            then s.probability else cast(null as double) end as probability,
         s.scenario_count, s.valid_probability_count, s.probability_total,
         case when f.holdings_valid and s.scenario_valid
             then sum(case when isfinite(r.gross_multiple) then h.weight else 0 end) end as covered_weight,
+        case when f.holdings_valid and s.scenario_valid
+            then sum(case when isfinite(r.cash_recovery_year_2) then h.weight else 0 end) end as fcfe_2y_covered_weight,
+        case when f.holdings_valid and s.scenario_valid
+            then sum(case when isfinite(r.cash_recovery) then h.weight else 0 end) end as fcfe_5y_covered_weight,
+        case when f.holdings_valid and s.scenario_valid
+            then sum(case when isfinite(r.distribution_multiple) then h.weight else 0 end) end as distribution_covered_weight,
         case when f.holdings_valid then f.largest_holding_weight end as largest_holding_weight,
         case when f.holdings_valid then f.effective_holding_count end as effective_holding_count,
         case when f.holdings_valid and s.scenario_valid and count(*) = sum(case when isfinite(r.gross_multiple) then 1 else 0 end)
@@ -113,5 +120,7 @@ select decision_date, fund_id, scenario_id, probability, covered_weight,
         case when worst_multiple < 1 then 1.0 / worst_multiple - 1 else 0 end end as worst_terminal_recovery_gain,
     case when complete_scenarios = scenario_count then worst_multiple = 0 end as terminal_total_loss_possible,
     largest_holding_weight, effective_holding_count,
-    discounted_cash_recovery_year_2, net_distribution_only_multiple
+    discounted_cash_recovery_year_2, net_distribution_only_multiple,
+    fcfe_2y_covered_weight, fcfe_5y_covered_weight, distribution_covered_weight,
+    scenario_count, valid_probability_count
 from comparison

@@ -6,7 +6,9 @@ import hashlib
 import json
 import math
 import os
+import sys
 import tempfile
+import time
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
@@ -20,6 +22,10 @@ SCHEMA_VERSION = "etf.daily-prices.v1"
 
 class FetchError(RuntimeError):
     """Raised when a complete, auditable price snapshot cannot be produced."""
+
+
+class _NonFiniteRawClose(FetchError):
+    """The provider returned a non-finite raw close that may recover on retry."""
 
 
 class Provider(Protocol):
@@ -47,6 +53,19 @@ class YFinanceProvider:
             import yfinance as yf  # type: ignore
         except ImportError as exc:
             raise FetchError("live fetch requires yfinance; install the project dependencies first") from exc
+
+        for attempt in range(2):
+            try:
+                return self._daily_prices_once(yf, symbol, start, end)
+            except _NonFiniteRawClose as exc:
+                print(f"retrying {symbol} after {exc} (attempt {attempt + 2}/3)", file=sys.stderr)
+                time.sleep(attempt + 1)
+        try:
+            return self._daily_prices_once(yf, symbol, start, end)
+        except _NonFiniteRawClose as exc:
+            raise FetchError(str(exc)) from exc
+
+    def _daily_prices_once(self, yf: Any, symbol: str, start: dt.date, end: dt.date) -> list[dict[str, Any]]:
         frame = yf.download(
             symbol,
             start=start.isoformat(),
@@ -69,7 +88,9 @@ class YFinanceProvider:
         close, adjusted, volume = (field(name) for name in ("Close", "Adj Close", "Volume"))
         records: list[dict[str, Any]] = []
         for index, value in close.items():
-            if value is None or not math.isfinite(value) or value <= 0:
+            if value is not None and not math.isfinite(value):
+                raise _NonFiniteRawClose(f"invalid raw close for {symbol} at {index}: {value}")
+            if value is None or value <= 0:
                 raise FetchError(f"invalid raw close for {symbol} at {index}: {value}")
             date_value = index.date() if hasattr(index, "date") else dt.date.fromisoformat(str(index)[:10])
             if date_value < start or date_value > end:

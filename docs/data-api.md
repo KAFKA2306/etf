@@ -79,4 +79,8 @@ dbt build --project-dir src/dbt --profiles-dir src/dbt --select +etf_daily_marke
 
 入力は[ソース契約](../src/dbt/models/staging/fund_scenarios__sources.yml)の3表に統一する。借入・空売り・オプションを含む実効エクスポージャーを静的現物バスケットとして扱わない。公式指数の入替を反映しない比較は固定バスケットの感度分析とする。既存CIの `python src/verify_fund_scenario_valuations.py` は既知解と入力拒否を検証する。実データのFCFE・確率・保有が揃わない段階では実際の投信評価として公開しない。
 
+入力不足の範囲は、有効な全保有を分母とする `fcfe_2y_covered_weight`、`fcfe_5y_covered_weight`、`distribution_covered_weight`、終点資産倍率の `covered_weight` で別々に確認する。比率は0〜1で、保有・シナリオ定義が不正な場合はnull。`scenario_count` と `valid_probability_count` は確率の欠損件数を示すが、確率合計が1である証明にはならない。
+
+[半導体研究API v2](https://kafka2306.github.io/semiconductor-earnings-model/api/v2/semiconductor-research/index.json)の2026-12-20 06:28 JST生成版（`content_hash` 608e1bf5f61e722c6e6bb81eff6b51c7517d55183072a567e186ce1d341ede42）では、50社×3シナリオ150行のうち2031年の会社全体FCFが120行にあり、シナリオ確率と公式SOX比率は未収録。これは年次・1株・円建てFCFEや投信の実保有ではないため、3表の入力に代用しない。
+
 [現金配分mart](../src/dbt/models/marts/fund_cash_frontier.sql)は同じシナリオ評価を参照し、5年後の損失許容度0〜100%（5ポイント刻み）ごとに、現金の名目倍率1・借入なしのもとで最大投信比率を厳密に計算する。確率が揃えば期待資産額を最大にする投信・現金比率を求め、確率が欠ければ最適比率を出さず最大許容比率と上下の資産倍率を返す。2シナリオが元本を挟む場合は現金を上回るために必要な上振れシナリオの確率も返す。実際の期中資金枯渇・税・NISA残枠は別の観測入力が必要。合成検証結果を公開しない。

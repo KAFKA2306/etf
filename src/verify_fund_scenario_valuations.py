@@ -31,10 +31,10 @@ with TemporaryDirectory() as temp:
         )""")
         start = date(2026, 1, 1)
         url, digest = "https://example.invalid/fixture", "0" * 64
-        for index in range(15):
+        for index in range(16):
             day = start + timedelta(days=index)
             for scenario, prob, years, residual in (("growth", .75, 10, 50), ("erosion", .25, 0, 10)):
-                probability = None if index == 3 else .5 if index == 4 and scenario == "erosion" else 1.0 if index == 6 and scenario == "growth" else prob
+                probability = None if index == 3 else .5 if index == 4 and scenario == "erosion" else 1.0 if index == 6 and scenario == "growth" else -0.2 if index == 15 and scenario == "growth" else prob
                 scenario_available = day + timedelta(days=1) if index == 6 and scenario == "erosion" else day
                 db.execute("insert into raw.scenario_probabilities values (?, ?, ?, ?, ?, ?)",
                            [day, scenario, probability, scenario_available, url, digest])
@@ -73,13 +73,15 @@ with TemporaryDirectory() as temp:
                     "--vars", '{fund_scenarios_enabled: true}'], check=True,
                    env={**os.environ, "ARK_DB": database, "DBT_SEND_ANONYMOUS_USAGE_STATS": "false"})
     with duckdb.connect(database, read_only=True) as db:
-        rows = {(d, s): (coverage, value, recovery, expected, worst, loss_probability, loss, recovery_gain, total_loss, largest, effective, early_recovery, distribution_only)
-                for d, s, coverage, value, recovery, expected, worst, loss_probability, loss, recovery_gain, total_loss, largest, effective, early_recovery, distribution_only in db.execute("""
+        rows = {(d, s): (coverage, value, recovery, expected, worst, loss_probability, loss, recovery_gain, total_loss, largest, effective, early_recovery, distribution_only, early_coverage, fcfe_coverage, distribution_coverage, scenario_count, probability_count, probability)
+                for d, s, coverage, value, recovery, expected, worst, loss_probability, loss, recovery_gain, total_loss, largest, effective, early_recovery, distribution_only, early_coverage, fcfe_coverage, distribution_coverage, scenario_count, probability_count, probability in db.execute("""
             select decision_date, scenario_id, covered_weight, net_terminal_multiple,
                 discounted_cash_recovery, expected_terminal_multiple, worst_terminal_multiple,
                 terminal_loss_probability, worst_terminal_loss, worst_terminal_recovery_gain,
                 terminal_total_loss_possible, largest_holding_weight, effective_holding_count,
-                discounted_cash_recovery_year_2, net_distribution_only_multiple
+                discounted_cash_recovery_year_2, net_distribution_only_multiple,
+                fcfe_2y_covered_weight, fcfe_5y_covered_weight, distribution_covered_weight,
+                scenario_count, valid_probability_count, probability
             from main.fund_scenario_valuations
         """).fetchall()}
         frontier = {(d, round(b, 2)): (maximum, optimal, expected, worst, threshold)
@@ -93,7 +95,7 @@ with TemporaryDirectory() as temp:
     erosion = .35 * .99 ** 5
     expected = .75 * growth + .25 * erosion
     recovery = sum(16 / 1.1 ** i for i in range(1, 6)) / 100
-    assert len(rows) == 30
+    assert len(rows) == 32
     assert all(isclose(a, b) for a, b in zip(rows[start, "growth"][:8],
         (1, growth, recovery, expected, erosion, .25, 1 - erosion, 1 / erosion - 1)))
     assert rows[start, "growth"][8] is False
@@ -121,7 +123,7 @@ with TemporaryDirectory() as temp:
     assert isclose(rows[start + timedelta(days=9), "growth"][11], -early_recovery)
     assert rows[start + timedelta(days=8), "erosion"][12] == 0
     for index in (1, 2, 5, 7):
-        assert rows[start + timedelta(days=index), "growth"][11:] == (None, None)
+        assert rows[start + timedelta(days=index), "growth"][11:13] == (None, None)
     for index in (3, 4):
         assert isclose(rows[start + timedelta(days=index), "growth"][11], early_recovery)
     assert rows[start + timedelta(days=6), "erosion"][12] is None
@@ -137,10 +139,26 @@ with TemporaryDirectory() as temp:
     assert isclose(row[2], recovery) and row[12] is None
     row = rows[start + timedelta(days=13), "growth"]
     assert row[2] is None and isclose(row[1], growth) and isclose(row[12], .25 * .99 ** 5)
+    for index, expected_coverages in (
+        (0, (1, 1, 1)), (10, (1, .4, .4)), (11, (1, 1, 1)),
+        (12, (1, 1, .4)), (13, (1, .4, 1)),
+    ):
+        assert all(isclose(a, b) for a, b in zip(
+            rows[start + timedelta(days=index), "growth"][13:16], expected_coverages))
+    for index in (2, 7):
+        assert rows[start + timedelta(days=index), "growth"][13:16] == (None, None, None)
+    assert rows[start, "growth"][16:18] == (2, 2)
+    assert rows[start + timedelta(days=3), "growth"][16:18] == (2, 0)
+    assert rows[start + timedelta(days=3), "growth"][18] is None
+    assert rows[start + timedelta(days=4), "growth"][16:18] == (2, 2)
+    assert rows[start + timedelta(days=6), "growth"][16:18] == (2, 1)
+    invalid_probability = rows[start + timedelta(days=15), "growth"]
+    assert invalid_probability[16:19] == (2, 1, None)
+    assert invalid_probability[3] is None and isclose(invalid_probability[1], growth)
     for scenario in ("growth", "erosion"):
         row = rows[start + timedelta(days=14), scenario]
         assert row[1] is None and row[11] is None
-    assert len(frontier) == 315
+    assert len(frontier) == 336
     maximum = .2 / (1 - erosion)
     row = frontier[start, .2]
     assert all(isclose(a, b) for a, b in zip(row,
