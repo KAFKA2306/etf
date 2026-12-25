@@ -44,6 +44,28 @@ def audit_snapshot(snapshot: dict) -> dict[str, float | int]:
 
 
 def load_history(root: Path) -> Iterator[tuple[Path, dict]]:
+    monthly_files = sorted(root.glob("????-??.jsonl"))
+    if monthly_files:
+        by_day: dict[str, tuple[str, Path, dict]] = {}
+        for jsonl_path in monthly_files:
+            for line in jsonl_path.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                rec = json.loads(line)
+                day = rec["as_of"]
+                payload = rec["payload"]
+                dates = {parse_date(str(s["as_of"])) for s in payload["snapshots"]}
+                if dates != {day}:
+                    raise ValueError(f"{rec.get('path', jsonl_path)}: inconsistent as-of dates or snapshot path")
+                retrieved = max(str(s["retrieved_at"]) for s in payload["snapshots"])
+                source_path = Path(rec["path"]) if "path" in rec else jsonl_path
+                current = by_day.get(day)
+                if current is None or retrieved > current[0]:
+                    by_day[day] = (retrieved, source_path, payload)
+        for day in sorted(by_day):
+            _, path, payload = by_day[day]
+            yield path, payload
+        return
     for day, paths in groupby(sorted(root.glob("*/*.json")), key=lambda path: path.parent.name):
         latest = None
         for path in paths:

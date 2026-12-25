@@ -192,12 +192,28 @@ def snapshot_identity(payload: dict[str, object]) -> tuple[str, str]:
 
 def write_snapshot(payload: dict[str, object], output_dir: Path) -> Path:
     as_of, fingerprint = snapshot_identity(payload)
-    path = output_dir / as_of / f"{fingerprint}.json"
-    if path.exists():
-        return path
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return path
+    month_path = output_dir / f"{as_of[:7]}.jsonl"
+    rel_path = f"data/ark-holdings/{as_of}/{fingerprint}.json"
+    raw = (json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    sha = hashlib.sha256(raw).hexdigest()
+    record = {
+        "path": rel_path,
+        "as_of": as_of,
+        "fingerprint": fingerprint,
+        "sha256": sha,
+        "payload": payload,
+    }
+    output_dir.mkdir(parents=True, exist_ok=True)
+    if month_path.exists():
+        for line in month_path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            existing = json.loads(line)
+            if existing.get("as_of") == as_of and existing.get("fingerprint") == fingerprint:
+                return month_path
+    with month_path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n")
+    return month_path
 
 
 def main() -> None:

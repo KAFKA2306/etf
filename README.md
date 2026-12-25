@@ -16,6 +16,16 @@
 
 [Situational Awareness](https://situational-awareness.ai/) を起点に、[半導体研究基盤](https://github.com/KAFKA2306/semiconductor-earnings-model) の企業別の証拠とシナリオを公式指数・投信情報へ接続する。根拠ある確率が揃えば期待資産額を比較し、揃わなければシナリオ感度を比較する。[Palomarの配分最適化](https://portfoliooptimizationbook.com/book/index.html) と単一投信・等配分・固定配分は期間外評価の基準とする。
 
-## 開発
+## 開発・構成
 
-[実装](src/) · [dbt](src/dbt/) · [実行設定](src/pyproject.toml) · [CI・公開](https://github.com/KAFKA2306/etf/actions/workflows/ci.yml) · [概念・制約](ontology/project.yaml) · [研究Issue #64](https://github.com/KAFKA2306/etf/issues/64)
+| 場所 | 役割 |
+| --- | --- |
+| `src/dbt/` | 変換・評価の正本（`staging/`・`marts/`・`tests/`） |
+| `src/` | 取得・公開境界スクリプトと依存設定（`pyproject.toml`） |
+| `data/ark-holdings/` | ARK保有銘柄の月次JSONL履歴（`YYYY-MM.jsonl`）と最新スナップショット |
+| `data/ark-views/` | ARK派生ビューとParquet・マニフェスト |
+| `data/jpx_etf_listings/v1/` | JPX新規上場ETFの版付き配布物 |
+| `docs/data-api.md` | データ契約・再生成手順 |
+| `ontology/project.yaml` | 概念・制約 |
+
+[CI・公開](https://github.com/KAFKA2306/etf/actions/workflows/ci.yml) · [研究Issue #64](https://github.com/KAFKA2306/etf/issues/64) · [整理Issue #67](https://github.com/KAFKA2306/etf/issues/67)
